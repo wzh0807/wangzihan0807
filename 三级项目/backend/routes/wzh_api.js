@@ -5,11 +5,11 @@
  * 功能简介：集中定义 /api 下的全部接口路径，只做路由分发，业务逻辑放在控制器。
  */
 
-const express = require('express');
+const wzh_express = require('express');
 const wzh_ctrl = require('../controllers/wzh_apiController');
 const wzh_llm = require('../controllers/wzh_llmController');
 
-var wzh_router = express.Router();
+var wzh_router = wzh_express.Router();
 
 wzh_router.get('/health', wzh_ctrl.wzh_health);
 wzh_router.post('/db-test', wzh_ctrl.wzh_dbTest);

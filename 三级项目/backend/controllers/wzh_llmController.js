@@ -6,12 +6,12 @@
  *           图像识别、语音识别；Key 一律从 backend/.env 读取，绝不返回给前端。
  */
 
-const fs = require('fs');
-const path = require('path');
+const wzh_fs = require('fs');
+const wzh_path = require('path');
 
 // 知识库持久化文件：后端重启后已上传的文件仍然存在
-const wzh_KB_DIR = path.join(__dirname, '..', 'data');
-const wzh_KB_FILE = path.join(wzh_KB_DIR, 'wzh_kb.json');
+const wzh_KB_DIR = wzh_path.join(__dirname, '..', 'data');
+const wzh_KB_FILE = wzh_path.join(wzh_KB_DIR, 'wzh_kb.json');
 const wzh_KB_MAX_CONTENT = 200 * 1024; // 单个文本文件最大 200KB
 const wzh_KB_CHUNK = 400;              // 每个知识块大约 400 字
 
@@ -172,7 +172,7 @@ async function wzh_chat(wzh_req, wzh_res) {
  */
 function wzh_loadKb() {
   try {
-    var wzh_raw = fs.readFileSync(wzh_KB_FILE, 'utf8');
+    var wzh_raw = wzh_fs.readFileSync(wzh_KB_FILE, 'utf8');
     var wzh_json = JSON.parse(wzh_raw);
     if (wzh_json && Array.isArray(wzh_json.files)) {
       return wzh_json;
@@ -188,10 +188,10 @@ function wzh_loadKb() {
  * 功能简介：把知识库数据写回 data/wzh_kb.json，目录不存在时自动创建。副作用：写磁盘。
  */
 function wzh_saveKb(wzh_data) {
-  if (!fs.existsSync(wzh_KB_DIR)) {
-    fs.mkdirSync(wzh_KB_DIR, { recursive: true });
+  if (!wzh_fs.existsSync(wzh_KB_DIR)) {
+    wzh_fs.mkdirSync(wzh_KB_DIR, { recursive: true });
   }
-  fs.writeFileSync(wzh_KB_FILE, JSON.stringify(wzh_data, null, 2), 'utf8');
+  wzh_fs.writeFileSync(wzh_KB_FILE, JSON.stringify(wzh_data, null, 2), 'utf8');
 }
 
 /**

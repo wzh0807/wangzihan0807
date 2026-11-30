@@ -6,21 +6,21 @@
  *           挂载 /api 路由；端口固定 8807，启动后打印访问地址。
  */
 
-const path = require('path');
-const express = require('express');
-const cors = require('cors');
+const wzh_path = require('path');
+const wzh_express = require('express');
+const wzh_cors = require('cors');
 const wzh_apiRouter = require('./routes/wzh_api');
 
-var wzh_app = express();
+var wzh_app = wzh_express();
 var wzh_PORT = 8807;
 
 // 课程作业环境：开放全部跨域
-wzh_app.use(cors());
+wzh_app.use(wzh_cors());
 // 图像/语音以 Base64 提交，默认 100KB 不够，放宽到 30MB
-wzh_app.use(express.json({ limit: '30mb' }));
+wzh_app.use(wzh_express.json({ limit: '30mb' }));
 
 // 前端静态资源：frontend/ 下的页面、css、js、images 直接可访问
-wzh_app.use(express.static(path.join(__dirname, '..', 'frontend')));
+wzh_app.use(wzh_express.static(wzh_path.join(__dirname, '..', 'frontend')));
 
 // 全部接口统一 /api 前缀
 wzh_app.use('/api', wzh_apiRouter);

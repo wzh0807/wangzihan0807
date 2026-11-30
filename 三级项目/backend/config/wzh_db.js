@@ -6,11 +6,11 @@
  *           对外提供 wzh_query（执行 SQL）与 wzh_testConnection（用指定账号临时测试连接）。
  */
 
-const path = require('path');
-const mysql = require('mysql2/promise');
+const wzh_path = require('path');
+const wzh_mysql = require('mysql2/promise');
 
 // 固定读取 backend/.env，避免从其他目录启动时读不到凭据
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+require('dotenv').config({ path: wzh_path.join(__dirname, '..', '.env') });
 
 var wzh_config = {
   host: process.env.DB_HOST || '127.0.0.1',
@@ -25,7 +25,7 @@ var wzh_config = {
 };
 
 // 连接池：接口每次查询直接复用，避免频繁建连
-var wzh_pool = mysql.createPool(wzh_config);
+var wzh_pool = wzh_mysql.createPool(wzh_config);
 
 /**
  * 功能名称：wzh_query
@@ -42,7 +42,7 @@ async function wzh_query(wzh_sql, wzh_params) {
  *           查询 MySQL 版本号后立即关闭连接；连接失败时把错误抛给上层。
  */
 async function wzh_testConnection(wzh_user, wzh_password) {
-  var wzh_conn = await mysql.createConnection({
+  var wzh_conn = await wzh_mysql.createConnection({
     host: wzh_config.host,
     port: wzh_config.port,
     user: wzh_user || wzh_config.user,
