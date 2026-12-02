@@ -97,6 +97,34 @@ INSERT INTO wzh_wb_favorite (user_id, word_id, created_at) VALUES
 UPDATE wzh_wb_word SET book_id = 'daily' WHERE id IN ('w001', 'w002', 'w005', 'w009');
 UPDATE wzh_wb_word SET book_id = 'toefl' WHERE id IN ('w006', 'w008', 'w021');
 
+-- 扩展词书：中考 / 高考 / 专四 / GRE，各从现有词库克隆 5 词
+INSERT INTO wzh_wb_book (id, category_id, name, level, cover, total_words, learned, progress, rating, users, tags, description) VALUES
+('zhongkao', 'exam', '中考英语词汇', '中考', 'images/word/cover-zhongkao.svg', 800, 520, 65, 4.6, 9200, '基础,高频', '覆盖中考大纲核心 800 词，按考频排序，适合打基础。'),
+('gaokao', 'exam', '高考英语词汇', '高考', 'images/word/cover-gaokao.svg', 1500, 860, 57, 4.7, 15200, '高频,真题', '高考大纲 1500 核心词，含真题例句与固定搭配。'),
+('tem4', 'exam', '专四词汇', 'TEM-4', 'images/word/cover-tem4.svg', 1200, 600, 50, 4.5, 4300, '专业四级', '英语专业四级核心词汇，侧重词根词缀与辨析。'),
+('gre', 'overseas', 'GRE 核心词汇', 'GRE', 'images/word/cover-gre.svg', 3000, 900, 30, 4.8, 7600, '留学,高阶', 'GRE 高频学术词汇，覆盖填空与阅读常见考点。')
+ON DUPLICATE KEY UPDATE name = VALUES(name);
+
+INSERT INTO wzh_wb_word (id, book_id, word, phonetic_uk, phonetic_us, pos, meaning, meaning_short, root, derivatives, examples, frequency, difficulty)
+SELECT CONCAT('zk', SUBSTRING(id, 2)), 'zhongkao', word, phonetic_uk, phonetic_us, pos, meaning, meaning_short, root, derivatives, examples, frequency, difficulty
+FROM wzh_wb_word WHERE id IN ('w002', 'w004', 'w005', 'w009', 'w021')
+ON DUPLICATE KEY UPDATE book_id = VALUES(book_id);
+
+INSERT INTO wzh_wb_word (id, book_id, word, phonetic_uk, phonetic_us, pos, meaning, meaning_short, root, derivatives, examples, frequency, difficulty)
+SELECT CONCAT('gk', SUBSTRING(id, 2)), 'gaokao', word, phonetic_uk, phonetic_us, pos, meaning, meaning_short, root, derivatives, examples, frequency, difficulty
+FROM wzh_wb_word WHERE id IN ('w001', 'w002', 'w003', 'w005', 'w009')
+ON DUPLICATE KEY UPDATE book_id = VALUES(book_id);
+
+INSERT INTO wzh_wb_word (id, book_id, word, phonetic_uk, phonetic_us, pos, meaning, meaning_short, root, derivatives, examples, frequency, difficulty)
+SELECT CONCAT('t4', SUBSTRING(id, 2)), 'tem4', word, phonetic_uk, phonetic_us, pos, meaning, meaning_short, root, derivatives, examples, frequency, difficulty
+FROM wzh_wb_word WHERE id IN ('w006', 'w008', 'w021', 'w023', 'w003')
+ON DUPLICATE KEY UPDATE book_id = VALUES(book_id);
+
+INSERT INTO wzh_wb_word (id, book_id, word, phonetic_uk, phonetic_us, pos, meaning, meaning_short, root, derivatives, examples, frequency, difficulty)
+SELECT CONCAT('gre', SUBSTRING(id, 2)), 'gre', word, phonetic_uk, phonetic_us, pos, meaning, meaning_short, root, derivatives, examples, frequency, difficulty
+FROM wzh_wb_word WHERE id IN ('w021', 'w023', 'w006', 'w008', 'w003')
+ON DUPLICATE KEY UPDATE book_id = VALUES(book_id);
+
 -- 验收查询
 SELECT 'category' AS wzh_table, COUNT(*) AS wzh_count FROM wzh_wb_category
 UNION ALL SELECT 'book', COUNT(*) FROM wzh_wb_book
