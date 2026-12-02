@@ -93,6 +93,10 @@ INSERT INTO wzh_wb_favorite (user_id, word_id, created_at) VALUES
 (2, 'w003', DATE_SUB(NOW(), INTERVAL 2 DAY)),
 (2, 'w004', DATE_SUB(NOW(), INTERVAL 3 DAY));
 
+-- 词书分布微调：保证每本词书都有单词，避免前台列表页出现空词书
+UPDATE wzh_wb_word SET book_id = 'daily' WHERE id IN ('w001', 'w002', 'w005', 'w009');
+UPDATE wzh_wb_word SET book_id = 'toefl' WHERE id IN ('w006', 'w008', 'w021');
+
 -- 验收查询
 SELECT 'category' AS wzh_table, COUNT(*) AS wzh_count FROM wzh_wb_category
 UNION ALL SELECT 'book', COUNT(*) FROM wzh_wb_book
