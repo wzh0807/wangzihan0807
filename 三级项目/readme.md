@@ -1,35 +1,76 @@
-# 三级项目 · 全栈项目初始化（课堂案例复刻）
+# 三级项目 · 词蓝 WORD BLUE（背单词移动端网站）
 
-- 姓名：王子涵
-- 学号：0807
-- 项目类别：模仿（课堂案例复刻）
-- 技术栈：原生 HTML/CSS/JS + Node.js Express + MySQL 5.7
-- 后端端口：8807
+- 姓名：王子涵　学号：0807（24001010807）
+- 项目类别：原创设计（基于前期背单词 App 升级）
+- 技术栈：原生 HTML5 / CSS3 / JavaScript（ES6+）+ Node.js Express + MySQL 5.7
+- 后端端口：**8807**（学号末三位 807 前加 8）
+- 发布仓库：https://github.com/wzh0807/wangzihan0807
 
-## 启动方式
+## 项目概况
 
-1. 确认本机 MySQL 已启动（phpstudy 面板启动或运行 `mysqld`）
-2. 双击根目录 `start.bat`
-3. 浏览器访问 http://localhost:8807
+移动端背单词网站，前台 8 页 + 后台管理 2 页。词库、分类、用户、收藏、操作统计全部来自 MySQL，通过 RESTful 接口驱动；详情页用 URL 传参按 id 加载，登录态用 token 保持，后台管理需要管理员权限。
+
+## 目录结构
+
+```
+三级项目/
+├── frontend/                 前台（Express 静态托管）
+│   ├── index.html            首页（轮播 / 分类 tab / 推荐）
+│   ├── list.html             单词列表（分类、分页、搜索）
+│   ├── detail.html           单词详情（?id=w001，AI 讲解、收藏）
+│   ├── search.html           搜索（历史记录、过滤）
+│   ├── login.html            登录
+│   ├── register.html         注册
+│   ├── profile.html          个人中心（统计、收藏、退出）
+│   ├── about.html            关于
+│   ├── admin-login.html      后台登录
+│   ├── admin.html            后台仪表盘 + 三实体管理
+│   ├── fullstack.html        前期全栈演示首页（保留）
+│   ├── css/wangzihan.css     前台样式
+│   ├── css/wzh_admin.css     后台样式
+│   ├── js/wzh_wb_*.js        前台脚本
+│   ├── js/wzh_admin.js       后台脚本
+│   └── images/               本地图片与 SVG 图标
+└── backend/                  Express + MySQL
+    ├── app.js                入口（8807）
+    ├── config/               数据库连接、鉴权
+    ├── models/               SQL 访问
+    ├── controllers/          接口逻辑
+    ├── routes/               路由
+    ├── wzh_wb_schema.sql     建表脚本
+    └── wzh_wb_seed.sql       种子数据
+```
+
+## 本地运行步骤
+
+1. 启动 MySQL（phpstudy 面板启动 MySQL 5.7，端口 3306，账号 root/root）。
+2. 导入数据库（二选一）：
+   - 命令行：`mysql -uroot -proot < backend/wzh_wb_schema.sql`，再执行 `mysql -uroot -proot < backend/wzh_wb_seed.sql`
+   - 或 phpMyAdmin / Navicat 依次运行两个 sql 文件（目标库 `wzh_fullstack`）
+3. 安装依赖（首次）：`cd backend` 后 `npm install`（已装可跳过）。
+4. 启动后端：`cd backend` → `node app.js`，或双击项目根目录 `start.bat`。
+5. 打开 http://localhost:8807 访问前台；http://localhost:8807/admin-login.html 进入后台。
+
+演示账号：
+
+- 管理员：`admin / 123456`
+- 普通用户：`demo / 123456`
 
 ## 接口
 
-| 接口 | 说明 |
+统一响应 `{ code, msg, data }`，`code=0` 成功。前台接口前缀 `/api/wb`，后台前缀 `/api/admin/wb`：
+
+| 分组 | 接口 |
 | --- | --- |
-| `GET /api/health` | 健康检查 |
-| `POST /api/db-test` | 测试数据库连接 |
-| `GET /api/news` | 科技新闻列表 |
-| `GET /api/gallery` | 图文列表 |
-| `POST /api/chat` | AI 聊天（按 provider 转发硅基流动 / 七牛） |
-| `GET /api/chat/config` | AI 模型名与 Key 配置状态 |
-| `GET /api/chat/providers` | 两个平台的模型名与 Key 配置状态 |
-| `POST /api/kb/upload` | 知识库上传（txt / md，切块落盘） |
-| `GET /api/kb/list` | 知识库文件列表 |
-| `POST /api/kb/chat` | 知识库检索问答 |
-| `POST /api/vision` | 图像识别（硅基流动 Qwen3-VL） |
-| `POST /api/asr` | 语音识别（硅基流动 SenseVoice） |
+| 词库 | `GET /api/wb/categories`、`GET /api/wb/books`、`GET /api/wb/words/list`、`GET /api/wb/words/detail?id=`、`GET /api/wb/words/search?kw=`、`GET /api/wb/stats` |
+| 账号 | `POST /api/wb/auth/register`、`POST /api/wb/auth/login`、`GET /api/wb/auth/me`、`POST /api/wb/auth/logout` |
+| 收藏 | `POST /api/wb/favorites/toggle`、`GET /api/wb/favorites` |
+| AI | `POST /api/wb/ai/explain`（硅基流动，Key 只在 backend/.env） |
+| 后台 | `/api/admin/wb/words|books|users` 的增删改查、`GET /api/admin/wb/stats/overview` |
 
-LLM 实践页：`frontend/llm-practice.html`（双平台 AI 客服、知识库、图像识别、语音识别，含操作痕迹面板）。
-七牛平台需在 `backend/.env` 填写 `QINIU_API_KEY`，未填写时页面会提示该平台不可用。
+完整参数与响应示例见 `backend/wzh_interface.md`；数据库重建说明见 `backend/wzh_database.md`；提示词记录见 `wangzihan_prompt.md`。
 
-详细说明见 `backend/wzh_interface.md`，数据库重建脚本见 `backend/wzh_database.md`。
+## 补充说明
+
+- 前期全栈内容（新闻、图文、AI 聊天、LLM 实践、Supabase 课堂页）仍保留，入口在 `frontend/fullstack.html`。
+- GitHub Pages 只能托管静态页面，登录、列表等接口需本地启动后端；线上静态版会给出“需本地后端”的提示。
