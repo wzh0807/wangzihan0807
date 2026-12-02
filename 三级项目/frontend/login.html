@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：登录页
+  功能简介：用户名与密码正则校验后调用 /api/wb/auth/login，成功后保存 token 与用户信息，
+             并按 redirect 参数安全回跳或进入个人中心。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2472f2">
+<title>登录 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-user.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+</head>
+<body class="wzh_body">
+
+<div class="wzh_app">
+  <div class="wzh_page">
+    <header id="wzh_page_head" class="wzh_page_head">
+      <div class="wzh_head_inner">
+        <a class="wzh_head_btn" href="index.html" aria-label="返回首页">
+          <img class="wzh_icon" src="images/icons/wb-home.svg" alt="">
+        </a>
+        <div class="wzh_head_title">登录</div>
+      </div>
+    </header>
+
+    <main class="wzh_auth_wrap">
+      <section class="wzh_auth_card">
+        <div class="wzh_auth_logo">
+          <img class="wzh_icon" src="images/icons/wb-user.svg" alt="">
+        </div>
+        <h1 class="wzh_auth_title">欢迎回来</h1>
+        <p class="wzh_auth_sub">登录后即可收藏单词、同步学习记录</p>
+
+        <form id="wzh_login_form" class="wzh_auth_form" novalidate>
+          <div class="wzh_field">
+            <label class="wzh_field_label" for="wzh_login_username">
+              用户名 <em>3–20 位字母数字下划线</em>
+            </label>
+            <div id="wzh_login_username_box" class="wzh_field_box">
+              <img class="wzh_icon" src="images/icons/wb-user.svg" alt="">
+              <input id="wzh_login_username" class="wzh_field_input" type="text"
+                name="username" placeholder="请输入用户名" maxlength="20"
+                autocomplete="username" spellcheck="false">
+            </div>
+            <div id="wzh_login_username_error" class="wzh_field_error"></div>
+          </div>
+
+          <div class="wzh_field">
+            <label class="wzh_field_label" for="wzh_login_password">
+              密码 <em>至少 6 位</em>
+            </label>
+            <div id="wzh_login_password_box" class="wzh_field_box">
+              <img class="wzh_icon" src="images/icons/wb-word.svg" alt="">
+              <input id="wzh_login_password" class="wzh_field_input" type="password"
+                name="password" placeholder="请输入密码" maxlength="64"
+                autocomplete="current-password">
+              <button id="wzh_login_pwd_toggle" class="wzh_pwd_toggle" type="button">显示</button>
+            </div>
+            <div id="wzh_login_password_error" class="wzh_field_error"></div>
+          </div>
+
+          <button id="wzh_login_submit" class="wzh_btn wzh_btn_primary wzh_btn_block" type="submit">
+            登录
+          </button>
+        </form>
+
+        <div class="wzh_auth_foot">
+          还没有账号？
+          <a id="wzh_login_register_link" class="wzh_auth_link" href="register.html">立即注册</a>
+        </div>
+
+        <div class="wzh_demo_tip">
+          演示账号：<b>demo</b> / <b>123456</b>；管理员账号：<b>admin</b> / <b>123456</b>。
+        </div>
+      </section>
+
+      <div class="wzh_footer_note">
+        登录接口 /api/wb/auth/login · token 保存在本机 localStorage
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/wzh_wb_common.js"></script>
+<script src="js/wzh_wb_auth.js"></script>
+</body>
+</html>

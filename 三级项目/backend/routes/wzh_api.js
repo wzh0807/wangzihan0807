@@ -8,6 +8,7 @@
 const wzh_express = require('express');
 const wzh_ctrl = require('../controllers/wzh_apiController');
 const wzh_llm = require('../controllers/wzh_llmController');
+const { wzh_wbPublicRouter, wzh_wbAdminRouter } = require('./wzh_wb');
 
 var wzh_router = wzh_express.Router();
 
@@ -25,5 +26,9 @@ wzh_router.get('/kb/list', wzh_llm.wzh_kbList);
 wzh_router.post('/kb/chat', wzh_llm.wzh_kbChat);
 wzh_router.post('/vision', wzh_llm.wzh_vision);
 wzh_router.post('/asr', wzh_llm.wzh_asr);
+
+// 背单词模块：前台 /api/wb，后台 /api/admin/wb
+wzh_router.use('/wb', wzh_wbPublicRouter);
+wzh_router.use('/admin/wb', wzh_wbAdminRouter);
 
 module.exports = wzh_router;

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：关于项目页
+  功能简介：静态介绍词蓝单词的功能、技术栈、公开接口清单与 GitHub 仓库入口，
+             并复用公共底部导航。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2472f2">
+<title>关于项目 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-stack.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+</head>
+<body class="wzh_body">
+
+<div class="wzh_app">
+  <div class="wzh_page">
+    <header id="wzh_page_head" class="wzh_page_head">
+      <div class="wzh_head_inner">
+        <a class="wzh_head_btn" href="index.html" aria-label="返回首页">
+          <img class="wzh_icon" src="images/icons/wb-home.svg" alt="">
+        </a>
+        <div class="wzh_head_title">
+          关于项目
+          <div class="wzh_head_sub">词蓝单词 · 移动端前台</div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="wzh_about_hero wzh_reveal">
+        <div class="wzh_about_logo">
+          <img class="wzh_icon" src="images/icons/wb-book.svg" alt="">
+        </div>
+        <h1 class="wzh_about_title">词蓝单词</h1>
+        <p class="wzh_about_desc">
+          一个移动端优先的背单词前台应用：词书轮播、分类筛选、单词搜索、
+          详情例句、收藏与 AI 讲解，全部使用原生 HTML / CSS / JavaScript 实现。
+        </p>
+        <div class="wzh_credit">
+          <span class="wzh_chip">姓名：王子涵</span>
+          <span class="wzh_chip">学号：0807</span>
+          <span class="wzh_chip">2026-12-02</span>
+          <span class="wzh_chip">DeepSeek-V4.1-Flash</span>
+        </div>
+      </section>
+
+      <section class="wzh_info_card wzh_reveal wzh_reveal_d1">
+        <div class="wzh_info_head">
+          <img class="wzh_icon" src="images/icons/wb-stack.svg" alt="">技术栈
+        </div>
+        <div class="wzh_tech_chips">
+          <span class="wzh_tag">HTML5 语义化</span>
+          <span class="wzh_tag">CSS3 动画与 Grid</span>
+          <span class="wzh_tag">原生 JavaScript</span>
+          <span class="wzh_tag wzh_tag_green">Express 8807</span>
+          <span class="wzh_tag wzh_tag_green">RESTful /api/wb</span>
+          <span class="wzh_tag wzh_tag_accent">MySQL 5.7</span>
+          <span class="wzh_tag wzh_tag_accent">localStorage</span>
+        </div>
+        <p class="wzh_field_tip" style="margin-top:10px">
+          无框架、无 CDN、无网络字体；图标与页面资源全部本地存放。
+        </p>
+      </section>
+
+      <section class="wzh_info_card wzh_reveal wzh_reveal_d2">
+        <div class="wzh_info_head">
+          <img class="wzh_icon" src="images/icons/wb-word.svg" alt="">功能清单
+        </div>
+        <div class="wzh_about_list">
+          <div class="wzh_about_item"><span class="wzh_about_dot"></span><span><b>首页：</b>问候语、每日单词、canvas 粒子背景、词书自动轮播与分类 tab。</span></div>
+          <div class="wzh_about_item"><span class="wzh_about_dot"></span><span><b>列表：</b>按词书或分类读取数据，支持关键词、排序与分页。</span></div>
+          <div class="wzh_about_item"><span class="wzh_about_dot"></span><span><b>详情：</b>音标、词性、释义、词根、派生、例句、相关推荐与 AI 讲解。</span></div>
+          <div class="wzh_about_item"><span class="wzh_about_dot"></span><span><b>搜索：</b>关键词搜索、难度过滤、本地历史记录与关键词高亮。</span></div>
+          <div class="wzh_about_item"><span class="wzh_about_dot"></span><span><b>账号：</b>登录注册正则校验、token 持久化、收藏同步与安全回跳。</span></div>
+        </div>
+      </section>
+
+      <section class="wzh_info_card wzh_reveal wzh_reveal_d3">
+        <div class="wzh_info_head">
+          <img class="wzh_icon" src="images/icons/wb-search.svg" alt="">公开接口
+        </div>
+        <div class="wzh_api_list">
+          <div class="wzh_api_item">
+            <span class="wzh_api_method">GET</span>
+            <span><span class="wzh_api_path">/api/wb/categories</span><span class="wzh_api_note">分类列表（含词书数）</span></span>
+          </div>
+          <div class="wzh_api_item">
+            <span class="wzh_api_method">GET</span>
+            <span><span class="wzh_api_path">/api/wb/books?category=</span><span class="wzh_api_note">词书列表，可按分类过滤</span></span>
+          </div>
+          <div class="wzh_api_item">
+            <span class="wzh_api_method">GET</span>
+            <span><span class="wzh_api_path">/api/wb/words/list?book_id=&amp;page=&amp;size=&amp;kw=</span><span class="wzh_api_note">单词分页列表</span></span>
+          </div>
+          <div class="wzh_api_item">
+            <span class="wzh_api_method">GET</span>
+            <span><span class="wzh_api_path">/api/wb/words/detail?id=</span><span class="wzh_api_note">单词详情与相关推荐</span></span>
+          </div>
+          <div class="wzh_api_item">
+            <span class="wzh_api_method">GET</span>
+            <span><span class="wzh_api_path">/api/wb/words/search?kw=&amp;page=&amp;size=</span><span class="wzh_api_note">关键词搜索</span></span>
+          </div>
+          <div class="wzh_api_item">
+            <span class="wzh_api_method">GET</span>
+            <span><span class="wzh_api_path">/api/wb/stats</span><span class="wzh_api_note">全站单词 / 词书 / 用户 / 收藏统计</span></span>
+          </div>
+          <div class="wzh_api_item">
+            <span class="wzh_api_method wzh_api_post">POST</span>
+            <span><span class="wzh_api_path">/api/wb/ai/explain</span><span class="wzh_api_note">AI 讲解单词（失败时回退本地释义）</span></span>
+          </div>
+          <div class="wzh_api_item">
+            <span class="wzh_api_method wzh_api_post">POST</span>
+            <span><span class="wzh_api_path">/api/wb/auth/login</span><span class="wzh_api_note">登录，返回 token 与 user</span></span>
+          </div>
+          <div class="wzh_api_item">
+            <span class="wzh_api_method wzh_api_post">POST</span>
+            <span><span class="wzh_api_path">/api/wb/auth/register</span><span class="wzh_api_note">注册并自动登录</span></span>
+          </div>
+          <div class="wzh_api_item">
+            <span class="wzh_api_method wzh_api_post">POST</span>
+            <span><span class="wzh_api_path">/api/wb/favorites/toggle</span><span class="wzh_api_note">收藏 / 取消收藏（需 token）</span></span>
+          </div>
+          <div class="wzh_api_item">
+            <span class="wzh_api_method">GET</span>
+            <span><span class="wzh_api_path">/api/wb/favorites?page=&amp;size=</span><span class="wzh_api_note">我的收藏分页（需 token）</span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="wzh_info_card wzh_reveal">
+        <div class="wzh_info_head">
+          <img class="wzh_icon" src="images/icons/wb-user.svg" alt="">源码与演示
+        </div>
+        <p class="wzh_info_text">
+          GitHub 仓库：<a href="https://github.com/wangzihan0807" target="_blank" rel="noopener" style="color:var(--wzh_primary);font-weight:700">github.com/wangzihan0807</a><br>
+          全栈原首页：<a href="fullstack.html" style="color:var(--wzh_primary);font-weight:700">fullstack.html</a>
+        </p>
+        <p class="wzh_field_tip">课程：高级网页设计 · 三级项目 · 2026-2027 学年第一学期</p>
+      </section>
+
+      <div class="wzh_footer_note">
+        本页面为纯静态介绍 · 所有图标均为本地 SVG<br>
+        王子涵 · 0807
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/wzh_wb_common.js"></script>
+<script>
+  // 渲染底部导航；关于页不属于任一 tab，因此不传高亮 key。
+  wzh_wb_render_nav('');
+</script>
+</body>
+</html>

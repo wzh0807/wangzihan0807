@@ -374,3 +374,18 @@ https://wcs0810.github.io/wcs0810/这里面也没有我的课堂测验
 提示词内容：
 更新到github上
 ---
+[2026-12-02 14:20:00]
+使用模型： DeepSeek-V4.1-Flash
+提示词内容：
+在上次做背单词app的基础上完成这个三级项目（附《高级网页设计I 三级项目实验指导书.docx》）
+---
+[2026-12-02 08:10:00]
+使用模型： DeepSeek-V4.1-Flash
+提示词内容：
+你在为课程三级项目实现后端（只改 backend，不要碰 frontend）。请先完整阅读契约文件 C:\Users\19872\AppData\Local\Temp\wzh_word_spec.md，再阅读现有后端代码：三级项目/backend/app.js、config/wzh_db.js、routes/wzh_api.js、controllers/wzh_apiController.js、models/wzh_newsModel.js，以及种子数据 1/项目/data/words.json 和 1/项目/data/wordbooks.json。目标：按契约新增“背单词”后端能力，且不破坏现有 /api/health、/api/news、/api/gallery、/api/chat、/api/llm 等接口。必须交付：wzh_auth.js、wzh_wbModel.js、wzh_wbController.js、wzh_wbAdminController.js、routes/wzh_wb.js、wzh_wb_schema.sql、wzh_wb_seed.sql（含生成脚本 backend/tools/wzh_gen_wb_seed.js），并追加 wzh_interface.md 与 wzh_database.md；所有新增文件头写中文注释块，标识符 wzh_ 前缀；对新增/修改的 .js 执行 node -c 语法检查，不启动 MySQL。
+---
+[2026-12-02 08:11:00]
+使用模型： DeepSeek-V4.1-Flash
+提示词内容：
+你在为课程三级项目实现后台管理前端（只写下面列出的 4 个新文件，不要改 backend，也不要改前台页面）。先完整阅读契约 C:\Users\19872\AppData\Local\Temp\wzh_word_spec.md（接口与“六、后台页面”）。必须交付：admin-login.html、admin.html、css/wzh_admin.css、js/wzh_admin.js；登录校验 role=admin，token 存 localStorage.wzh_admin_token；后台四个视图（仪表盘 canvas 柱状图/折线图、单词/词书/用户管理表格+搜索+分页+弹窗+删除确认）；进入页面调 /api/wb/auth/me 校验，401 统一跳登录；所有类名/id/JS 变量函数 wzh_ 前缀，文件头中文注释块，中文界面，请求结果 console.log。
+---

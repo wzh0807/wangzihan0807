@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：注册页
+  功能简介：校验用户名、昵称、密码与确认密码后调用 /api/wb/auth/register，
+             注册成功即保存登录状态并进入个人中心。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2472f2">
+<title>注册 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-user.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+</head>
+<body class="wzh_body">
+
+<div class="wzh_app">
+  <div class="wzh_page">
+    <header id="wzh_page_head" class="wzh_page_head">
+      <div class="wzh_head_inner">
+        <a class="wzh_head_btn" href="index.html" aria-label="返回首页">
+          <img class="wzh_icon" src="images/icons/wb-home.svg" alt="">
+        </a>
+        <div class="wzh_head_title">注册</div>
+      </div>
+    </header>
+
+    <main class="wzh_auth_wrap">
+      <section class="wzh_auth_card">
+        <div class="wzh_auth_logo">
+          <img class="wzh_icon" src="images/icons/wb-star.svg" alt="">
+        </div>
+        <h1 class="wzh_auth_title">创建账号</h1>
+        <p class="wzh_auth_sub">加入词蓝，把每天的单词都收进口袋</p>
+
+        <form id="wzh_register_form" class="wzh_auth_form" novalidate>
+          <div class="wzh_field">
+            <label class="wzh_field_label" for="wzh_register_username">
+              用户名 <em>3–20 位字母数字下划线</em>
+            </label>
+            <div id="wzh_register_username_box" class="wzh_field_box">
+              <img class="wzh_icon" src="images/icons/wb-user.svg" alt="">
+              <input id="wzh_register_username" class="wzh_field_input" type="text"
+                name="username" placeholder="设置登录用户名" maxlength="20"
+                autocomplete="username" spellcheck="false">
+            </div>
+            <div id="wzh_register_username_error" class="wzh_field_error"></div>
+          </div>
+
+          <div class="wzh_field">
+            <label class="wzh_field_label" for="wzh_register_nickname">
+              昵称 <em>选填，2–16 位</em>
+            </label>
+            <div id="wzh_register_nickname_box" class="wzh_field_box">
+              <img class="wzh_icon" src="images/icons/wb-star.svg" alt="">
+              <input id="wzh_register_nickname" class="wzh_field_input" type="text"
+                name="nickname" placeholder="展示在个人中心的名字" maxlength="16"
+                autocomplete="nickname">
+            </div>
+            <div id="wzh_register_nickname_error" class="wzh_field_error"></div>
+          </div>
+
+          <div class="wzh_field">
+            <label class="wzh_field_label" for="wzh_register_password">
+              密码 <em>至少 6 位，不含空格</em>
+            </label>
+            <div id="wzh_register_password_box" class="wzh_field_box">
+              <img class="wzh_icon" src="images/icons/wb-word.svg" alt="">
+              <input id="wzh_register_password" class="wzh_field_input" type="password"
+                name="password" placeholder="设置登录密码" maxlength="64"
+                autocomplete="new-password">
+              <button id="wzh_register_pwd_toggle" class="wzh_pwd_toggle" type="button">显示</button>
+            </div>
+            <div id="wzh_register_password_error" class="wzh_field_error"></div>
+          </div>
+
+          <div class="wzh_field">
+            <label class="wzh_field_label" for="wzh_register_confirm">确认密码</label>
+            <div id="wzh_register_confirm_box" class="wzh_field_box">
+              <img class="wzh_icon" src="images/icons/wb-word.svg" alt="">
+              <input id="wzh_register_confirm" class="wzh_field_input" type="password"
+                name="confirm" placeholder="再次输入密码" maxlength="64"
+                autocomplete="new-password">
+              <button id="wzh_register_confirm_toggle" class="wzh_pwd_toggle" type="button">显示</button>
+            </div>
+            <div id="wzh_register_confirm_error" class="wzh_field_error"></div>
+          </div>
+
+          <button id="wzh_register_submit" class="wzh_btn wzh_btn_primary wzh_btn_block" type="submit">
+            注册并登录
+          </button>
+        </form>
+
+        <div class="wzh_auth_foot">
+          已有账号？
+          <a id="wzh_register_login_link" class="wzh_auth_link" href="login.html">返回登录</a>
+        </div>
+
+        <div class="wzh_demo_tip">
+          注册成功后会自动登录，并进入个人中心。
+        </div>
+      </section>
+
+      <div class="wzh_footer_note">
+        注册接口 /api/wb/auth/register · 密码由后端加密存储
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/wzh_wb_common.js"></script>
+<script src="js/wzh_wb_auth.js"></script>
+</body>
+</html>

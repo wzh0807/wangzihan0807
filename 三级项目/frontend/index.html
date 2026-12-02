@@ -3,99 +3,143 @@
 <head>
 <meta charset="UTF-8">
 <!--
-  姓名：王子涵 | 学号：0807 | 时间：2026-11-23 | 大模型：DeepSeek-V4.1-Flash
-  功能名称：全栈项目首页
-  功能简介：展示姓名、学号、项目名称与项目类别，提供全部页面与接口的入口，
-           背景为 canvas 粒子连线动画。
+  姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：背单词移动端首页
+  功能简介：展示问候、每日单词、学习统计、词书轮播、分类 tab 与推荐词书，
+             含 canvas 粒子背景和底部 tab 导航（含“全栈演示”入口）。
 -->
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>全栈项目初始化 | 王子涵 0807</title>
-<link rel="stylesheet" href="./css/style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2472f2">
+<title>词蓝单词 · 首页</title>
+<link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
 </head>
-<body>
+<body class="wzh_body">
 
-<canvas id="wzh_canvas" aria-hidden="true"></canvas>
+<div class="wzh_app">
+  <canvas id="wzh_canvas" aria-hidden="true"></canvas>
 
-<header class="wzh_topbar">
-  <div class="wzh_brand"><span class="wzh_brand_dot"></span>WANGZIHAN · FULLSTACK</div>
-  <nav class="wzh_nav">
-    <a class="wzh_active" href="./index.html">首页</a>
-    <a href="./database.html">数据库连接</a>
-    <a href="./news.html">科技新闻</a>
-    <a href="./gallery.html">图文列表</a>
-    <a href="./ai-chat.html">AI 聊天</a>
-    <a href="./llm-practice.html">LLM 实践</a>
-  </nav>
-</header>
+  <div class="wzh_page">
+    <header id="wzh_page_head" class="wzh_page_head">
+      <div class="wzh_head_inner">
+        <div class="wzh_brand">
+          <span class="wzh_brand_logo"><img class="wzh_icon" src="images/icons/wb-book.svg" alt=""></span>
+          <span class="wzh_brand_text">
+            <span class="wzh_brand_name">词蓝单词</span>
+            <span class="wzh_brand_sub">WORD BLUE</span>
+          </span>
+        </div>
+        <div class="wzh_head_actions">
+          <a class="wzh_head_btn" href="search.html" aria-label="搜索单词">
+            <img class="wzh_icon" src="images/icons/wb-search.svg" alt="">
+          </a>
+        </div>
+      </div>
+    </header>
 
-<main class="wzh_wrap">
-  <section class="wzh_hero">
-    <span class="wzh_eyebrow">ADVANCED WEB DESIGN · FULLSTACK INIT</span>
-    <h1>从规则到接口<br><span>一个全栈项目是这样长出来的</span></h1>
-    <p class="wzh_lead">
-      先立规矩（AGENTS.md），再初始化仓库，然后跑起来、连上数据库，
-      最后做出两个真正读数据库的页面。
-    </p>
+    <main>
+      <!-- 问候区 -->
+      <section class="wzh_hero_head wzh_reveal">
+        <div>
+          <div id="wzh_greet_hi" class="wzh_greet_hi">你好，同学</div>
+          <div id="wzh_greet_date" class="wzh_greet_date">今天也要背几个单词</div>
+        </div>
+        <a id="wzh_greet_user" class="wzh_greet_user" href="profile.html">
+          <span id="wzh_greet_avatar" class="wzh_avatar">W</span>
+          <span id="wzh_greet_name" class="wzh_greet_name">登录 / 我的</span>
+        </a>
+      </section>
 
-    <div class="wzh_meta_row">
-      <span class="wzh_chip">姓名：<b>王子涵</b></span>
-      <span class="wzh_chip">学号：<b>0807</b></span>
-      <span class="wzh_chip">项目名称：<b>全栈项目初始化</b></span>
-      <span class="wzh_chip">项目类别：<b>模仿</b></span>
-      <span class="wzh_chip">端口：<b>8807</b></span>
-    </div>
-  </section>
+      <!-- 每日单词 -->
+      <section id="wzh_daily_card" class="wzh_daily wzh_reveal wzh_reveal_d1">
+        <div class="wzh_daily_top">
+          <span class="wzh_daily_label">
+            <img class="wzh_icon" src="images/icons/wb-star.svg" alt="">每日单词
+          </span>
+          <button id="wzh_daily_refresh" class="wzh_daily_refresh" type="button">
+            <img class="wzh_icon" src="images/icons/wb-word.svg" alt="">换一个
+          </button>
+        </div>
+        <a id="wzh_daily_link" class="wzh_daily_body" href="detail.html">
+          <div id="wzh_daily_word" class="wzh_daily_word">Hello</div>
+          <div id="wzh_daily_phonetic" class="wzh_daily_phonetic">/həˈləʊ/</div>
+          <div id="wzh_daily_meaning" class="wzh_daily_meaning">int. 你好；喂（用于问候或引起注意）</div>
+        </a>
+        <div class="wzh_daily_foot">
+          <span>每天积累一点，词汇量悄悄长大</span>
+          <a class="wzh_daily_go" href="list.html">去词书<img class="wzh_icon wzh_icon_sm" src="images/icons/wb-book.svg" alt=""></a>
+        </div>
+      </section>
 
-  <section class="wzh_grid">
-    <article class="wzh_card">
-      <span class="wzh_card_no">01 / 连接</span>
-      <h2>数据库连接测试</h2>
-      <p>输入用户名与密码，由后端用 mysql2 真实连接 MySQL，成功显示版本号，失败显示原因。</p>
-      <a class="wzh_card_link" href="./database.html">进入页面</a>
-    </article>
+      <!-- 学习统计 -->
+      <section class="wzh_stats_grid wzh_reveal wzh_reveal_d2">
+        <div class="wzh_stat">
+          <span id="wzh_stat_words" class="wzh_stat_value">0</span>
+          <span class="wzh_stat_label">收录单词</span>
+        </div>
+        <div class="wzh_stat">
+          <span id="wzh_stat_books" class="wzh_stat_value">0</span>
+          <span class="wzh_stat_label">精选词书</span>
+        </div>
+        <div class="wzh_stat">
+          <span id="wzh_stat_users" class="wzh_stat_value">0</span>
+          <span class="wzh_stat_label">学习用户</span>
+        </div>
+        <div class="wzh_stat">
+          <span id="wzh_stat_favorites" class="wzh_stat_value">0</span>
+          <span class="wzh_stat_label">收藏次数</span>
+        </div>
+      </section>
 
-    <article class="wzh_card">
-      <span class="wzh_card_no">02 / 数据</span>
-      <h2>科技新闻列表</h2>
-      <p>读取 wzh_news 表，按发布时间倒序展示标题、摘要、来源与时间，页面顶部显示接口地址。</p>
-      <a class="wzh_card_link" href="./news.html">进入页面</a>
-    </article>
+      <!-- 词书轮播 -->
+      <section class="wzh_section wzh_reveal wzh_reveal_d3">
+        <div class="wzh_section_head">
+          <h2 class="wzh_section_title">
+            <img class="wzh_icon" src="images/icons/wb-book.svg" alt="">精选词书
+          </h2>
+          <a class="wzh_section_more" href="list.html">全部词书<img class="wzh_icon" src="images/icons/wb-stack.svg" alt=""></a>
+        </div>
+        <div id="wzh_carousel" class="wzh_carousel">
+          <div id="wzh_carousel_track" class="wzh_carousel_track">
+            <div class="wzh_slide">
+              <div class="wzh_slide_cover wzh_cover_0">
+                <img class="wzh_icon" src="images/icons/wb-book.svg" alt="">
+              </div>
+              <div class="wzh_slide_info">
+                <div class="wzh_slide_name">正在加载词书…</div>
+                <div class="wzh_slide_desc">词书数据来自 /api/wb/books 接口</div>
+              </div>
+            </div>
+          </div>
+          <div id="wzh_dots" class="wzh_dots"></div>
+        </div>
+      </section>
 
-    <article class="wzh_card">
-      <span class="wzh_card_no">03 / 图文</span>
-      <h2>图文列表</h2>
-      <p>读取 wzh_gallery 表，用网格布局展示上图下文卡片，图片加载失败自动显示占位色块。</p>
-      <a class="wzh_card_link" href="./gallery.html">进入页面</a>
-    </article>
+      <!-- 分类与推荐词书 -->
+      <section class="wzh_section">
+        <div class="wzh_section_head">
+          <h2 class="wzh_section_title">
+            <img class="wzh_icon" src="images/icons/wb-star.svg" alt="">推荐词书
+          </h2>
+          <span id="wzh_book_count" class="wzh_section_more">共 0 本</span>
+        </div>
+        <div id="wzh_category_tabs" class="wzh_tabs">
+          <span class="wzh_chip wzh_chip_active">全部</span>
+        </div>
+        <div id="wzh_book_grid" class="wzh_book_grid">
+          <div class="wzh_inline_loading"><span class="wzh_spinner"></span>正在加载推荐词书…</div>
+        </div>
+      </section>
 
-    <article class="wzh_card">
-      <span class="wzh_card_no">04 / AI</span>
-      <h2>AI 聊天</h2>
-      <p>多轮对话页面，消息经后端 POST /api/chat 转发给硅基流动大模型，API Key 只放在 backend/.env。</p>
-      <a class="wzh_card_link" href="./ai-chat.html">进入页面</a>
-    </article>
+      <div class="wzh_footer_note">
+        王子涵 · 0807 · 高级网页设计<br>
+        原生 HTML / CSS / JavaScript · 数据来自 /api/wb 接口
+      </div>
+    </main>
+  </div>
+</div>
 
-    <article class="wzh_card">
-      <span class="wzh_card_no">05 / LLM</span>
-      <h2>LLM 实践操作痕迹</h2>
-      <p>硅基流动 / 七牛双平台热切换 AI 客服、知识库上传问答、图片识别、语音识别，每次调用实时留痕。</p>
-      <a class="wzh_card_link" href="./llm-practice.html">进入页面</a>
-    </article>
-
-    <article class="wzh_card">
-      <span class="wzh_card_no">06 / 接口</span>
-      <h2>接口直达</h2>
-      <p>健康检查、新闻、图文三个接口，点开即可看到真实 JSON 返回，方便对照页面排查问题。</p>
-      <a class="wzh_card_link" href="/api/health">/api/health</a>
-    </article>
-  </section>
-
-  <footer class="wzh_foot">
-    <span>王子涵 · 0807 · 高级网页设计 2026-2027-1</span>
-    <span>Express 8807 · MySQL 5.7 · 原生前端</span>
-  </footer>
-</main>
-
-<script src="./js/wzh_index.js"></script>
+<script src="js/wzh_wb_common.js"></script>
+<script src="js/wzh_wb_index.js"></script>
 </body>
 </html>

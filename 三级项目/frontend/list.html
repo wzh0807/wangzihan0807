@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：单词列表页
+  功能简介：按 book_id 或分类读取单词/词书，支持关键词搜索、排序、分页，
+             并完整呈现加载态、空态与失败重试。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2472f2">
+<title>单词列表 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+</head>
+<body class="wzh_body">
+
+<div class="wzh_app">
+  <div class="wzh_page">
+    <header id="wzh_page_head" class="wzh_page_head">
+      <div class="wzh_head_inner">
+        <a class="wzh_head_btn" href="index.html" aria-label="返回首页">
+          <img class="wzh_icon" src="images/icons/wb-home.svg" alt="">
+        </a>
+        <div class="wzh_head_title">
+          单词列表
+          <div id="wzh_list_sub" class="wzh_head_sub">全部单词</div>
+        </div>
+        <div class="wzh_head_actions">
+          <a class="wzh_head_btn" href="search.html" aria-label="全局搜索">
+            <img class="wzh_icon" src="images/icons/wb-search.svg" alt="">
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="wzh_list_tools">
+        <div class="wzh_search_row">
+          <div class="wzh_search_box">
+            <img class="wzh_icon" src="images/icons/wb-search.svg" alt="">
+            <input id="wzh_list_kw" class="wzh_input" type="search" placeholder="在当前词书中搜索单词" autocomplete="off">
+            <button id="wzh_list_kw_clear" class="wzh_clear_btn wzh_hidden" type="button" aria-label="清空关键词">×</button>
+          </div>
+          <div id="wzh_list_sort_wrap" class="wzh_select_wrap">
+            <select id="wzh_list_sort" class="wzh_select" aria-label="排序方式">
+              <option value="default">默认排序</option>
+              <option value="az">字母 A→Z</option>
+              <option value="za">字母 Z→A</option>
+              <option value="diff_asc">难度从低到高</option>
+              <option value="diff_desc">难度从高到低</option>
+            </select>
+            <span class="wzh_select_arrow"></span>
+          </div>
+        </div>
+        <div class="wzh_list_meta">
+          <span id="wzh_list_summary">正在加载…</span>
+          <span id="wzh_list_hint">每页 10 个单词</span>
+        </div>
+      </section>
+
+      <section id="wzh_list_body" class="wzh_word_list">
+        <div class="wzh_skeleton_list">
+          <div class="wzh_skeleton"><div class="wzh_skeleton_row">
+            <span class="wzh_skeleton_circle"></span>
+            <span class="wzh_skeleton_lines">
+              <span class="wzh_skeleton_line wzh_w70"></span>
+              <span class="wzh_skeleton_line"></span>
+            </span>
+          </div></div>
+          <div class="wzh_skeleton"><div class="wzh_skeleton_row">
+            <span class="wzh_skeleton_circle"></span>
+            <span class="wzh_skeleton_lines">
+              <span class="wzh_skeleton_line wzh_w70"></span>
+              <span class="wzh_skeleton_line"></span>
+            </span>
+          </div></div>
+        </div>
+      </section>
+
+      <div id="wzh_list_pager" class="wzh_pager wzh_hidden">
+        <button id="wzh_list_prev" class="wzh_pager_btn" type="button">上一页</button>
+        <span id="wzh_list_pager_info" class="wzh_pager_info">第 <b>1</b> / 1 页</span>
+        <button id="wzh_list_next" class="wzh_pager_btn" type="button">下一页</button>
+      </div>
+
+      <div class="wzh_footer_note">
+        词书与单词数据均来自 /api/wb 接口 · 页面无任何 CDN 依赖
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/wzh_wb_common.js"></script>
+<script src="js/wzh_wb_list.js"></script>
+</body>
+</html>

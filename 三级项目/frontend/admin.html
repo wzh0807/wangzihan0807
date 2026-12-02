@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：背单词后台管理单页
+  功能简介：顶部栏与可折叠侧边导航，内含仪表盘（分类词书数柱状图、近 7 天收藏数折线图）、
+           单词管理、词书管理、用户管理四个视图，支持搜索、分页、新增、编辑与删除确认。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>背单词后台 | 王子涵 0807</title>
+<link rel="stylesheet" href="./css/wzh_admin.css">
+</head>
+<body data-wzh-page="admin">
+
+<div class="wzh_admin_shell">
+  <!-- ===== 侧边导航 ===== -->
+  <aside class="wzh_sidebar" id="wzh_sidebar">
+    <div class="wzh_sidebar_brand">
+      <span class="wzh_logo_mark" aria-hidden="true">W</span>
+      <div>
+        <strong>背单词后台</strong>
+        <small>WANGZIHAN · ADMIN</small>
+      </div>
+    </div>
+
+    <nav class="wzh_sidebar_nav" id="wzh_nav" aria-label="后台导航">
+      <button class="wzh_nav_item wzh_nav_item_active" type="button" data-wzh-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span>仪表盘</span>
+      </button>
+      <button class="wzh_nav_item" type="button" data-wzh-view="words">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M4 6h9a3 3 0 0 1 3 3v9H7a3 3 0 0 1-3-3V6z"></path>
+          <path d="M16 9h4v9a3 3 0 0 1-3 3h-1"></path>
+          <path d="M7 10h6M7 14h6"></path>
+        </svg>
+        <span>单词管理</span>
+      </button>
+      <button class="wzh_nav_item" type="button" data-wzh-view="books">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"></path>
+          <path d="M17 7h2v13H8"></path>
+          <path d="M9 8h4M9 12h4"></path>
+        </svg>
+        <span>词书管理</span>
+      </button>
+      <button class="wzh_nav_item" type="button" data-wzh-view="users">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.5"></circle>
+          <path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path>
+        </svg>
+        <span>用户管理</span>
+      </button>
+    </nav>
+
+    <div class="wzh_sidebar_foot">
+      <a href="./index.html">← 返回前台首页</a>
+      <span>王子涵 · 0807 · 三级项目</span>
+    </div>
+  </aside>
+
+  <div class="wzh_sidebar_mask" id="wzh_sidebar_mask"></div>
+
+  <!-- ===== 右侧主体 ===== -->
+  <div class="wzh_admin_body">
+    <header class="wzh_admin_topbar">
+      <button class="wzh_menu_btn" id="wzh_menu_btn" type="button" aria-label="展开导航">☰</button>
+      <div class="wzh_topbar_title" id="wzh_topbar_title">仪表盘</div>
+      <div class="wzh_topbar_right">
+        <span class="wzh_admin_user" id="wzh_admin_user">正在校验身份…</span>
+        <button class="wzh_btn wzh_btn_ghost wzh_btn_sm" id="wzh_logout_btn" type="button">退出登录</button>
+      </div>
+    </header>
+
+    <main class="wzh_admin_main">
+      <!-- ===== 视图一：仪表盘 ===== -->
+      <section class="wzh_view wzh_view_active" id="wzh_view_dashboard" data-wzh-view-panel="dashboard">
+        <div class="wzh_page_head">
+          <div>
+            <h1>仪表盘</h1>
+            <p class="wzh_page_sub">统计数据来自 <code>GET /api/admin/wb/stats/overview</code>，图表由原生 canvas 绘制</p>
+          </div>
+          <button class="wzh_btn wzh_btn_ghost wzh_btn_sm" id="wzh_stats_refresh" type="button">刷新数据</button>
+        </div>
+
+        <div class="wzh_stat_grid">
+          <article class="wzh_stat_card wzh_stat_card_blue">
+            <span class="wzh_stat_label">单词总数</span>
+            <strong class="wzh_stat_value" id="wzh_stat_words">—</strong>
+            <span class="wzh_stat_sub">words</span>
+          </article>
+          <article class="wzh_stat_card wzh_stat_card_green">
+            <span class="wzh_stat_label">词书总数</span>
+            <strong class="wzh_stat_value" id="wzh_stat_books">—</strong>
+            <span class="wzh_stat_sub">books</span>
+          </article>
+          <article class="wzh_stat_card wzh_stat_card_orange">
+            <span class="wzh_stat_label">用户总数</span>
+            <strong class="wzh_stat_value" id="wzh_stat_users">—</strong>
+            <span class="wzh_stat_sub">users</span>
+          </article>
+          <article class="wzh_stat_card wzh_stat_card_purple">
+            <span class="wzh_stat_label">收藏总数</span>
+            <strong class="wzh_stat_value" id="wzh_stat_favorites">—</strong>
+            <span class="wzh_stat_sub">favorites</span>
+          </article>
+        </div>
+
+        <div class="wzh_chart_grid">
+          <article class="wzh_card">
+            <div class="wzh_card_head">
+              <h2>各分类词书数</h2>
+              <span>柱状图 · 单位：本</span>
+            </div>
+            <div class="wzh_chart_wrap">
+              <canvas class="wzh_chart_canvas" id="wzh_chart_category" aria-label="各分类词书数柱状图"></canvas>
+            </div>
+          </article>
+
+          <article class="wzh_card">
+            <div class="wzh_card_head">
+              <h2>近 7 天收藏数</h2>
+              <span>折线图 · 单位：次</span>
+            </div>
+            <div class="wzh_chart_wrap">
+              <canvas class="wzh_chart_canvas" id="wzh_chart_favorites" aria-label="近 7 天收藏数折线图"></canvas>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== 视图二：单词管理 ===== -->
+      <section class="wzh_view" id="wzh_view_words" data-wzh-view-panel="words">
+        <div class="wzh_page_head">
+          <div>
+            <h1>单词管理</h1>
+            <p class="wzh_page_sub">共 <b id="wzh_words_total">0</b> 条 · 每页 10 条 · 字段与前台详情页一致</p>
+          </div>
+          <button class="wzh_btn wzh_btn_primary" id="wzh_words_add" type="button">＋ 新增单词</button>
+        </div>
+
+        <div class="wzh_toolbar">
+          <div class="wzh_search">
+            <input class="wzh_input wzh_search_input" id="wzh_words_kw" type="search"
+                   placeholder="搜索单词 / 释义">
+            <button class="wzh_btn wzh_btn_primary" id="wzh_words_search" type="button">搜索</button>
+            <button class="wzh_btn wzh_btn_ghost" id="wzh_words_reset" type="button">重置</button>
+          </div>
+        </div>
+
+        <div class="wzh_card wzh_table_card">
+          <div class="wzh_table_scroll">
+            <table class="wzh_table wzh_table_words">
+              <thead>
+                <tr>
+                  <th>单词</th>
+                  <th>音标</th>
+                  <th>词性</th>
+                  <th>释义</th>
+                  <th>所属词书</th>
+                  <th>难度</th>
+                  <th>词频</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="wzh_words_tbody"></tbody>
+            </table>
+          </div>
+          <div class="wzh_pagination" id="wzh_words_pager"></div>
+        </div>
+      </section>
+
+      <!-- ===== 视图三：词书管理 ===== -->
+      <section class="wzh_view" id="wzh_view_books" data-wzh-view-panel="books">
+        <div class="wzh_page_head">
+          <div>
+            <h1>词书管理</h1>
+            <p class="wzh_page_sub">共 <b id="wzh_books_total">0</b> 条 · 每页 10 条 · 封面缺失时使用渐变占位</p>
+          </div>
+          <button class="wzh_btn wzh_btn_primary" id="wzh_books_add" type="button">＋ 新增词书</button>
+        </div>
+
+        <div class="wzh_toolbar">
+          <div class="wzh_search">
+            <input class="wzh_input wzh_search_input" id="wzh_books_kw" type="search"
+                   placeholder="搜索词书名称">
+            <button class="wzh_btn wzh_btn_primary" id="wzh_books_search" type="button">搜索</button>
+            <button class="wzh_btn wzh_btn_ghost" id="wzh_books_reset" type="button">重置</button>
+          </div>
+        </div>
+
+        <div class="wzh_card wzh_table_card">
+          <div class="wzh_table_scroll">
+            <table class="wzh_table wzh_table_books">
+              <thead>
+                <tr>
+                  <th>封面</th>
+                  <th>词书名称</th>
+                  <th>分类</th>
+                  <th>级别</th>
+                  <th>总词数</th>
+                  <th>学习人数</th>
+                  <th>学习进度</th>
+                  <th>评分</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="wzh_books_tbody"></tbody>
+            </table>
+          </div>
+          <div class="wzh_pagination" id="wzh_books_pager"></div>
+        </div>
+      </section>
+
+      <!-- ===== 视图四：用户管理 ===== -->
+      <section class="wzh_view" id="wzh_view_users" data-wzh-view-panel="users">
+        <div class="wzh_page_head">
+          <div>
+            <h1>用户管理</h1>
+            <p class="wzh_page_sub">共 <b id="wzh_users_total">0</b> 条 · 每页 10 条 · 不能删除当前登录账号</p>
+          </div>
+          <button class="wzh_btn wzh_btn_primary" id="wzh_users_add" type="button">＋ 新增用户</button>
+        </div>
+
+        <div class="wzh_toolbar">
+          <div class="wzh_search">
+            <input class="wzh_input wzh_search_input" id="wzh_users_kw" type="search"
+                   placeholder="搜索用户名 / 昵称">
+            <button class="wzh_btn wzh_btn_primary" id="wzh_users_search" type="button">搜索</button>
+            <button class="wzh_btn wzh_btn_ghost" id="wzh_users_reset" type="button">重置</button>
+          </div>
+        </div>
+
+        <div class="wzh_card wzh_table_card">
+          <div class="wzh_table_scroll">
+            <table class="wzh_table wzh_table_users">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>用户</th>
+                  <th>昵称</th>
+                  <th>角色</th>
+                  <th>注册时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="wzh_users_tbody"></tbody>
+            </table>
+          </div>
+          <div class="wzh_pagination" id="wzh_users_pager"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ===== 新增 / 编辑弹窗 ===== -->
+<div class="wzh_modal" id="wzh_form_modal" aria-hidden="true">
+  <div class="wzh_modal_mask" data-wzh-close-modal="1"></div>
+  <div class="wzh_modal_card" role="dialog" aria-modal="true" aria-labelledby="wzh_modal_title">
+    <div class="wzh_modal_head">
+      <h2 id="wzh_modal_title">新增</h2>
+      <button class="wzh_modal_close" type="button" data-wzh-close-modal="1" aria-label="关闭">×</button>
+    </div>
+    <form class="wzh_modal_body" id="wzh_form">
+      <div class="wzh_form_grid" id="wzh_form_fields"></div>
+      <p class="wzh_form_error" id="wzh_form_error"></p>
+      <div class="wzh_modal_actions">
+        <button class="wzh_btn wzh_btn_ghost" type="button" data-wzh-close-modal="1">取消</button>
+        <button class="wzh_btn wzh_btn_primary" id="wzh_form_submit" type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== 删除二次确认弹窗 ===== -->
+<div class="wzh_modal" id="wzh_confirm_modal" aria-hidden="true">
+  <div class="wzh_modal_mask" data-wzh-close-modal="1"></div>
+  <div class="wzh_modal_card wzh_modal_sm" role="dialog" aria-modal="true" aria-labelledby="wzh_confirm_title">
+    <div class="wzh_modal_head">
+      <h2 id="wzh_confirm_title">确认删除</h2>
+      <button class="wzh_modal_close" type="button" data-wzh-close-modal="1" aria-label="关闭">×</button>
+    </div>
+    <div class="wzh_modal_body">
+      <p class="wzh_modal_text" id="wzh_confirm_text">确定要删除这条数据吗？</p>
+      <div class="wzh_modal_actions">
+        <button class="wzh_btn wzh_btn_ghost" id="wzh_confirm_cancel" type="button" data-wzh-close-modal="1">取消</button>
+        <button class="wzh_btn wzh_btn_danger" id="wzh_confirm_ok" type="button">确认删除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wzh_toast_box" id="wzh_toast_box" aria-live="polite"></div>
+
+<script src="./js/wzh_admin.js"></script>
+</body>
+</html>

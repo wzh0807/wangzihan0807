@@ -1,0 +1,67 @@
+/**
+ * 姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
+ *
+ * 功能名称：wzh_wb 背单词路由
+ * 功能简介：定义 /api/wb（公开 + 登录）与 /api/admin/wb（管理员）两组路由，
+ *           只做路径分发与鉴权挂载，业务逻辑在对应控制器中。
+ */
+
+const wzh_express = require('express');
+const wzh_ctrl = require('../controllers/wzh_wbController');
+const wzh_adminCtrl = require('../controllers/wzh_wbAdminController');
+const { wzh_requireAuth, wzh_requireAdmin } = require('../config/wzh_auth');
+
+/* ---------------- 前台 /api/wb ---------------- */
+var wzh_wbPublicRouter = wzh_express.Router();
+
+// 公开数据
+wzh_wbPublicRouter.get('/categories', wzh_ctrl.wzh_categories);
+wzh_wbPublicRouter.get('/books', wzh_ctrl.wzh_books);
+wzh_wbPublicRouter.get('/words/list', wzh_ctrl.wzh_wordsList);
+wzh_wbPublicRouter.get('/words/detail', wzh_ctrl.wzh_wordDetail);
+wzh_wbPublicRouter.get('/words/search', wzh_ctrl.wzh_wordsSearch);
+wzh_wbPublicRouter.get('/stats', wzh_ctrl.wzh_stats);
+wzh_wbPublicRouter.post('/ai/explain', wzh_ctrl.wzh_aiExplain);
+
+// 注册登录
+wzh_wbPublicRouter.post('/auth/register', wzh_ctrl.wzh_register);
+wzh_wbPublicRouter.post('/auth/login', wzh_ctrl.wzh_login);
+wzh_wbPublicRouter.get('/auth/me', wzh_requireAuth, wzh_ctrl.wzh_me);
+wzh_wbPublicRouter.post('/auth/logout', wzh_requireAuth, wzh_ctrl.wzh_logout);
+
+// 收藏（需登录）
+wzh_wbPublicRouter.post('/favorites/toggle', wzh_requireAuth, wzh_ctrl.wzh_favoriteToggle);
+wzh_wbPublicRouter.get('/favorites', wzh_requireAuth, wzh_ctrl.wzh_favorites);
+
+/* ---------------- 后台 /api/admin/wb ---------------- */
+var wzh_wbAdminRouter = wzh_express.Router();
+
+// 后台整个分组都要求管理员身份
+wzh_wbAdminRouter.use(wzh_requireAdmin);
+
+// 单词管理
+wzh_wbAdminRouter.get('/words', wzh_adminCtrl.wzh_adminWords);
+wzh_wbAdminRouter.post('/words', wzh_adminCtrl.wzh_adminCreateWord);
+wzh_wbAdminRouter.put('/words/:id', wzh_adminCtrl.wzh_adminUpdateWord);
+wzh_wbAdminRouter.delete('/words/:id', wzh_adminCtrl.wzh_adminDeleteWord);
+
+// 词书管理
+wzh_wbAdminRouter.get('/books', wzh_adminCtrl.wzh_adminBooks);
+wzh_wbAdminRouter.post('/books', wzh_adminCtrl.wzh_adminCreateBook);
+wzh_wbAdminRouter.put('/books/:id', wzh_adminCtrl.wzh_adminUpdateBook);
+wzh_wbAdminRouter.delete('/books/:id', wzh_adminCtrl.wzh_adminDeleteBook);
+
+// 用户管理
+wzh_wbAdminRouter.get('/users', wzh_adminCtrl.wzh_adminUsers);
+wzh_wbAdminRouter.post('/users', wzh_adminCtrl.wzh_adminCreateUser);
+wzh_wbAdminRouter.put('/users/:id', wzh_adminCtrl.wzh_adminUpdateUser);
+wzh_wbAdminRouter.delete('/users/:id', wzh_adminCtrl.wzh_adminDeleteUser);
+
+// 分类下拉与统计概览
+wzh_wbAdminRouter.get('/categories', wzh_adminCtrl.wzh_adminCategories);
+wzh_wbAdminRouter.get('/stats/overview', wzh_adminCtrl.wzh_adminStatsOverview);
+
+module.exports = {
+  wzh_wbPublicRouter: wzh_wbPublicRouter,
+  wzh_wbAdminRouter: wzh_wbAdminRouter
+};

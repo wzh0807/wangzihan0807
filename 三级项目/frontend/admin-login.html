@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：背单词后台管理员登录
+  功能简介：提交管理员账号密码到 /api/wb/auth/login，校验返回用户角色为 admin 后
+           保存 wzh_admin_token 与 wzh_admin_user，并跳转到 admin.html 管理后台。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理员登录 | 背单词后台</title>
+<link rel="stylesheet" href="./css/wzh_admin.css">
+</head>
+<body class="wzh_login_page">
+
+<main class="wzh_login_card">
+  <div class="wzh_login_brand">
+    <span class="wzh_login_logo" aria-hidden="true">W</span>
+    <div class="wzh_login_brand_text">
+      <strong>背单词后台管理</strong>
+      <small>WANGZIHAN · ADMIN</small>
+    </div>
+  </div>
+
+  <h1 class="wzh_login_title">管理员登录</h1>
+  <p class="wzh_login_sub">仅 <b>role=admin</b> 账号可进入后台管理界面</p>
+
+  <form class="wzh_login_form" id="wzh_login_form" autocomplete="on">
+    <div class="wzh_login_field">
+      <label for="wzh_login_username">用户名</label>
+      <input class="wzh_input" id="wzh_login_username" name="username" type="text"
+             placeholder="请输入管理员用户名" autocomplete="username" required>
+    </div>
+
+    <div class="wzh_login_field">
+      <label for="wzh_login_password">密码</label>
+      <input class="wzh_input" id="wzh_login_password" name="password" type="password"
+             placeholder="请输入密码" autocomplete="current-password" required>
+    </div>
+
+    <div class="wzh_login_actions">
+      <button class="wzh_btn wzh_btn_primary" id="wzh_login_btn" type="submit">登录后台</button>
+    </div>
+
+    <p class="wzh_login_msg" id="wzh_login_msg" role="alert"></p>
+  </form>
+
+  <div class="wzh_login_hint">
+    种子管理员账号：<code>admin</code> / <code>123456</code><br>
+    若页面通过 file:// 直接打开，请改用 <code>http://localhost:8807/admin-login.html</code>，
+    并确认后端服务已启动。
+  </div>
+
+  <div class="wzh_login_foot">
+    <span>王子涵 · 0807 · 2026-12-02</span>
+    <a class="wzh_login_back" href="./index.html">返回前台</a>
+  </div>
+</main>
+
+<script>
+/**
+ * 姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
+ *
+ * 功能名称：wzh_admin_login 管理员登录逻辑
+ * 功能简介：校验表单、请求登录接口、判断管理员角色并写入本地登录态；
+ *           所有接口结果同时输出到浏览器控制台，便于排查。
+ */
+(function () {
+  'use strict';
+
+  var wzh_form = document.getElementById('wzh_login_form');
+  var wzh_msg = document.getElementById('wzh_login_msg');
+  var wzh_btn = document.getElementById('wzh_login_btn');
+
+  /**
+   * 功能名称：wzh_showMsg
+   * 功能简介：按类型（ok / err / info）显示登录提示，切换对应配色。
+   */
+  function wzh_showMsg(wzh_text, wzh_type) {
+    wzh_msg.textContent = wzh_text;
+    wzh_msg.className = 'wzh_login_msg wzh_login_msg_show wzh_login_msg_' + (wzh_type || 'info');
+  }
+
+  /**
+   * 功能名称：wzh_submitLogin
+   * 功能简介：阻止表单默认提交，POST 账号密码到 /api/wb/auth/login；
+   *           成功且 user.role 为 admin 时保存 token 与用户信息并跳转 admin.html，
+   *           角色不符时提示无权限；网络异常时提示检查后端服务。
+   */
+  async function wzh_submitLogin(wzh_event) {
+    wzh_event.preventDefault();
+
+    var wzh_username = document.getElementById('wzh_login_username').value.trim();
+    var wzh_password = document.getElementById('wzh_login_password').value;
+
+    if (!wzh_username || !wzh_password) {
+      wzh_showMsg('请输入用户名和密码', 'err');
+      return;
+    }
+
+    wzh_btn.disabled = true;
+    wzh_btn.textContent = '登录中…';
+    wzh_showMsg('正在校验管理员身份…', 'info');
+
+    try {
+      var wzh_resp = await fetch('/api/wb/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: wzh_username, password: wzh_password })
+      });
+      var wzh_json = await wzh_resp.json();
+
+      // 前端约定：接口返回结果统一输出到控制台
+      console.log('[admin-login] POST /api/wb/auth/login 响应：', wzh_json);
+
+      if (!wzh_json || wzh_json.code !== 0) {
+        wzh_showMsg((wzh_json && wzh_json.msg) || '登录失败，请检查用户名和密码', 'err');
+        return;
+      }
+
+      var wzh_data = wzh_json.data || {};
+      var wzh_user = wzh_data.user || {};
+
+      // 关键校验：只有管理员角色才能进入后台
+      if (!wzh_data.token || wzh_user.role !== 'admin') {
+        console.warn('[admin-login] 当前账号不是管理员：', wzh_user);
+        wzh_showMsg('该账号不是管理员，无权访问后台管理', 'err');
+        return;
+      }
+
+      localStorage.setItem('wzh_admin_token', wzh_data.token);
+      localStorage.setItem('wzh_admin_user', JSON.stringify(wzh_user));
+      console.log('[admin-login] 管理员登录成功：', wzh_user);
+
+      wzh_showMsg('登录成功，正在进入后台…', 'ok');
+      setTimeout(function () {
+        location.href = 'admin.html';
+      }, 350);
+    } catch (wzh_err) {
+      console.error('[admin-login] 登录请求失败：', wzh_err);
+      wzh_showMsg('无法连接后端服务，请先启动 Node 服务并访问 http://localhost:8807/admin-login.html', 'err');
+    } finally {
+      wzh_btn.disabled = false;
+      wzh_btn.textContent = '登录后台';
+    }
+  }
+
+  // 令牌过期时由 admin.html 跳回本页并带上 expired=1
+  if (location.search.indexOf('expired=1') !== -1) {
+    wzh_showMsg('登录状态已失效，请重新登录', 'info');
+  }
+
+  wzh_form.addEventListener('submit', wzh_submitLogin);
+})();
+</script>
+</body>
+</html>

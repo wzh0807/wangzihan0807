@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：单词搜索页
+  功能简介：按关键词调用 /api/wb/words/search 分页搜索，历史记录保存在
+             localStorage.wzh_wb_history，并支持按难度过滤与关键词高亮。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2472f2">
+<title>搜索单词 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-search.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+</head>
+<body class="wzh_body">
+
+<div class="wzh_app">
+  <div class="wzh_page">
+    <header id="wzh_page_head" class="wzh_page_head">
+      <div class="wzh_head_inner">
+        <a class="wzh_head_btn" href="index.html" aria-label="返回首页">
+          <img class="wzh_icon" src="images/icons/wb-home.svg" alt="">
+        </a>
+        <div class="wzh_head_title">
+          搜索单词
+          <div class="wzh_head_sub">支持英文单词与中文释义</div>
+        </div>
+        <div class="wzh_head_actions">
+          <a class="wzh_head_btn" href="list.html" aria-label="浏览词书">
+            <img class="wzh_icon" src="images/icons/wb-book.svg" alt="">
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="wzh_search_hero">
+        <h1 class="wzh_search_title">查一个词</h1>
+        <p class="wzh_search_sub">输入关键词，看看它在哪本词书里等你。</p>
+        <div class="wzh_search_row" style="margin-top:14px">
+          <div class="wzh_search_box">
+            <img class="wzh_icon" src="images/icons/wb-search.svg" alt="">
+            <input id="wzh_search_input" class="wzh_input" type="search" placeholder="例如 abandon / 坚持 / 放弃" autocomplete="off">
+            <button id="wzh_search_clear" class="wzh_clear_btn wzh_hidden" type="button" aria-label="清空关键词">×</button>
+          </div>
+          <button id="wzh_search_btn" class="wzh_btn wzh_btn_primary wzh_btn_sm" type="button">搜索</button>
+        </div>
+      </section>
+
+      <section id="wzh_search_history" class="wzh_history">
+        <div class="wzh_history_head">
+          <span class="wzh_history_title">
+            <img class="wzh_icon" src="images/icons/wb-star.svg" alt="">搜索历史
+          </span>
+          <button id="wzh_search_history_clear" class="wzh_history_clear" type="button">清空</button>
+        </div>
+        <div id="wzh_search_history_chips" class="wzh_history_chips">
+          <span class="wzh_history_empty">还没有搜索记录，试着搜一个单词吧。</span>
+        </div>
+      </section>
+
+      <div id="wzh_search_filters" class="wzh_filter_tabs wzh_hidden">
+        <button class="wzh_filter_tab wzh_filter_tab_active" type="button" data-wzh-level="0">全部</button>
+        <button class="wzh_filter_tab" type="button" data-wzh-level="1">易</button>
+        <button class="wzh_filter_tab" type="button" data-wzh-level="2">中</button>
+        <button class="wzh_filter_tab" type="button" data-wzh-level="3">难</button>
+      </div>
+
+      <div class="wzh_list_meta">
+        <span id="wzh_search_summary">未开始搜索</span>
+        <span id="wzh_search_page_hint"></span>
+      </div>
+
+      <section id="wzh_search_results">
+        <div class="wzh_empty">
+          <div class="wzh_state_icon"><img class="wzh_icon" src="images/icons/wb-search.svg" alt=""></div>
+          <div class="wzh_state_title">输入关键词开始搜索</div>
+          <div class="wzh_state_desc">可以搜索英文单词或中文释义，例如 abandon、坚持、放弃。</div>
+        </div>
+      </section>
+
+      <div id="wzh_search_pager" class="wzh_pager wzh_hidden">
+        <button id="wzh_search_prev" class="wzh_pager_btn" type="button">上一页</button>
+        <span id="wzh_search_pager_info" class="wzh_pager_info">第 <b>1</b> / 1 页</span>
+        <button id="wzh_search_next" class="wzh_pager_btn" type="button">下一页</button>
+      </div>
+
+      <div class="wzh_footer_note">
+        搜索结果来自 /api/wb/words/search · 历史仅保存在本机浏览器
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/wzh_wb_common.js"></script>
+<script src="js/wzh_wb_search.js"></script>
+</body>
+</html>

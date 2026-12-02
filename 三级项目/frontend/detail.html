@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：单词详情页
+  功能简介：从地址栏取 id 调 /api/wb/words/detail，展示音标、释义、词根、派生、
+             例句与相关推荐，并提供收藏与 AI 讲解操作。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2472f2">
+<title>单词详情 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+</head>
+<body class="wzh_body">
+
+<div class="wzh_app">
+  <div class="wzh_page">
+    <header id="wzh_page_head" class="wzh_page_head">
+      <div class="wzh_head_inner">
+        <a class="wzh_head_btn" href="list.html" aria-label="返回单词列表">
+          <img class="wzh_icon" src="images/icons/wb-book.svg" alt="">
+        </a>
+        <div class="wzh_head_title">
+          单词详情
+          <div class="wzh_head_sub">音标 · 释义 · 例句 · AI 讲解</div>
+        </div>
+        <div class="wzh_head_actions">
+          <a class="wzh_head_btn" href="search.html" aria-label="搜索其他单词">
+            <img class="wzh_icon" src="images/icons/wb-search.svg" alt="">
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="wzh_detail_body">
+      <div class="wzh_inline_loading" style="padding-top:60px">
+        <span class="wzh_spinner"></span>正在读取单词详情…
+      </div>
+    </main>
+
+    <div class="wzh_footer_note">
+      数据来源 /api/wb/words/detail · 收藏需要登录
+    </div>
+  </div>
+</div>
+
+<script src="js/wzh_wb_common.js"></script>
+<script src="js/wzh_wb_detail.js"></script>
+</body>
+</html>

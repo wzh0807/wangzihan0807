@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：个人中心页
+  功能简介：未登录立即跳转登录页；展示昵称、用户名、角色、学习统计与收藏分页，
+             并提供关于项目、全栈演示与退出登录入口。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2472f2">
+<title>个人中心 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-user.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+</head>
+<body class="wzh_body">
+
+<div class="wzh_app">
+  <div class="wzh_page">
+    <header id="wzh_page_head" class="wzh_page_head">
+      <div class="wzh_head_inner">
+        <a class="wzh_head_btn" href="index.html" aria-label="返回首页">
+          <img class="wzh_icon" src="images/icons/wb-home.svg" alt="">
+        </a>
+        <div class="wzh_head_title">
+          个人中心
+          <div class="wzh_head_sub">我的学习与收藏</div>
+        </div>
+        <div class="wzh_head_actions">
+          <a class="wzh_head_btn" href="about.html" aria-label="关于项目">
+            <img class="wzh_icon" src="images/icons/wb-stack.svg" alt="">
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="wzh_profile_hero wzh_reveal">
+        <div class="wzh_profile_top">
+          <div id="wzh_profile_avatar" class="wzh_profile_avatar">W</div>
+          <div class="wzh_profile_info">
+            <div class="wzh_profile_name">
+              <span id="wzh_profile_name">正在读取…</span>
+              <span id="wzh_profile_role" class="wzh_role_badge">普通用户</span>
+            </div>
+            <div id="wzh_profile_username" class="wzh_profile_username">@loading</div>
+          </div>
+        </div>
+        <div class="wzh_profile_quote">
+          <span class="wzh_breath_dot"></span>
+          今天也在稳步前进，收藏的每个单词都会成为底气。
+        </div>
+      </section>
+
+      <section id="wzh_profile_stats" class="wzh_stat_grid wzh_reveal wzh_reveal_d1">
+        <div class="wzh_stat_card">
+          <span class="wzh_stat_icon"><img class="wzh_icon" src="images/icons/wb-star.svg" alt=""></span>
+          <span>
+            <span id="wzh_profile_fav_count" class="wzh_stat_num">0</span>
+            <span class="wzh_stat_name">收藏单词</span>
+          </span>
+        </div>
+        <div class="wzh_stat_card">
+          <span class="wzh_stat_icon wzh_stat_icon_accent"><img class="wzh_icon" src="images/icons/wb-word.svg" alt=""></span>
+          <span>
+            <span id="wzh_profile_word_count" class="wzh_stat_num">0</span>
+            <span class="wzh_stat_name">词库单词</span>
+          </span>
+        </div>
+        <div class="wzh_stat_card">
+          <span class="wzh_stat_icon wzh_stat_icon_green"><img class="wzh_icon" src="images/icons/wb-book.svg" alt=""></span>
+          <span>
+            <span id="wzh_profile_book_count" class="wzh_stat_num">0</span>
+            <span class="wzh_stat_name">收录词书</span>
+          </span>
+        </div>
+        <div class="wzh_stat_card">
+          <span class="wzh_stat_icon wzh_stat_icon_purple"><img class="wzh_icon" src="images/icons/wb-user.svg" alt=""></span>
+          <span>
+            <span id="wzh_profile_user_count" class="wzh_stat_num">0</span>
+            <span class="wzh_stat_name">注册用户</span>
+          </span>
+        </div>
+      </section>
+
+      <div class="wzh_menu_list wzh_reveal wzh_reveal_d2">
+        <a class="wzh_menu_item" href="about.html">
+          <span class="wzh_menu_icon"><img class="wzh_icon" src="images/icons/wb-stack.svg" alt=""></span>
+          <span class="wzh_menu_text">关于项目<span class="wzh_menu_desc"> 技术栈与接口清单</span></span>
+          <span class="wzh_menu_arrow">›</span>
+        </a>
+        <a class="wzh_menu_item" href="fullstack.html">
+          <span class="wzh_menu_icon"><img class="wzh_icon" src="images/icons/wb-book.svg" alt=""></span>
+          <span class="wzh_menu_text">全栈演示<span class="wzh_menu_desc"> 原全栈首页备份</span></span>
+          <span class="wzh_menu_arrow">›</span>
+        </a>
+        <button id="wzh_profile_logout" class="wzh_menu_item" type="button" style="width:100%;color:var(--wzh_red)">
+          <span class="wzh_menu_icon"><img class="wzh_icon" src="images/icons/wb-user.svg" alt=""></span>
+          <span class="wzh_menu_text">退出登录<span class="wzh_menu_desc"> 清除本机 token</span></span>
+          <span class="wzh_menu_arrow">›</span>
+        </button>
+      </div>
+
+      <section class="wzh_section">
+        <div class="wzh_section_head">
+          <h2 class="wzh_section_title">
+            <img class="wzh_icon" src="images/icons/wb-star.svg" alt="">我的收藏
+          </h2>
+          <span id="wzh_fav_total" class="wzh_section_more">共 0 个</span>
+        </div>
+        <div id="wzh_fav_list" class="wzh_fav_list">
+          <div class="wzh_skeleton_list">
+            <div class="wzh_skeleton"><div class="wzh_skeleton_row">
+              <span class="wzh_skeleton_lines">
+                <span class="wzh_skeleton_line wzh_w40"></span>
+                <span class="wzh_skeleton_line wzh_w70"></span>
+              </span>
+            </div></div>
+            <div class="wzh_skeleton"><div class="wzh_skeleton_row">
+              <span class="wzh_skeleton_lines">
+                <span class="wzh_skeleton_line wzh_w40"></span>
+                <span class="wzh_skeleton_line wzh_w70"></span>
+              </span>
+            </div></div>
+          </div>
+        </div>
+        <div id="wzh_fav_pager" class="wzh_pager wzh_hidden">
+          <button id="wzh_fav_prev" class="wzh_pager_btn" type="button">上一页</button>
+          <span id="wzh_fav_pager_info" class="wzh_pager_info">第 <b>1</b> / 1 页</span>
+          <button id="wzh_fav_next" class="wzh_pager_btn" type="button">下一页</button>
+        </div>
+      </section>
+
+      <div class="wzh_footer_note">
+        登录鉴权 /api/wb/auth/me · 收藏接口 /api/wb/favorites
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/wzh_wb_common.js"></script>
+<script src="js/wzh_wb_profile.js"></script>
+</body>
+</html>

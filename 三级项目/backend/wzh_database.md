@@ -102,3 +102,127 @@ SELECT 'news' AS t, COUNT(*) AS c FROM wzh_fullstack.wzh_news
 UNION ALL SELECT 'gallery', COUNT(*) FROM wzh_fullstack.wzh_gallery;
 ```
 
+## 2026-12-02 08:15 · 新增背单词模块 6 张表并导入种子数据
+
+说明：建表 SQL 全文见 `backend/wzh_wb_schema.sql`，种子数据 SQL 全文见 `backend/wzh_wb_seed.sql`（由 `backend/tools/wzh_gen_wb_seed.js` 读取 `1/项目/data/words.json` 与 `wordbooks.json` 生成）。重建顺序：先执行 schema，再执行 seed。
+
+6 张表：
+
+| 表名 | 用途 | 关键字段/索引 |
+| --- | --- | --- |
+| `wzh_wb_category` | 词书分类 | `id` 主键、`sort` 排序 |
+| `wzh_wb_book` | 词书 | `id` 主键、`category_id` 关联分类 |
+| `wzh_wb_word` | 单词 | `id` 主键、`book_id` 关联词书，`pos/derivatives/examples` 存 JSON 字符串 |
+| `wzh_wb_user` | 用户 | 自增 `id`、`username` 唯一、`password_hash` 存 `salt:hash`、`role` |
+| `wzh_wb_token` | 登录令牌 | 自增 `id`、`token` 唯一、`expires_at`（7 天） |
+| `wzh_wb_favorite` | 收藏 | 自增 `id`、唯一键 `uk_user_word(user_id, word_id)` |
+
+建表要点（完整版见 schema 文件）：
+
+```sql
+CREATE TABLE wzh_wb_category (
+  id VARCHAR(32) PRIMARY KEY,
+  name VARCHAR(64) NOT NULL,
+  sort INT DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE wzh_wb_book (
+  id VARCHAR(32) PRIMARY KEY,
+  category_id VARCHAR(32),
+  name VARCHAR(64) NOT NULL,
+  level VARCHAR(32),
+  cover VARCHAR(255),
+  total_words INT DEFAULT 0,
+  learned INT DEFAULT 0,
+  progress INT DEFAULT 0,
+  rating DECIMAL(3,1) DEFAULT 0,
+  users INT DEFAULT 0,
+  tags VARCHAR(255),
+  description TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE wzh_wb_word (
+  id VARCHAR(32) PRIMARY KEY,
+  book_id VARCHAR(32),
+  word VARCHAR(64) NOT NULL,
+  phonetic_uk VARCHAR(64),
+  phonetic_us VARCHAR(64),
+  pos VARCHAR(32),
+  meaning VARCHAR(255),
+  meaning_short VARCHAR(64),
+  root VARCHAR(128),
+  derivatives TEXT,
+  examples TEXT,
+  frequency INT DEFAULT 0,
+  difficulty INT DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE wzh_wb_user (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(32) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  nickname VARCHAR(32),
+  avatar VARCHAR(255),
+  role VARCHAR(16) DEFAULT 'user',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE wzh_wb_token (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  token VARCHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE wzh_wb_favorite (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  word_id VARCHAR(32) NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_user_word (user_id, word_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+种子数据要点（完整 INSERT 见 seed 文件）：
+
+- 分类 4 条、词书 7 条、单词 41 条（words.json 全量）、用户 2 条、演示收藏 4 条。
+- 词书封面统一为 `images/word/cover-{id}.svg`，本地无图时由前端 CSS 渐变兜底。
+- 单词的 `pos/derivatives/examples` 入库前 `JSON.stringify`，读取时再解析为数组。
+- 种子账号密码用 Node `crypto.scryptSync` 真实生成：`admin / 123456`（管理员）、`demo / 123456`（普通用户）。
+- 演示收藏使用 `DATE_SUB(NOW(), INTERVAL n DAY)`，保证后台「近 7 天收藏」折线图始终有数据。
+- SQL 字符串统一做单引号双写与反斜杠转义，避免中文释义、JSON 内容导致语法错误。
+
+```sql
+TRUNCATE TABLE wzh_wb_favorite;
+TRUNCATE TABLE wzh_wb_token;
+TRUNCATE TABLE wzh_wb_word;
+TRUNCATE TABLE wzh_wb_book;
+TRUNCATE TABLE wzh_wb_user;
+TRUNCATE TABLE wzh_wb_category;
+
+INSERT INTO wzh_wb_user (id, username, password_hash, nickname, avatar, role) VALUES
+(1, 'admin', '<scrypt salt:hash>', '管理员', NULL, 'admin'),
+(2, 'demo', '<scrypt salt:hash>', '王子涵', NULL, 'user');
+
+INSERT INTO wzh_wb_favorite (user_id, word_id, created_at) VALUES
+(2, 'w001', DATE_SUB(NOW(), INTERVAL 0 DAY)),
+(2, 'w002', DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(2, 'w003', DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(2, 'w004', DATE_SUB(NOW(), INTERVAL 3 DAY));
+```
+
+验收查询（seed 文件末尾已附带）：
+
+```sql
+SELECT 'category' AS wzh_table, COUNT(*) AS wzh_count FROM wzh_wb_category
+UNION ALL SELECT 'book', COUNT(*) FROM wzh_wb_book
+UNION ALL SELECT 'word', COUNT(*) FROM wzh_wb_word
+UNION ALL SELECT 'user', COUNT(*) FROM wzh_wb_user
+UNION ALL SELECT 'favorite', COUNT(*) FROM wzh_wb_favorite;
+```
+
+

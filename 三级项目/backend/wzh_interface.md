@@ -338,3 +338,249 @@
 ```json
 { "code": 0, "msg": "语音识别成功", "data": { "text": "你好，这是一段测试录音", "model": "FunAudioLLM/SenseVoiceSmall" } }
 ```
+
+---
+
+# 背单词模块接口（2026-12-02）
+
+- 修改时间：2026-12-02 08:15
+- 前缀：前台 `/api/wb`，后台 `/api/admin/wb`
+- 鉴权：登录返回 `token`，请求头 `Authorization: Bearer <token>`，同时兼容 `X-Token: <token>`；token 有效期 7 天
+- 后台所有接口要求 `role='admin'`，缺失/无效/过期/非管理员统一返回 `{ "code": 401, "msg": "...", "data": null }`
+
+## 一、公开接口
+
+### GET /api/wb/categories
+
+- 修改时间：2026-12-02 08:15
+- 请求参数：无
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": [
+    { "id": "exam", "name": "考试进阶", "sort": 0, "count": 3 }
+  ]
+}
+```
+
+### GET /api/wb/books
+
+- 修改时间：2026-12-02 08:15
+- 请求参数：`category` 可选，分类 id
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": [
+    {
+      "id": "cet4", "name": "四级核心词汇", "category_id": "exam", "level": "CET-4",
+      "cover": "images/word/cover-cet4.svg", "total_words": 2200, "learned": 1240,
+      "progress": 56, "rating": "4.8", "users": 18623, "tags": "高频,真题精选",
+      "description": "覆盖四级考试核心 2200 词……"
+    }
+  ]
+}
+```
+
+### GET /api/wb/words/list
+
+- 修改时间：2026-12-02 08:15
+- 请求参数：`book_id` 可选、`page` 默认 1、`size` 默认 10、`kw` 可选
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 13, "page": 1, "size": 10,
+    "list": [
+      { "id": "w001", "word": "accept", "phonetic_uk": "/əkˈsept/", "meaning_short": "接受", "book_id": "cet4", "difficulty": 1 }
+    ]
+  }
+}
+```
+
+### GET /api/wb/words/search
+
+- 修改时间：2026-12-02 08:15
+- 请求参数：`kw` 必填、`page`、`size`
+- 响应格式同 `/api/wb/words/list`
+
+### GET /api/wb/words/detail
+
+- 修改时间：2026-12-02 08:15
+- 请求参数：`id` 必填
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": "w001", "book_id": "cet4", "word": "accept",
+    "phonetic_uk": "/əkˈsept/", "phonetic_us": "/əkˈsept/",
+    "pos": ["v"], "meaning": "接受，同意；承认", "meaning_short": "接受",
+    "root": "cap/cept (拿，取)", "derivatives": ["acceptance n. 接受"],
+    "examples": [{ "en": "She accepted the job offer.", "cn": "她接受了这份工作邀请。" }],
+    "frequency": 98, "difficulty": 1,
+    "book_name": "四级核心词汇",
+    "related": [{ "id": "w002", "word": "achieve", "meaning_short": "实现" }]
+  }
+}
+```
+
+### GET /api/wb/stats
+
+- 修改时间：2026-12-02 08:15
+- 请求参数：无
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "ok", "data": { "wordCount": 41, "bookCount": 7, "userCount": 2, "favoriteCount": 4 } }
+```
+
+### POST /api/wb/ai/explain
+
+- 修改时间：2026-12-02 08:15
+- 请求参数（JSON）：`{ "word": "accept", "meaning": "接受（可选）" }`
+- 说明：优先调用硅基流动（`.env` 的 `SILICONFLOW_BASE_URL / SILICONFLOW_API_KEY / SILICONFLOW_MODEL`），生成 120 字内中文讲解（词根 + 记忆法 + 例句）；未配置 Key 或调用失败时由库内释义拼接本地讲解，`source` 为 `local`
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "ok", "data": { "reply": "accept 词根 cept 表示“拿、取”……", "source": "llm", "model": "deepseek-ai/DeepSeek-V4-Flash" } }
+```
+
+## 二、注册登录与收藏
+
+### POST /api/wb/auth/register
+
+- 修改时间：2026-12-02 08:15
+- 请求参数（JSON）：`{ "username": "wzh_user", "password": "123456", "nickname": "小王（可选）" }`
+- 校验：用户名 3~20 位字母/数字/下划线，密码 ≥6 位，重名返回 code=-1
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "注册成功",
+  "data": {
+    "token": "64 位十六进制字符串",
+    "user": { "id": 3, "username": "wzh_user", "nickname": "小王", "role": "user", "avatar": null }
+  }
+}
+```
+
+### POST /api/wb/auth/login
+
+- 修改时间：2026-12-02 08:15
+- 请求参数（JSON）：`{ "username": "demo", "password": "123456" }`
+- 响应格式同注册；失败返回 `{ "code": -1, "msg": "用户名或密码错误", "data": null }`
+
+### GET /api/wb/auth/me
+
+- 修改时间：2026-12-02 08:15
+- 请求参数：请求头 token
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "ok", "data": { "id": 2, "username": "demo", "nickname": "王子涵", "avatar": null, "role": "user" } }
+```
+
+### POST /api/wb/auth/logout
+
+- 修改时间：2026-12-02 08:15
+- 请求参数：请求头 token
+- 响应示例：`{ "code": 0, "msg": "已退出登录", "data": {} }`
+
+### POST /api/wb/favorites/toggle
+
+- 修改时间：2026-12-02 08:15
+- 请求参数（JSON + token）：`{ "word_id": "w001" }`
+- 响应示例：`{ "code": 0, "msg": "已收藏", "data": { "favorited": true } }`
+
+### GET /api/wb/favorites
+
+- 修改时间：2026-12-02 08:15
+- 请求参数：token、`page`、`size`
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 1, "page": 1, "size": 10,
+    "list": [
+      { "id": "w001", "word": "accept", "phonetic_uk": "/əkˈsept/", "meaning_short": "接受", "book_id": "cet4", "difficulty": 1, "created_at": "2026-12-02 08:15:00" }
+    ]
+  }
+}
+```
+
+## 三、后台接口（均需 admin token）
+
+统一分页返回 `{ total, page, size, list }`，搜索参数 `kw`。
+
+| 方法 | 路径 | 请求参数 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/admin/wb/words` | `kw`、`page`、`size` | 单词列表，含 `book_name`，`pos/derivatives/examples` 为 JSON 字符串 |
+| POST | `/api/admin/wb/words` | `id?`、`book_id`、`word`、`phonetic_uk`、`phonetic_us`、`pos`、`meaning`、`meaning_short`、`root`、`derivatives`、`examples`、`frequency`、`difficulty` | 新增单词，`id` 省略时自动生成 |
+| PUT | `/api/admin/wb/words/:id` | 同上（均可选） | 未传字段沿用旧值 |
+| DELETE | `/api/admin/wb/words/:id` | 无 | 删除单词并清理收藏 |
+| GET | `/api/admin/wb/books` | `kw`、`page`、`size` | 词书列表，含 `category_name` |
+| POST | `/api/admin/wb/books` | `id?`、`category_id`、`name`、`level`、`cover`、`total_words`、`learned`、`progress`、`rating`、`users`、`tags`、`description` | 新增词书 |
+| PUT | `/api/admin/wb/books/:id` | 同上（均可选） | 更新词书 |
+| DELETE | `/api/admin/wb/books/:id` | 无 | 删除词书及其下属单词 |
+| GET | `/api/admin/wb/users` | `kw`、`page`、`size` | 用户列表（不含密码哈希） |
+| POST | `/api/admin/wb/users` | `username`、`password`、`nickname`、`avatar`、`role` | 新增用户 |
+| PUT | `/api/admin/wb/users/:id` | `username?`、`password?`、`nickname?`、`avatar?`、`role?` | 密码留空则不修改 |
+| DELETE | `/api/admin/wb/users/:id` | 无 | 禁止删除当前登录账号 |
+| GET | `/api/admin/wb/categories` | 无 | 分类下拉，返回 `[{id,name,sort,count}]` |
+| GET | `/api/admin/wb/stats/overview` | 无 | 统计概览 |
+
+### GET /api/admin/wb/stats/overview
+
+- 修改时间：2026-12-02 08:15
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "totals": { "words": 41, "books": 7, "users": 2, "favorites": 4 },
+    "categoryCounts": [
+      { "name": "考试进阶", "count": 3 },
+      { "name": "出国留学", "count": 2 },
+      { "name": "日常口语", "count": 1 },
+      { "name": "职场商务", "count": 1 }
+    ],
+    "last7Days": [
+      { "date": "11-26", "count": 0 },
+      { "date": "11-27", "count": 0 },
+      { "date": "11-28", "count": 0 },
+      { "date": "11-29", "count": 0 },
+      { "date": "11-30", "count": 1 },
+      { "date": "12-01", "count": 1 },
+      { "date": "12-02", "count": 1 }
+    ]
+  }
+}
+```
+
+### 后台增删改响应示例
+
+```json
+{ "code": 0, "msg": "单词新增成功", "data": { "id": "wxxx" } }
+```
+
+```json
+{ "code": -1, "msg": "不能删除当前登录的账号", "data": null }
+```
+
