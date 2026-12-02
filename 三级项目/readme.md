@@ -44,9 +44,10 @@
 ## 本地运行步骤
 
 1. 启动 MySQL（phpstudy 面板启动 MySQL 5.7，端口 3306，账号 root/root）。
-2. 导入数据库（二选一）：
-   - 命令行：`mysql -uroot -proot < backend/wzh_wb_schema.sql`，再执行 `mysql -uroot -proot < backend/wzh_wb_seed.sql`
-   - 或 phpMyAdmin / Navicat 依次运行两个 sql 文件（目标库 `wzh_fullstack`）
+2. 导入数据库（三选一）：
+   - 命令行：`mysql -uroot -proot < backend/wzh_wb_schema.sql`，再依次执行 `mysql -uroot -proot < backend/wzh_wb_seed.sql`、`mysql -uroot -proot < backend/wzh_wb_seed_extra.sql`
+   - 或 phpMyAdmin / Navicat 依次运行三个 sql 文件（目标库 `wzh_fullstack`）：`wzh_wb_schema.sql` → `wzh_wb_seed.sql` → `wzh_wb_seed_extra.sql`
+   - 还可在 `backend` 目录执行 `node tools/wzh_gen_more_words.js`，重新调用大模型生成扩充词库（会同步覆盖 `wzh_wb_seed_extra.sql`）
 3. 安装依赖（首次）：`cd backend` 后 `npm install`（已装可跳过）。
 4. 启动后端：`cd backend` → `node app.js`，或双击项目根目录 `start.bat`。
 5. 打开 http://localhost:8807 访问前台；http://localhost:8807/admin-login.html 进入后台。

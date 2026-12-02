@@ -225,4 +225,38 @@ UNION ALL SELECT 'user', COUNT(*) FROM wzh_wb_user
 UNION ALL SELECT 'favorite', COUNT(*) FROM wzh_wb_favorite;
 ```
 
+## 2026-12-02 08:57 · 扩充词库：11 本词书各补到至少 15 个单词
+
+说明：由 `backend/tools/wzh_gen_more_words.js` 调用硅基流动大模型分批生成常见英语单词（每批 60 个，temperature 0.3、max_tokens 8000），与库内已有单词去重后，按顺序轮询分配到 11 本词书，使每本至少 15 个。本次新增 **104** 个单词（id `w2001`–`w2104`），数据库单词总数由 61 增至 **165**。
+
+**重建顺序：`wzh_wb_schema.sql` → `wzh_wb_seed.sql` → `wzh_wb_seed_extra.sql`。** 前两个文件负责建表与基础种子数据，第三个文件是本次扩充的 104 个单词（完整 INSERT 见 `backend/wzh_wb_seed_extra.sql`）。
+
+各词书当前单词数（扩充后）：
+
+| book_id | 数量 |
+| --- | --- |
+| zhongkao / gaokao / cet4 / cet6 / kaoyan / tem4 / ielts / toefl / gre / daily / business | 各 15 |
+
+写入方式：脚本使用参数化 `INSERT` 直接写库，`pos`、`derivatives`、`examples` 均 `JSON.stringify` 后存入 TEXT 字段；同时把同样的插入语句写进 `wzh_wb_seed_extra.sql`，SQL 字符串已做反斜杠与单引号转义。
+
+SQL 片段（完整版见 seed_extra 文件）：
+
+```sql
+SET NAMES utf8mb4;
+USE wzh_fullstack;
+
+INSERT INTO wzh_wb_word
+  (id, book_id, word, phonetic_uk, phonetic_us, pos, meaning, meaning_short, root, derivatives, examples, difficulty)
+VALUES
+('w2001', 'business', 'breakfast', 'ˈbrekfəst', 'ˈbrekfəst', '["n"]', '早餐；早饭', '早餐', 'break（打破）+ fast（禁食）→打破禁食', '["breakfasts 早餐（复数）","breakfasted 吃早餐（过去式）"]', '[{"en":"I usually have eggs for breakfast.","cn":"我早餐通常吃鸡蛋。"}]', 1);
+```
+
+验收查询（seed_extra 文件末尾附带）：
+
+```sql
+SELECT book_id, COUNT(*) AS wzh_count FROM wzh_wb_word GROUP BY book_id ORDER BY book_id;
+SELECT COUNT(*) AS wzh_total FROM wzh_wb_word;
+```
+
+
 

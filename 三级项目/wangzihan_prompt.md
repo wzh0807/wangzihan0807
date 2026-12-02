@@ -109,6 +109,10 @@
 
 2026-12-02 08:55 | DeepSeek-V4.1-Flash | 整几本词典放进去
 
+2026-12-02 08:57 | DeepSeek-V4.1-Flash | 每一个单词数量太少了
+
 2026-12-02 08:10 | DeepSeek-V4.1-Flash | 你在为课程三级项目实现后端（只改 backend，不要碰 frontend）。请先完整阅读契约文件 C:\Users\19872\AppData\Local\Temp\wzh_word_spec.md，再阅读现有后端代码：三级项目/backend/app.js、config/wzh_db.js、routes/wzh_api.js、controllers/wzh_apiController.js、models/wzh_newsModel.js，以及种子数据 1/项目/data/words.json 和 1/项目/data/wordbooks.json（用 Node 读取并查看结构）。目标：按契约新增“背单词”后端能力，且不破坏现有 /api/health、/api/news、/api/gallery、/api/chat、/api/llm 等接口。必须交付：backend/config/wzh_auth.js、backend/models/wzh_wbModel.js、backend/controllers/wzh_wbController.js、backend/controllers/wzh_wbAdminController.js、backend/routes/wzh_wb.js、backend/wzh_wb_schema.sql、backend/wzh_wb_seed.sql（含生成脚本 backend/tools/wzh_gen_wb_seed.js），并追加 wzh_interface.md 与 wzh_database.md；所有新增文件头写中文注释块（姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash + 功能名称/功能简介），标识符统一 wzh_ 前缀；对新增/修改的 .js 执行 node -c 语法检查，不启动 MySQL。
 
 2026-12-02 08:11 | DeepSeek-V4.1-Flash | 你在为课程三级项目实现后台管理前端（只写下面列出的 4 个新文件，不要改 backend，也不要改前台页面）。先完整阅读契约 C:\Users\19872\AppData\Local\Temp\wzh_word_spec.md（接口与“六、后台页面”）。必须交付：admin-login.html、admin.html、css/wzh_admin.css、js/wzh_admin.js；登录校验 role=admin，token 存 localStorage.wzh_admin_token；后台四个视图（仪表盘 canvas 柱状图/折线图、单词/词书/用户管理表格+搜索+分页+弹窗+删除确认）；进入页面调 /api/wb/auth/me 校验，401 统一跳登录；所有类名/id/JS 变量函数 wzh_ 前缀，文件头中文注释块，中文界面，请求结果 console.log。
+
+2026-12-02 08:57 | DeepSeek-V4.1-Flash | 目标：把课程项目“背单词”数据库里每本词书的单词数扩充到至少 15 个（当前 2–11 个）。项目在 c:\Users\19872\Desktop\高级网页设计\三级项目，后端已连上本机 MySQL（wzh_fullstack，root/root，端口 3306），后端服务在 8807 运行中。只改 backend 相关文件与文档，不要动 frontend。要求：1. 写 backend/tools/wzh_gen_more_words.js（CommonJS，Node fetch + mysql2 + dotenv），分 3 次调用硅基流动 chat/completions 生成 60 个常见英语单词的严格 JSON 数组，去重后轮询分配到 11 本词书（每本至少 15 个），id 形如 w2001，参数化 INSERT，并同步生成 backend/wzh_wb_seed_extra.sql；2. 运行脚本并验证每本 ≥15；3. 在 backend/wzh_database.md 追加重建顺序 schema → seed → seed_extra，在 三级项目/readme.md 导入步骤补充第三个文件；4. 新增文件写中文注释块（姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash），标识符 wzh_ 前缀，node -c 检查。不启动/停止 MySQL，不提交 git，不打印 API Key。
