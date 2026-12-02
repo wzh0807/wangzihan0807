@@ -150,6 +150,611 @@
     wzh_wb_user_clear();
   }
 
+  /* ---------- 静态托管演示模式 ---------- */
+
+  var wzh_wb_fav_demo_key = 'wzh_wb_fav_demo';
+  var wzh_wb_static_text = 'GitHub Pages 静态预览：数据为演示，完整功能请在本地运行 backend（localhost:8807）';
+
+  /* 内置演示数据：4 个分类、11 本词书、15 个常用词，字段与真实接口保持一致 */
+  var wzh_wb_demo_category_data = [
+    { id: 'exam', name: '考试进阶', sort: 0 },
+    { id: 'overseas', name: '出国留学', sort: 1 },
+    { id: 'daily', name: '日常口语', sort: 2 },
+    { id: 'career', name: '职场商务', sort: 3 }
+  ];
+
+  var wzh_wb_demo_books = [
+    { id: 'daily', name: '日常口语 1000', category_id: 'daily', level: '入门', cover: 'images/word/cover-daily.svg', total_words: 1000, learned: 880, progress: 88, rating: 4.9, users: 42301, tags: '口语,场景化', description: '1000 个日常高频词，按生活场景分组。' },
+    { id: 'kaoyan', name: '考研英语词汇', category_id: 'exam', level: '考研', cover: 'images/word/cover-kaoyan.svg', total_words: 5500, learned: 0, progress: 0, rating: 4.9, users: 22015, tags: '难词,长难句', description: '考研 5500 词大全，附真题长难句解析。' },
+    { id: 'cet4', name: '四级核心词汇', category_id: 'exam', level: 'CET-4', cover: 'images/word/cover-cet4.svg', total_words: 2200, learned: 1240, progress: 56, rating: 4.8, users: 18623, tags: '高频,真题精选', description: '覆盖四级考试核心 2200 词，按考频排序，附带 1000+ 真题例句。' },
+    { id: 'gaokao', name: '高考英语词汇', category_id: 'exam', level: '高考', cover: 'images/word/cover-gaokao.svg', total_words: 1500, learned: 860, progress: 57, rating: 4.7, users: 15200, tags: '高频,真题', description: '高考大纲 1500 核心词，含真题例句与固定搭配。' },
+    { id: 'cet6', name: '六级高频词汇', category_id: 'exam', level: 'CET-6', cover: 'images/word/cover-cet6.svg', total_words: 1800, learned: 420, progress: 23, rating: 4.7, users: 9821, tags: '高频,词根扩展', description: '聚焦六级高频 1800 词，搭配词根词缀联想记忆。' },
+    { id: 'zhongkao', name: '中考英语词汇', category_id: 'exam', level: '中考', cover: 'images/word/cover-zhongkao.svg', total_words: 800, learned: 520, progress: 65, rating: 4.6, users: 9200, tags: '基础,高频', description: '覆盖中考大纲核心 800 词，按考频排序，适合打基础。' },
+    { id: 'gre', name: 'GRE 核心词汇', category_id: 'overseas', level: 'GRE', cover: 'images/word/cover-gre.svg', total_words: 3000, learned: 900, progress: 30, rating: 4.8, users: 7600, tags: '留学,高阶', description: 'GRE 高频学术词汇，覆盖填空与阅读常见考点。' },
+    { id: 'ielts', name: '雅思核心词汇', category_id: 'overseas', level: 'IELTS 6.5+', cover: 'images/word/cover-ielts.svg', total_words: 3800, learned: 0, progress: 0, rating: 4.6, users: 5432, tags: '听说读写', description: '雅思听说读写四科高频词，按话题分组。' },
+    { id: 'tem4', name: '专四词汇', category_id: 'exam', level: 'TEM-4', cover: 'images/word/cover-tem4.svg', total_words: 1200, learned: 600, progress: 50, rating: 4.5, users: 4300, tags: '专业四级', description: '英语专业四级核心词汇，侧重词根词缀与辨析。' },
+    { id: 'toefl', name: '托福词汇 3500', category_id: 'overseas', level: 'TOEFL 90+', cover: 'images/word/cover-toefl.svg', total_words: 3500, learned: 0, progress: 0, rating: 4.7, users: 3120, tags: '学术', description: '托福 3500 学术核心词。' },
+    { id: 'business', name: '商务英语词汇', category_id: 'career', level: '职场', cover: 'images/word/cover-business.svg', total_words: 2500, learned: 0, progress: 0, rating: 4.5, users: 1890, tags: '商务,写作', description: '商务邮件、会议、谈判高频词。' }
+  ];
+
+  var wzh_wb_demo_words = [
+    {
+      id: 'w001', word: 'candidate', phonetic_uk: '/ˈkændɪdət/', phonetic_us: '/ˈkændɪdət/',
+      pos: ['n'], meaning: '候选人；应试者', meaning_short: '候选人',
+      root: 'cand（白、光亮）→ 古罗马候选人穿白袍', derivatives: ['candidacy n. 候选资格', 'candid adj. 坦率的'],
+      examples: [{ en: 'There are three candidates for the position.', cn: '这个职位有三名候选人。' }],
+      frequency: 82, difficulty: 2, book_id: 'cet4'
+    },
+    {
+      id: 'w002', word: 'benefit', phonetic_uk: '/ˈbenɪfɪt/', phonetic_us: '/ˈbenɪfɪt/',
+      pos: ['n', 'v'], meaning: '利益，好处；有益于', meaning_short: '好处',
+      root: 'bene（好）+ fit（做）', derivatives: ['beneficial adj. 有益的', 'beneficiary n. 受益人'],
+      examples: [{ en: 'Regular exercise benefits both body and mind.', cn: '经常锻炼有益于身心。' }],
+      frequency: 95, difficulty: 1, book_id: 'cet4'
+    },
+    {
+      id: 'w003', word: 'abandon', phonetic_uk: '/əˈbændən/', phonetic_us: '/əˈbændən/',
+      pos: ['v'], meaning: '放弃；抛弃；遗弃', meaning_short: '放弃',
+      root: 'a-（加强）+ band（约束）→ 解除束缚', derivatives: ['abandonment n. 抛弃', 'abandoned adj. 被遗弃的'],
+      examples: [{ en: 'They had to abandon the plan because of the storm.', cn: '因为暴风雨，他们不得不放弃这个计划。' }],
+      frequency: 88, difficulty: 2, book_id: 'cet4'
+    },
+    {
+      id: 'w004', word: 'ability', phonetic_uk: '/əˈbɪləti/', phonetic_us: '/əˈbɪləti/',
+      pos: ['n'], meaning: '能力，才能', meaning_short: '能力',
+      root: '-abil-（能够）', derivatives: ['able adj. 能够的', 'enable v. 使能够'],
+      examples: [{ en: 'She has the ability to solve complex problems.', cn: '她有解决复杂问题的能力。' }],
+      frequency: 91, difficulty: 1, book_id: 'cet4'
+    },
+    {
+      id: 'w005', word: 'constant', phonetic_uk: '/ˈkɒnstənt/', phonetic_us: '/ˈkɑːnstənt/',
+      pos: ['adj'], meaning: '持续的；不变的；忠实的', meaning_short: '持续的',
+      root: 'st（站立）→ 始终站立不动', derivatives: ['constantly adv. 不断地', 'constancy n. 恒定'],
+      examples: [{ en: 'The constant noise made it hard to concentrate.', cn: '持续的噪音让人难以集中注意力。' }],
+      frequency: 76, difficulty: 2, book_id: 'cet4'
+    },
+    {
+      id: 'w006', word: 'demonstrate', phonetic_uk: '/ˈdemənstreɪt/', phonetic_us: '/ˈdemənstreɪt/',
+      pos: ['v'], meaning: '证明；演示；示威', meaning_short: '证明',
+      root: 'monstr（显示）', derivatives: ['demonstration n. 演示', 'demonstrative adj. 说明的'],
+      examples: [{ en: 'The experiment demonstrates how heat affects pressure.', cn: '这个实验证明了热量如何影响压力。' }],
+      frequency: 70, difficulty: 3, book_id: 'cet4'
+    },
+    {
+      id: 'w007', word: 'ambiguous', phonetic_uk: '/æmˈbɪɡjuəs/', phonetic_us: '/æmˈbɪɡjuəs/',
+      pos: ['adj'], meaning: '模棱两可的；含糊不清的', meaning_short: '模糊的',
+      root: 'ambi-（两个）+ ag（做）→ 可作两种解释', derivatives: ['ambiguity n. 歧义'],
+      examples: [{ en: 'His answer was ambiguous and satisfied no one.', cn: '他的回答模棱两可，谁都不满意。' }],
+      frequency: 61, difficulty: 4, book_id: 'cet6'
+    },
+    {
+      id: 'w008', word: 'compromise', phonetic_uk: '/ˈkɒmprəmaɪz/', phonetic_us: '/ˈkɑːmprəmaɪz/',
+      pos: ['n', 'v'], meaning: '妥协，折中；危及', meaning_short: '妥协',
+      root: 'com-（共同）+ promise（承诺）', derivatives: ['compromising adj. 有损名誉的'],
+      examples: [{ en: 'Both sides agreed to a compromise after long talks.', cn: '经过长时间谈判，双方同意折中。' }],
+      frequency: 64, difficulty: 3, book_id: 'cet6'
+    },
+    {
+      id: 'w009', word: 'accept', phonetic_uk: '/əkˈsept/', phonetic_us: '/əkˈsept/',
+      pos: ['v'], meaning: '接受；承认；同意', meaning_short: '接受',
+      root: 'cept（拿、取）', derivatives: ['acceptance n. 接受', 'acceptable adj. 可接受的'],
+      examples: [{ en: 'She accepted the job offer without hesitation.', cn: '她毫不犹豫地接受了这份工作邀请。' }],
+      frequency: 98, difficulty: 1, book_id: 'gaokao'
+    },
+    {
+      id: 'w010', word: 'achieve', phonetic_uk: '/əˈtʃiːv/', phonetic_us: '/əˈtʃiːv/',
+      pos: ['v'], meaning: '实现；达到；取得', meaning_short: '实现',
+      root: 'chief（头）→ 达到顶点', derivatives: ['achievement n. 成就', 'achievable adj. 可实现的'],
+      examples: [{ en: 'You can achieve your goals through steady effort.', cn: '通过持续努力，你能实现目标。' }],
+      frequency: 93, difficulty: 2, book_id: 'gaokao'
+    },
+    {
+      id: 'w011', word: 'acquire', phonetic_uk: '/əˈkwaɪə(r)/', phonetic_us: '/əˈkwaɪər/',
+      pos: ['v'], meaning: '获得；学到；养成', meaning_short: '获得',
+      root: 'quir（寻求）', derivatives: ['acquisition n. 获得', 'acquired adj. 后天获得的'],
+      examples: [{ en: 'Children acquire language quickly in a good environment.', cn: '在良好环境中，孩子能快速习得语言。' }],
+      frequency: 72, difficulty: 3, book_id: 'ielts'
+    },
+    {
+      id: 'w012', word: 'coherent', phonetic_uk: '/kəʊˈhɪərənt/', phonetic_us: '/koʊˈhɪrənt/',
+      pos: ['adj'], meaning: '连贯的；一致的；有条理的', meaning_short: '连贯的',
+      root: 'her（粘着）→ 连在一起', derivatives: ['coherence n. 连贯性', 'coherently adv. 连贯地'],
+      examples: [{ en: 'The essay presents a coherent argument.', cn: '这篇文章提出了连贯的论点。' }],
+      frequency: 58, difficulty: 4, book_id: 'kaoyan'
+    },
+    {
+      id: 'w013', word: 'negotiate', phonetic_uk: '/nɪˈɡəʊʃieɪt/', phonetic_us: '/nɪˈɡoʊʃieɪt/',
+      pos: ['v'], meaning: '谈判；协商；顺利通过', meaning_short: '谈判',
+      root: 'negoti（事务）', derivatives: ['negotiation n. 谈判', 'negotiator n. 谈判者'],
+      examples: [{ en: 'We need to negotiate the price before signing.', cn: '签约前我们需要谈好价格。' }],
+      frequency: 55, difficulty: 3, book_id: 'business'
+    },
+    {
+      id: 'w014', word: 'hypothesis', phonetic_uk: '/haɪˈpɒθəsɪs/', phonetic_us: '/haɪˈpɑːθəsɪs/',
+      pos: ['n'], meaning: '假设；假说', meaning_short: '假设',
+      root: 'hypo-（下）+ thesis（放置）→ 基础命题', derivatives: ['hypothesize v. 假设', 'hypothetical adj. 假设的'],
+      examples: [{ en: 'The data support the hypothesis.', cn: '数据支持这一假设。' }],
+      frequency: 60, difficulty: 4, book_id: 'toefl'
+    },
+    {
+      id: 'w015', word: 'pragmatic', phonetic_uk: '/præɡˈmætɪk/', phonetic_us: '/præɡˈmætɪk/',
+      pos: ['adj'], meaning: '务实的；实用主义的', meaning_short: '务实的',
+      root: 'pragma（行为、事情）', derivatives: ['pragmatism n. 实用主义', 'pragmatist n. 务实者'],
+      examples: [{ en: 'She took a pragmatic approach to the problem.', cn: '她以务实的方式处理这个问题。' }],
+      frequency: 52, difficulty: 5, book_id: 'gre'
+    }
+  ];
+
+  /* 为内置单词补齐 book_name，保持与详情接口字段一致 */
+  wzh_wb_demo_words.forEach(function (wzh_word) {
+    wzh_wb_demo_books.forEach(function (wzh_book) {
+      if (wzh_book.id === wzh_word.book_id) wzh_word.book_name = wzh_book.name;
+    });
+  });
+
+  /**
+   * 功能名称：判断是否静态托管
+   * 功能简介：location.hostname 为 localhost / 127.0.0.1 时返回 false（本地真实后端），
+   *           其余（含 file:// 与 GitHub Pages）返回 true，改用内置演示数据。
+   */
+  function wzh_wb_isStaticHost() {
+    var wzh_host = wzh_win.location.hostname;
+    return !(wzh_host === 'localhost' || wzh_host === '127.0.0.1');
+  }
+
+  /**
+   * 功能名称：演示成功信封
+   * 功能简介：构造 { code:0, msg:'ok', data }，与真实后端格式保持一致。
+   */
+  function wzh_wb_demo_ok(wzh_data, wzh_msg) {
+    return { code: 0, msg: wzh_msg || 'ok', data: typeof wzh_data === 'undefined' ? null : wzh_data };
+  }
+
+  /**
+   * 功能名称：演示失败信封
+   * 功能简介：构造 { code, msg, data:null }，code 默认 -1，鉴权失败传 401。
+   */
+  function wzh_wb_demo_fail(wzh_msg, wzh_code) {
+    return { code: typeof wzh_code === 'number' ? wzh_code : -1, msg: wzh_msg || '操作失败', data: null };
+  }
+
+  /**
+   * 功能名称：演示数据分页
+   * 功能简介：按 page/size 截取数组，返回 { total, page, size, list }；
+   *           page 最小 1，size 限定 1~100、默认 10。
+   */
+  function wzh_wb_demo_paging(wzh_list, wzh_page, wzh_size) {
+    var wzh_p = parseInt(wzh_page, 10);
+    var wzh_s = parseInt(wzh_size, 10);
+    if (!isFinite(wzh_p) || wzh_p < 1) wzh_p = 1;
+    if (!isFinite(wzh_s) || wzh_s < 1) wzh_s = 10;
+    if (wzh_s > 100) wzh_s = 100;
+    var wzh_offset = (wzh_p - 1) * wzh_s;
+    return {
+      total: wzh_list.length,
+      page: wzh_p,
+      size: wzh_s,
+      list: wzh_list.slice(wzh_offset, wzh_offset + wzh_s)
+    };
+  }
+
+  /**
+   * 功能名称：演示单词摘要
+   * 功能简介：抽取列表与搜索需要的字段，避免把长文本带进分页结果。
+   */
+  function wzh_wb_demo_word_brief(wzh_word) {
+    return {
+      id: wzh_word.id,
+      word: wzh_word.word,
+      phonetic_uk: wzh_word.phonetic_uk,
+      phonetic_us: wzh_word.phonetic_us,
+      meaning_short: wzh_word.meaning_short,
+      book_id: wzh_word.book_id,
+      difficulty: wzh_word.difficulty
+    };
+  }
+
+  /**
+   * 功能名称：演示关键词匹配
+   * 功能简介：单词、完整释义或简短释义包含关键词（忽略大小写）即视为命中。
+   */
+  function wzh_wb_demo_match(wzh_word, wzh_kw) {
+    if (!wzh_kw) return true;
+    var wzh_lower = String(wzh_kw).toLowerCase();
+    return [wzh_word.word, wzh_word.meaning, wzh_word.meaning_short].some(function (wzh_text) {
+      return String(wzh_text || '').toLowerCase().indexOf(wzh_lower) !== -1;
+    });
+  }
+
+  /**
+   * 功能名称：演示分类列表
+   * 功能简介：返回 4 个分类，并按演示词书实时统计每个分类下的词书数量。
+   */
+  function wzh_wb_demo_categories() {
+    return wzh_wb_demo_category_data.map(function (wzh_category) {
+      var wzh_count = wzh_wb_demo_books.filter(function (wzh_book) {
+        return wzh_book.category_id === wzh_category.id;
+      }).length;
+      return { id: wzh_category.id, name: wzh_category.name, sort: wzh_category.sort, count: wzh_count };
+    });
+  }
+
+  /**
+   * 功能名称：演示词书列表
+   * 功能简介：按 category 过滤词书，返回完整词书字段数组。
+   */
+  function wzh_wb_demo_books_list(wzh_payload) {
+    var wzh_category = String((wzh_payload && wzh_payload.category) || '');
+    return wzh_wb_demo_books.filter(function (wzh_book) {
+      return !wzh_category || wzh_book.category_id === wzh_category;
+    }).map(function (wzh_book) {
+      return JSON.parse(JSON.stringify(wzh_book));
+    });
+  }
+
+  /**
+   * 功能名称：演示单词列表
+   * 功能简介：按 book_id 与 kw 过滤后分页，返回单词摘要。
+   */
+  function wzh_wb_demo_words_list(wzh_payload) {
+    var wzh_data = wzh_payload || {};
+    var wzh_book_id = String(wzh_data.book_id || '');
+    var wzh_kw = String(wzh_data.kw || '').trim();
+    var wzh_list = wzh_wb_demo_words.filter(function (wzh_word) {
+      if (wzh_book_id && wzh_word.book_id !== wzh_book_id) return false;
+      return wzh_wb_demo_match(wzh_word, wzh_kw);
+    }).map(wzh_wb_demo_word_brief);
+    return wzh_wb_demo_paging(wzh_list, wzh_data.page, wzh_data.size);
+  }
+
+  /**
+   * 功能名称：演示单词详情
+   * 功能简介：按 id 返回完整单词（数组字段保持数组），附带所属词书名称与同书 4 条相关推荐。
+   */
+  function wzh_wb_demo_word_detail(wzh_payload) {
+    var wzh_id = String((wzh_payload && wzh_payload.id) || '').trim();
+    if (!wzh_id) return wzh_wb_demo_fail('缺少单词 id');
+    var wzh_word = null;
+    wzh_wb_demo_words.forEach(function (wzh_item) {
+      if (String(wzh_item.id) === wzh_id) wzh_word = wzh_item;
+    });
+    if (!wzh_word) return wzh_wb_demo_fail('单词不存在：' + wzh_id);
+
+    var wzh_book = null;
+    wzh_wb_demo_books.forEach(function (wzh_item) {
+      if (String(wzh_item.id) === String(wzh_word.book_id)) wzh_book = wzh_item;
+    });
+    var wzh_related = wzh_wb_demo_words.filter(function (wzh_item) {
+      return String(wzh_item.book_id) === String(wzh_word.book_id) && String(wzh_item.id) !== wzh_id;
+    }).slice(0, 4).map(function (wzh_item) {
+      return { id: wzh_item.id, word: wzh_item.word, meaning_short: wzh_item.meaning_short };
+    });
+
+    var wzh_result = JSON.parse(JSON.stringify(wzh_word));
+    wzh_result.book_name = wzh_book ? wzh_book.name : '';
+    wzh_result.related = wzh_related;
+    return wzh_wb_demo_ok(wzh_result);
+  }
+
+  /**
+   * 功能名称：演示 AI 讲解
+   * 功能简介：结合演示词库的释义、词根、派生词与例句拼接中文讲解，
+   *           返回 source 为 demo，不请求任何外部大模型。
+   */
+  function wzh_wb_demo_ai_explain(wzh_payload) {
+    var wzh_text = String((wzh_payload && wzh_payload.word) || '').trim();
+    if (!wzh_text) return wzh_wb_demo_fail('缺少单词 word');
+
+    var wzh_word = null;
+    var wzh_lower = wzh_text.toLowerCase();
+    wzh_wb_demo_words.forEach(function (wzh_item) {
+      if (String(wzh_item.word).toLowerCase() === wzh_lower) wzh_word = wzh_item;
+    });
+
+    var wzh_meaning = String((wzh_payload && wzh_payload.meaning) || (wzh_word && wzh_word.meaning) || '暂无释义');
+    var wzh_parts = [wzh_text + '：' + wzh_meaning + '。'];
+    if (wzh_word && wzh_word.root) wzh_parts.push('词根：' + wzh_word.root + '。');
+    if (wzh_word && wzh_word.derivatives && wzh_word.derivatives.length) {
+      wzh_parts.push('派生：' + wzh_word.derivatives[0] + '。');
+    }
+    if (wzh_word && wzh_word.examples && wzh_word.examples.length) {
+      var wzh_example = wzh_word.examples[0];
+      wzh_parts.push('例句：' + (wzh_example.en || '') + (wzh_example.cn ? '（' + wzh_example.cn + '）' : '') + '。');
+    } else {
+      wzh_parts.push('记忆法：结合词根拆解与语境联想记忆。');
+    }
+
+    return wzh_wb_demo_ok({
+      reply: wzh_parts.join('').slice(0, 240),
+      source: 'demo',
+      model: 'demo-local'
+    });
+  }
+
+  /**
+   * 功能名称：读取收藏
+   * 功能简介：从 localStorage.wzh_wb_fav_demo 读取单词 id 数组；读取或解析失败返回空数组。
+   */
+  function wzh_wb_demo_fav_read() {
+    var wzh_raw = wzh_wb_storage_get(wzh_wb_fav_demo_key);
+    if (!wzh_raw) return [];
+    try {
+      var wzh_list = JSON.parse(wzh_raw);
+      if (!Array.isArray(wzh_list)) return [];
+      return wzh_list.filter(function (wzh_id) {
+        return typeof wzh_id === 'string' && wzh_id;
+      });
+    } catch (wzh_err) {
+      console.error('[wzh_wb] 演示收藏解析失败', wzh_err);
+      return [];
+    }
+  }
+
+  /**
+   * 功能名称：写入收藏
+   * 功能简介：把单词 id 数组序列化写回 localStorage.wzh_wb_fav_demo。
+   */
+  function wzh_wb_demo_fav_write(wzh_list) {
+    wzh_wb_storage_set(wzh_wb_fav_demo_key, JSON.stringify(wzh_list));
+  }
+
+  /**
+   * 功能名称：演示当前时间
+   * 功能简介：返回“YYYY-MM-DD HH:mm”格式，用于收藏列表的收藏时间展示。
+   */
+  function wzh_wb_demo_now() {
+    var wzh_date = new Date();
+    var wzh_pad = function (wzh_num) { return wzh_num < 10 ? '0' + wzh_num : String(wzh_num); };
+    return wzh_date.getFullYear() + '-' + wzh_pad(wzh_date.getMonth() + 1) + '-' + wzh_pad(wzh_date.getDate()) +
+      ' ' + wzh_pad(wzh_date.getHours()) + ':' + wzh_pad(wzh_date.getMinutes());
+  }
+
+  /**
+   * 功能名称：演示登录
+   * 功能简介：任意合规的用户名与密码都签发演示 token 并保存到 wzh_wb_token / wzh_wb_user，
+   *           返回与真实接口一致的 { token, user }。
+   */
+  function wzh_wb_demo_login(wzh_payload) {
+    var wzh_username = String((wzh_payload && wzh_payload.username) || '').trim();
+    var wzh_password = (wzh_payload && wzh_payload.password) || '';
+    if (!wzh_username || !wzh_password) return wzh_wb_demo_fail('请输入用户名和密码');
+
+    var wzh_user = {
+      id: 1,
+      username: wzh_username,
+      nickname: wzh_username === 'demo' ? '演示用户' : wzh_username,
+      avatar: null,
+      role: 'user'
+    };
+    var wzh_token = 'demo-token-' + encodeURIComponent(wzh_username);
+    wzh_wb_token_set(wzh_token);
+    wzh_wb_user_set(wzh_user);
+    return wzh_wb_demo_ok({ token: wzh_token, user: wzh_user }, '登录成功');
+  }
+
+  /**
+   * 功能名称：演示注册
+   * 功能简介：任意合规用户名（3~20 位字母数字下划线）与 6 位以上密码都创建演示用户，
+   *           直接签发 token 并保存登录状态。
+   */
+  function wzh_wb_demo_register(wzh_payload) {
+    var wzh_username = String((wzh_payload && wzh_payload.username) || '').trim();
+    var wzh_password = String((wzh_payload && wzh_payload.password) || '');
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(wzh_username)) {
+      return wzh_wb_demo_fail('用户名需为 3~20 位字母、数字或下划线');
+    }
+    if (wzh_password.length < 6) return wzh_wb_demo_fail('密码长度至少 6 位');
+
+    var wzh_user = {
+      id: 2,
+      username: wzh_username,
+      nickname: String((wzh_payload && wzh_payload.nickname) || '').trim() || wzh_username,
+      avatar: null,
+      role: 'user'
+    };
+    var wzh_token = 'demo-token-' + encodeURIComponent(wzh_username);
+    wzh_wb_token_set(wzh_token);
+    wzh_wb_user_set(wzh_user);
+    return wzh_wb_demo_ok({ token: wzh_token, user: wzh_user }, '注册成功');
+  }
+
+  /**
+   * 功能名称：演示当前用户
+   * 功能简介：优先读取 wzh_wb_user；缺失时从 demo-token- 前缀的 token 还原用户名，
+   *           仍无法识别则返回 401。
+   */
+  function wzh_wb_demo_me() {
+    var wzh_user = wzh_wb_user_get();
+    if (!wzh_user) {
+      var wzh_token = wzh_wb_token_get();
+      if (wzh_token && wzh_token.indexOf('demo-token-') === 0) {
+        var wzh_name = wzh_token.slice('demo-token-'.length);
+        try {
+          wzh_name = decodeURIComponent(wzh_name);
+        } catch (wzh_err) {
+          // 保持原值
+        }
+        wzh_user = { id: 1, username: wzh_name, nickname: wzh_name, avatar: null, role: 'user' };
+      }
+    }
+    if (!wzh_user) return wzh_wb_demo_fail('登录状态已失效，请重新登录', 401);
+    return wzh_wb_demo_ok(wzh_user);
+  }
+
+  /**
+   * 功能名称：演示退出登录
+   * 功能简介：清空 wzh_wb_token 与 wzh_wb_user，返回成功信封。
+   */
+  function wzh_wb_demo_logout() {
+    wzh_wb_login_clear();
+    return wzh_wb_demo_ok({}, '已退出登录');
+  }
+
+  /**
+   * 功能名称：演示收藏切换
+   * 功能简介：在 wzh_wb_fav_demo 数组中增删 word_id，返回操作后的 { favorited }。
+   */
+  function wzh_wb_demo_toggle_favorite(wzh_payload) {
+    var wzh_word_id = String((wzh_payload && wzh_payload.word_id) || '').trim();
+    if (!wzh_word_id) return wzh_wb_demo_fail('缺少 word_id');
+    var wzh_exists = wzh_wb_demo_words.some(function (wzh_word) {
+      return String(wzh_word.id) === wzh_word_id;
+    });
+    if (!wzh_exists) return wzh_wb_demo_fail('单词不存在：' + wzh_word_id);
+
+    var wzh_list = wzh_wb_demo_fav_read();
+    var wzh_index = wzh_list.indexOf(wzh_word_id);
+    if (wzh_index === -1) {
+      wzh_list.push(wzh_word_id);
+      wzh_wb_demo_fav_write(wzh_list);
+      return wzh_wb_demo_ok({ favorited: true }, '已收藏');
+    }
+    wzh_list.splice(wzh_index, 1);
+    wzh_wb_demo_fav_write(wzh_list);
+    return wzh_wb_demo_ok({ favorited: false }, '已取消收藏');
+  }
+
+  /**
+   * 功能名称：演示收藏列表
+   * 功能简介：把 wzh_wb_fav_demo 中的 id 映射为单词摘要并分页，附带收藏时间。
+   */
+  function wzh_wb_demo_favorites(wzh_payload) {
+    var wzh_time = wzh_wb_demo_now();
+    var wzh_list = wzh_wb_demo_fav_read().map(function (wzh_word_id) {
+      var wzh_word = null;
+      wzh_wb_demo_words.forEach(function (wzh_item) {
+        if (String(wzh_item.id) === wzh_word_id) wzh_word = wzh_item;
+      });
+      if (!wzh_word) return null;
+      var wzh_brief = wzh_wb_demo_word_brief(wzh_word);
+      wzh_brief.created_at = wzh_time;
+      return wzh_brief;
+    }).filter(Boolean);
+    return wzh_wb_demo_paging(wzh_list, (wzh_payload && wzh_payload.page), (wzh_payload && wzh_payload.size));
+  }
+
+  /**
+   * 功能名称：演示接口分发
+   * 功能简介：按 method 与 path 返回同步信封；后台接口统一返回 401 并提示在本地运行 backend，
+   *           未命中的路径返回 -1 提示接口不存在。
+   */
+  function wzh_wb_demo_handle(wzh_method, wzh_path, wzh_payload) {
+    var wzh_m = String(wzh_method || 'GET').toUpperCase();
+    var wzh_p = String(wzh_path || '');
+
+    if (wzh_p.indexOf('/api/admin/wb') === 0) {
+      return wzh_wb_demo_fail('静态预览不支持后台管理，请在本地运行 backend', 401);
+    }
+    if (wzh_p.indexOf('/api/wb') === 0) wzh_p = wzh_p.slice('/api/wb'.length);
+
+    if (wzh_p === '/categories' && wzh_m === 'GET') return wzh_wb_demo_ok(wzh_wb_demo_categories());
+    if (wzh_p === '/books' && wzh_m === 'GET') return wzh_wb_demo_ok(wzh_wb_demo_books_list(wzh_payload));
+    if (wzh_p === '/words/list' && wzh_m === 'GET') return wzh_wb_demo_ok(wzh_wb_demo_words_list(wzh_payload));
+    if (wzh_p === '/words/detail' && wzh_m === 'GET') return wzh_wb_demo_word_detail(wzh_payload);
+    if (wzh_p === '/words/search' && wzh_m === 'GET') {
+      var wzh_kw = String((wzh_payload && wzh_payload.kw) || '').trim();
+      if (!wzh_kw) return wzh_wb_demo_fail('请输入搜索关键词 kw');
+      return wzh_wb_demo_ok(wzh_wb_demo_words_list(wzh_payload));
+    }
+    if (wzh_p === '/stats' && wzh_m === 'GET') {
+      return wzh_wb_demo_ok({ wordCount: 165, bookCount: 11, userCount: 2, favoriteCount: 4 });
+    }
+    if (wzh_p === '/ai/explain' && wzh_m === 'POST') return wzh_wb_demo_ai_explain(wzh_payload);
+
+    if (wzh_p === '/auth/login' && wzh_m === 'POST') return wzh_wb_demo_login(wzh_payload);
+    if (wzh_p === '/auth/register' && wzh_m === 'POST') return wzh_wb_demo_register(wzh_payload);
+    if (wzh_p === '/auth/me' && wzh_m === 'GET') return wzh_wb_demo_me();
+    if (wzh_p === '/auth/logout' && wzh_m === 'POST') return wzh_wb_demo_logout();
+
+    if (wzh_p === '/favorites/toggle' && wzh_m === 'POST') return wzh_wb_demo_toggle_favorite(wzh_payload);
+    if (wzh_p === '/favorites' && wzh_m === 'GET') return wzh_wb_demo_ok(wzh_wb_demo_favorites(wzh_payload));
+
+    return wzh_wb_demo_fail('演示接口不存在：' + wzh_m + ' ' + wzh_p);
+  }
+
+  /**
+   * 功能名称：演示请求入口
+   * 功能简介：模拟 200ms 网络延迟后调用演示分发器，并按真实请求方式解包信封；
+   *           code!=0 时抛出带 wzh_code 的错误，成功时 resolve 接口 data。
+   */
+  function wzh_wb_demo_request(wzh_method, wzh_path, wzh_payload) {
+    return new Promise(function (wzh_resolve, wzh_reject) {
+      wzh_win.setTimeout(function () {
+        var wzh_json = wzh_wb_demo_handle(wzh_method, wzh_path, wzh_payload || {});
+        console.log('[wzh_wb] 演示响应', wzh_method, wzh_path, wzh_json);
+        if (!wzh_json || wzh_json.code !== 0) {
+          var wzh_err = new Error((wzh_json && wzh_json.msg) || '演示接口请求失败');
+          wzh_err.wzh_code = wzh_json ? wzh_json.code : -1;
+          wzh_err.wzh_data = wzh_json ? wzh_json.data : null;
+          wzh_reject(wzh_err);
+          return;
+        }
+        wzh_resolve(wzh_json.data);
+      }, 200);
+    });
+  }
+
+  /**
+   * 功能名称：静态模式提示条
+   * 功能简介：在页面顶部插入可关闭的浅色提示条，说明当前数据为演示数据；
+   *           重复调用不会生成多个节点。
+   */
+  function wzh_wb_show_static_banner() {
+    if (!wzh_wb_isStaticHost()) return;
+    if (wzh_doc.getElementById('wzh_static_banner')) return;
+
+    var wzh_bar = wzh_doc.createElement('div');
+    wzh_bar.id = 'wzh_static_banner';
+    wzh_bar.className = 'wzh_static_banner';
+    wzh_bar.setAttribute('style', [
+      'display:flex',
+      'align-items:center',
+      'justify-content:center',
+      'gap:10px',
+      'padding:8px 40px 8px 14px',
+      'background:#eef4ff',
+      'color:#1d4ed8',
+      'font-size:13px',
+      'line-height:1.5',
+      'text-align:center',
+      'border-bottom:1px solid #c7ddff',
+      'position:relative',
+      'z-index:60'
+    ].join(';'));
+
+    var wzh_text = wzh_doc.createElement('span');
+    wzh_text.textContent = wzh_wb_static_text;
+    wzh_bar.appendChild(wzh_text);
+
+    var wzh_close = wzh_doc.createElement('button');
+    wzh_close.type = 'button';
+    wzh_close.setAttribute('aria-label', '关闭提示');
+    wzh_close.textContent = '×';
+    wzh_close.setAttribute('style', [
+      'position:absolute',
+      'right:10px',
+      'top:50%',
+      'transform:translateY(-50%)',
+      'border:0',
+      'background:transparent',
+      'color:inherit',
+      'font-size:18px',
+      'line-height:1',
+      'cursor:pointer',
+      'padding:2px 4px'
+    ].join(';'));
+    wzh_close.addEventListener('click', function () {
+      if (wzh_bar.parentNode) wzh_bar.parentNode.removeChild(wzh_bar);
+    });
+    wzh_bar.appendChild(wzh_close);
+
+    if (wzh_doc.body && wzh_doc.body.firstChild) {
+      wzh_doc.body.insertBefore(wzh_bar, wzh_doc.body.firstChild);
+    } else if (wzh_doc.body) {
+      wzh_doc.body.appendChild(wzh_bar);
+    }
+  }
+
   /* ---------- 接口请求 ---------- */
 
   /**
@@ -189,6 +794,11 @@
     }
 
     console.log('[wzh_wb] 请求', wzh_method, wzh_url, wzh_payload || '');
+
+    /* 非 localhost/127.0.0.1 的静态托管：改走内置演示后端，不再发真实 fetch */
+    if (wzh_wb_isStaticHost()) {
+      return wzh_wb_demo_request(wzh_method, wzh_path, wzh_payload || {});
+    }
 
     return wzh_win.fetch(wzh_url, wzh_options).then(function (wzh_res) {
       return wzh_res.text().then(function (wzh_text) {
@@ -587,6 +1197,7 @@
    * 功能简介：DOM 就绪后启动页头滚动监听；页面脚本自行调用导航与数据渲染。
    */
   function wzh_wb_init() {
+    wzh_wb_show_static_banner();
     wzh_wb_init_scroll();
   }
 
@@ -628,6 +1239,8 @@
   wzh_win.wzh_wb_history_get = wzh_wb_history_get;
   wzh_win.wzh_wb_history_add = wzh_wb_history_add;
   wzh_win.wzh_wb_history_clear = wzh_wb_history_clear;
+  wzh_win.wzh_wb_isStaticHost = wzh_wb_isStaticHost;
+  wzh_win.wzh_wb_show_static_banner = wzh_wb_show_static_banner;
 
   wzh_win.WZH_WB = {
     wzh_get: wzh_wb_get,

@@ -16,6 +16,7 @@
   var wzh_TOKEN_KEY = 'wzh_admin_token';
   var wzh_USER_KEY = 'wzh_admin_user';
   var wzh_PAGE_SIZE = 10;
+
   var wzh_VIEW_TITLES = {
     dashboard: '仪表盘',
     words: '单词管理',
@@ -1830,14 +1831,76 @@
     );
   }
 
+  /* ==================== 静态预览拦截 ==================== */
+
+  /**
+   * 功能名称：wzh_isStaticHost
+   * 功能简介：location.hostname 为 localhost / 127.0.0.1 时返回 false（本地真实后端），
+   *           其余（含 file:// 与 GitHub Pages）返回 true，后台在静态托管下不可用。
+   */
+  function wzh_isStaticHost() {
+    var wzh_host = location.hostname;
+    return !(wzh_host === 'localhost' || wzh_host === '127.0.0.1');
+  }
+
+  /**
+   * 功能名称：wzh_showStaticNotice
+   * 功能简介：在后台页面顶部插入可关闭的提示条，说明静态预览不支持后台管理；
+   *           重复调用不会生成多个节点。
+   */
+  function wzh_showStaticNotice() {
+    if (document.getElementById('wzh_admin_static_banner')) return;
+
+    var wzh_bar = document.createElement('div');
+    wzh_bar.id = 'wzh_admin_static_banner';
+    wzh_bar.className = 'wzh_admin_static_banner';
+    wzh_bar.setAttribute('style', [
+      'display:flex', 'align-items:center', 'justify-content:center', 'gap:10px',
+      'padding:8px 40px 8px 14px', 'background:#eef4ff', 'color:#1d4ed8',
+      'font-size:13px', 'line-height:1.5', 'text-align:center',
+      'border-bottom:1px solid #c7ddff', 'position:relative', 'z-index:60'
+    ].join(';'));
+
+    var wzh_text = document.createElement('span');
+    wzh_text.textContent = 'GitHub Pages 静态预览：数据为演示，完整功能请在本地运行 backend（localhost:8807）';
+    wzh_bar.appendChild(wzh_text);
+
+    var wzh_close = document.createElement('button');
+    wzh_close.type = 'button';
+    wzh_close.setAttribute('aria-label', '关闭提示');
+    wzh_close.textContent = '×';
+    wzh_close.setAttribute('style', [
+      'position:absolute', 'right:10px', 'top:50%', 'transform:translateY(-50%)',
+      'border:0', 'background:transparent', 'color:inherit', 'font-size:18px',
+      'line-height:1', 'cursor:pointer', 'padding:2px 4px'
+    ].join(';'));
+    wzh_close.addEventListener('click', function () {
+      if (wzh_bar.parentNode) wzh_bar.parentNode.removeChild(wzh_bar);
+    });
+    wzh_bar.appendChild(wzh_close);
+
+    if (document.body && document.body.firstChild) {
+      document.body.insertBefore(wzh_bar, document.body.firstChild);
+    } else if (document.body) {
+      document.body.appendChild(wzh_bar);
+    }
+  }
+
   /* ==================== 启动 ==================== */
 
   /**
    * 功能名称：wzh_init
-   * 功能简介：后台启动入口——先校验 token 与管理员角色，再绑定事件、加载分类/词书下拉数据，
+   * 功能简介：后台启动入口——静态托管时只显示提示并停止初始化，不再请求接口或跳登录页；
+   *           本地后端下先校验 token 与管理员角色，再绑定事件、加载分类/词书下拉数据，
    *           最后按地址栏 hash 打开对应视图（默认仪表盘）。
    */
   async function wzh_init() {
+    if (wzh_isStaticHost()) {
+      wzh_showStaticNotice();
+      console.log('[admin] 当前为静态预览模式，后台管理已禁用');
+      return;
+    }
+
     var wzh_ok = await wzh_checkAuth();
     if (!wzh_ok) return;
 
