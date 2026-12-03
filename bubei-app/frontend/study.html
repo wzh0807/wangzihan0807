@@ -380,6 +380,11 @@ var wzh_study = {
   today: null
 };
 
+// 地址参数：browse=1 进入「随时看单词」浏览模式，book 指定词书；浏览模式不写入学习进度
+var wzh_study_params = new URLSearchParams(window.location.search);
+var wzh_study_browse = wzh_study_params.get('browse') === '1';
+var wzh_study_bookId = wzh_study_params.get('book') || '';
+
 // 干扰项不足时使用的备用释义
 var wzh_study_fallback = [
   { pos: ['n'], meaning: '事件；公开活动；体育项目' },
@@ -420,6 +425,10 @@ async function wzh_study_load() {
     return;
   }
   document.getElementById('wzh_study_login').classList.add('wzh_hidden');
+  if (wzh_study_browse) {
+    wzh_study_loadBrowse();
+    return;
+  }
   try {
     var wzh_res = await WZH_BB.get('/study/today');
     wzh_study.today = wzh_res.data || {};
@@ -438,6 +447,56 @@ async function wzh_study_load() {
   } catch (wzh_err) {
     console.error('[wzh_study] 队列加载失败', wzh_err);
     document.getElementById('wzh_empty_title').textContent = '学习队列加载失败';
+    document.getElementById('wzh_empty_sub').textContent = wzh_err.message || '请稍后重试';
+    wzh_study_show('wzh_study_empty');
+  }
+}
+
+/**
+ * 功能名称：wzh_study_loadBrowse
+ * 功能简介：浏览模式加载：按 ?book= 取该词书单词；未指定时自动选一本有学习记录的词书。
+ *           不调用学习接口，仅用于随时翻看单词，不影响学习进度。
+ */
+async function wzh_study_loadBrowse() {
+  try {
+    var wzh_id = wzh_study_bookId;
+    if (!wzh_id) {
+      var wzh_booksRes = await WZH_BB.get('/books');
+      var wzh_books = (wzh_booksRes.data && wzh_booksRes.data.list) || [];
+      var wzh_pick = null;
+      wzh_books.forEach(function (wzh_b) {
+        if (!wzh_pick && Number(wzh_b.learned || 0) > 0) wzh_pick = wzh_b;
+      });
+      wzh_id = (wzh_pick || wzh_books[0] || {}).id || '';
+    }
+    if (!wzh_id) {
+      document.getElementById('wzh_empty_title').textContent = '暂无可浏览的词书';
+      document.getElementById('wzh_empty_sub').textContent = '请先在词书页选择一本词书';
+      wzh_study_show('wzh_study_empty');
+      return;
+    }
+    var wzh_detail = await WZH_BB.get('/books/' + encodeURIComponent(wzh_id));
+    var wzh_words = (wzh_detail.data && wzh_detail.data.words) || [];
+    if (!wzh_words.length) {
+      document.getElementById('wzh_empty_title').textContent = '这本词书还没有单词';
+      document.getElementById('wzh_empty_sub').textContent = '换一本词书再试试';
+      wzh_study_show('wzh_study_empty');
+      return;
+    }
+    wzh_study.queue = wzh_words.map(function (wzh_w) {
+      var wzh_item = {};
+      Object.keys(wzh_w).forEach(function (wzh_k) { wzh_item[wzh_k] = wzh_w[wzh_k]; });
+      wzh_item.isNew = false;
+      return wzh_item;
+    });
+    wzh_study.index = 0;
+    var wzh_back = document.querySelector('.wzh_s2_back');
+    if (wzh_back) wzh_back.setAttribute('href', 'book.html?id=' + encodeURIComponent(wzh_id));
+    wzh_study_show('wzh_study_stage');
+    wzh_study_render();
+  } catch (wzh_err) {
+    console.error('[wzh_study] 浏览模式加载失败', wzh_err);
+    document.getElementById('wzh_empty_title').textContent = '单词加载失败';
     document.getElementById('wzh_empty_sub').textContent = wzh_err.message || '请稍后重试';
     wzh_study_show('wzh_study_empty');
   }
@@ -597,6 +656,24 @@ async function wzh_study_answer(wzh_known) {
   if (wzh_study.busy) return;
   var wzh_word = wzh_study.queue[wzh_study.index];
   if (!wzh_word) return;
+
+  // 浏览模式：只翻到下一词（到末尾回到开头），不提交学习进度
+  if (wzh_study_browse) {
+    wzh_study.busy = true;
+    var wzh_stageEl = document.getElementById('wzh_study_stage');
+    wzh_stageEl.style.transition = 'opacity .18s ease, transform .18s ease';
+    wzh_stageEl.style.opacity = '0';
+    wzh_stageEl.style.transform = wzh_known ? 'translateX(24px)' : 'translateX(-24px)';
+    setTimeout(function () {
+      wzh_study.busy = false;
+      wzh_stageEl.style.opacity = '1';
+      wzh_stageEl.style.transform = '';
+      wzh_study.index = (wzh_study.index + 1) % wzh_study.queue.length;
+      wzh_study_render();
+    }, 180);
+    return;
+  }
+
   wzh_study.busy = true;
   var wzh_main = document.getElementById('wzh_study_stage');
   wzh_main.style.transition = 'opacity .22s ease, transform .22s ease';

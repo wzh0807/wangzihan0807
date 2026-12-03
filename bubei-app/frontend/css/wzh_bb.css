@@ -2371,3 +2371,19 @@ body[data-tab="none"] .wzh_app {
   text-align: center;
   text-decoration: none;
 }
+
+/* 今日页与词书详情：进入「随时看单词」浏览模式 */
+.wzh_hero_browse,
+.wzh_book_browse {
+  display: block;
+  margin-top: 12px;
+  color: #3ddc97;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-decoration: none;
+}
+
+.wzh_book_browse {
+  margin: 14px 0 4px;
+}

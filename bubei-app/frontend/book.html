@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0d1014">
 <title>词书详情 · 不背单词</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d1014'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%233ddc97'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/wzh_bb.css">
+<link rel="stylesheet" href="css/wzh_bb.css?v=20261203d">
 </head>
 <body class="wzh_body" data-tab="books">
 <div class="wzh_app">
@@ -53,6 +53,7 @@
       <a class="wzh_btn wzh_btn_primary" href="study.html">开始学习</a>
       <a class="wzh_btn wzh_btn_ghost" id="wzh_book_quiz" href="quiz.html">测试本书</a>
     </div>
+    <a class="wzh_book_browse" id="wzh_book_browse" href="study.html?browse=1">随手看单词 ›</a>
 
     <div class="wzh_section_head">
       <h2 class="wzh_section_title">词汇预览</h2>
@@ -126,6 +127,8 @@ function wzh_book_render(wzh_data) {
   document.getElementById('wzh_book_bar').style.width = wzh_percent + '%';
   document.getElementById('wzh_book_quiz').setAttribute('href',
     'quiz.html?book_id=' + encodeURIComponent(wzh_book.id || ''));
+  document.getElementById('wzh_book_browse').setAttribute('href',
+    'study.html?browse=1&book=' + encodeURIComponent(wzh_book.id || ''));
 
   var wzh_rows = document.getElementById('wzh_book_words');
   if (!wzh_words.length) {
