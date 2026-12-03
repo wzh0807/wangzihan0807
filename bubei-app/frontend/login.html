@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  作者：王子涵
+  建立时间：2026-12-03
+  使用模型：DeepSeek-V4.1-Flash
+  功能名称：登录页
+  功能简介：深色表单输入用户名与密码，调用 /auth/login 保存登录态，成功后回到来源页。
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1014">
+<title>登录 · 不背单词</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d1014'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/wzh_bb.css">
+</head>
+<body class="wzh_body" data-tab="none">
+<div class="wzh_app">
+
+  <div class="wzh_auth_wrap">
+    <div class="wzh_auth_logo">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/><path d="M7 8h1.5"/><path d="M7 11h1.5"/>
+      </svg>
+    </div>
+
+    <h1 class="wzh_auth_title">欢迎回来</h1>
+    <p class="wzh_auth_sub">登录后继续今天的学习，记录不会丢失</p>
+
+    <form class="wzh_auth_form" id="wzh_login_form" novalidate>
+      <div class="wzh_field">
+        <label class="wzh_field_label" for="wzh_login_username">
+          用户名 <em>3–20 位字母数字下划线</em>
+        </label>
+        <div class="wzh_field_box">
+          <input class="wzh_input" id="wzh_login_username" type="text" name="username"
+            placeholder="请输入用户名" maxlength="20" autocomplete="username" spellcheck="false">
+        </div>
+      </div>
+
+      <div class="wzh_field">
+        <label class="wzh_field_label" for="wzh_login_password">
+          密码 <em>6–32 位</em>
+        </label>
+        <div class="wzh_field_box">
+          <input class="wzh_input" id="wzh_login_password" type="password" name="password"
+            placeholder="请输入密码" maxlength="32" autocomplete="current-password">
+          <button class="wzh_pwd_toggle" id="wzh_login_toggle" type="button">显示</button>
+        </div>
+      </div>
+
+      <p class="wzh_auth_error" id="wzh_login_error"></p>
+
+      <button class="wzh_btn wzh_btn_primary wzh_btn_block" id="wzh_login_submit" type="submit">登录</button>
+    </form>
+
+    <p class="wzh_auth_foot">
+      还没有账号？<a class="wzh_auth_link" id="wzh_login_register" href="register.html">立即注册</a>
+    </p>
+
+    <div class="wzh_demo_tip">
+      演示账号：<b>demo</b> / <b>123456</b>，登录后可体验完整的学习、测试与打卡流程。
+    </div>
+  </div>
+</div>
+
+<script src="js/wzh_bb_api.js"></script>
+<script>
+/**
+ * 功能名称：wzh_login_redirect
+ * 功能简介：读取 ?redirect= 参数并校验只允许站内页面（index/study/quiz/wrong/books/book/me），
+ *           合法则返回该地址，否则回退 index.html，防止开放重定向。
+ */
+function wzh_login_redirect() {
+  var wzh_target = WZH_BB.qs('redirect');
+  if (wzh_target && /^(index|study|quiz|wrong|books|book|me)\.html(\?[^#]*)?$/.test(wzh_target)) {
+    return wzh_target;
+  }
+  return 'index.html';
+}
+
+/**
+ * 功能名称：wzh_login_error
+ * 功能简介：在表单下方显示或清空错误文案。
+ */
+function wzh_login_error(wzh_message) {
+  document.getElementById('wzh_login_error').textContent = wzh_message || '';
+}
+
+/**
+ * 功能名称：wzh_login_toggle
+ * 功能简介：切换密码输入框的明文/密文显示，并同步按钮文字。
+ */
+function wzh_login_toggle() {
+  var wzh_input = document.getElementById('wzh_login_password');
+  var wzh_btn = document.getElementById('wzh_login_toggle');
+  var wzh_show = wzh_input.type === 'password';
+  wzh_input.type = wzh_show ? 'text' : 'password';
+  wzh_btn.textContent = wzh_show ? '隐藏' : '显示';
+}
+
+/**
+ * 功能名称：wzh_login_submit
+ * 功能简介：校验用户名与密码格式后调用 /auth/login（skip401 以显示原始错误），
+ *           成功后保存 token 与用户信息并跳转到 redirect 目标；失败在表单内提示。
+ */
+async function wzh_login_submit(wzh_event) {
+  wzh_event.preventDefault();
+  wzh_login_error('');
+
+  var wzh_username = document.getElementById('wzh_login_username').value.trim();
+  var wzh_password = document.getElementById('wzh_login_password').value;
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(wzh_username)) {
+    wzh_login_error('用户名需为 3-20 位字母、数字或下划线');
+    return;
+  }
+  if (wzh_password.length < 6 || wzh_password.length > 32) {
+    wzh_login_error('密码长度需为 6-32 位');
+    return;
+  }
+
+  var wzh_btn = document.getElementById('wzh_login_submit');
+  wzh_btn.disabled = true;
+  wzh_btn.textContent = '登录中…';
+  try {
+    var wzh_res = await WZH_BB.post('/auth/login', {
+      username: wzh_username,
+      password: wzh_password
+    }, { skip401: true });
+    console.log('[wzh_login] 登录成功', wzh_res.data && wzh_res.data.user);
+    WZH_BB.setAuth(wzh_res.data.token, wzh_res.data.user);
+    WZH_BB.toast('登录成功');
+    window.location.replace(wzh_login_redirect());
+  } catch (wzh_err) {
+    console.error('[wzh_login] 登录失败', wzh_err);
+    wzh_login_error(wzh_err.message || '登录失败，请重试');
+    wzh_btn.disabled = false;
+    wzh_btn.textContent = '登录';
+  }
+}
+
+/**
+ * 功能名称：wzh_login_init
+ * 功能简介：页面初始化：保留 redirect 到注册链接、绑定密码显隐与表单提交。
+ */
+function wzh_login_init() {
+  var wzh_redirect = WZH_BB.qs('redirect');
+  if (wzh_redirect) {
+    document.getElementById('wzh_login_register').setAttribute('href',
+      'register.html?redirect=' + encodeURIComponent(wzh_login_redirect()));
+  }
+  document.getElementById('wzh_login_toggle').addEventListener('click', wzh_login_toggle);
+  document.getElementById('wzh_login_form').addEventListener('submit', wzh_login_submit);
+}
+
+wzh_login_init();
+</script>
+</body>
+</html>

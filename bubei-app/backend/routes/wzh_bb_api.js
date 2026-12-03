@@ -1,0 +1,48 @@
+/**
+ * 作者：王子涵
+ * 建立时间：2026-12-03
+ * 使用模型：DeepSeek-V4.1-Flash
+ * 功能名称：wzh_bb_api 路由
+ * 功能简介：定义 /api/bb 下全部接口的路径与方法；除注册、登录外统一挂
+ *           wzh_requireAuth 鉴权，控制器异常由 wzh_wrap 转交 500 中间件。
+ */
+
+const wzh_express = require('express');
+const { wzh_requireAuth } = require('../middleware/wzh_auth');
+const { wzh_wrap } = require('../controllers/wzh_bbCommon');
+const wzh_authCtrl = require('../controllers/wzh_bbAuthController');
+const wzh_studyCtrl = require('../controllers/wzh_bbStudyController');
+const wzh_quizCtrl = require('../controllers/wzh_bbQuizController');
+const wzh_bookCtrl = require('../controllers/wzh_bbBookController');
+const wzh_meCtrl = require('../controllers/wzh_bbMeController');
+
+var wzh_router = wzh_express.Router();
+
+/* ---------------- 认证（注册/登录公开） ---------------- */
+wzh_router.post('/auth/register', wzh_wrap(wzh_authCtrl.wzh_register));
+wzh_router.post('/auth/login', wzh_wrap(wzh_authCtrl.wzh_login));
+wzh_router.get('/auth/me', wzh_requireAuth, wzh_wrap(wzh_authCtrl.wzh_me));
+wzh_router.post('/auth/logout', wzh_requireAuth, wzh_wrap(wzh_authCtrl.wzh_logout));
+
+/* ---------------- 学习与复习 ---------------- */
+wzh_router.get('/study/today', wzh_requireAuth, wzh_wrap(wzh_studyCtrl.wzh_todayQueue));
+wzh_router.post('/study/answer', wzh_requireAuth, wzh_wrap(wzh_studyCtrl.wzh_answer));
+wzh_router.get('/study/progress', wzh_requireAuth, wzh_wrap(wzh_studyCtrl.wzh_progress));
+
+/* ---------------- 测试与错题 ---------------- */
+wzh_router.get('/quiz', wzh_requireAuth, wzh_wrap(wzh_quizCtrl.wzh_quiz));
+wzh_router.post('/quiz/submit', wzh_requireAuth, wzh_wrap(wzh_quizCtrl.wzh_quizSubmit));
+wzh_router.get('/wrong', wzh_requireAuth, wzh_wrap(wzh_quizCtrl.wzh_wrongList));
+wzh_router.delete('/wrong/:wordId', wzh_requireAuth, wzh_wrap(wzh_quizCtrl.wzh_wrongDelete));
+
+/* ---------------- 词书与打卡 ---------------- */
+wzh_router.get('/books', wzh_requireAuth, wzh_wrap(wzh_bookCtrl.wzh_bookList));
+wzh_router.get('/books/:id', wzh_requireAuth, wzh_wrap(wzh_bookCtrl.wzh_bookDetail));
+wzh_router.post('/checkin', wzh_requireAuth, wzh_wrap(wzh_bookCtrl.wzh_checkin));
+
+/* ---------------- 我的与每日一句 ---------------- */
+wzh_router.get('/me/stats', wzh_requireAuth, wzh_wrap(wzh_meCtrl.wzh_meStats));
+wzh_router.get('/me/calendar', wzh_requireAuth, wzh_wrap(wzh_meCtrl.wzh_calendar));
+wzh_router.get('/daily/sentence', wzh_requireAuth, wzh_wrap(wzh_meCtrl.wzh_dailySentence));
+
+module.exports = wzh_router;

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  作者：王子涵
+  建立时间：2026-12-03
+  使用模型：DeepSeek-V4.1-Flash
+  功能名称：错题本页
+  功能简介：展示测试中答错的单词、错误次数与音标，支持逐条删除与空态引导。
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1014">
+<title>错题本 · 不背单词</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d1014'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/wzh_bb.css">
+</head>
+<body class="wzh_body" data-tab="quiz">
+<div class="wzh_app">
+
+  <header class="wzh_page_head">
+    <div>
+      <p class="wzh_eyebrow">Wrong Book</p>
+      <h1 class="wzh_page_title">错题本</h1>
+      <p class="wzh_page_sub" id="wzh_wrong_sub">暂时没有错题</p>
+    </div>
+    <a class="wzh_btn wzh_btn_ghost wzh_btn_sm" href="quiz.html">去测试</a>
+  </header>
+
+  <main>
+    <div class="wzh_wrong_list" id="wzh_wrong_list"></div>
+
+    <section class="wzh_card wzh_empty wzh_hidden" id="wzh_wrong_empty">
+      <div class="wzh_empty_icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 4.5h14v15H5z"/><path d="M9 9l6 6"/><path d="M15 9l-6 6"/>
+        </svg>
+      </div>
+      <h2 class="wzh_empty_title">错题本还是空的</h2>
+      <p class="wzh_empty_sub">完成一次词汇测试，答错的单词会自动收进这里</p>
+      <a class="wzh_btn wzh_btn_primary" href="quiz.html">开始测试</a>
+    </section>
+  </main>
+</div>
+
+<script src="js/wzh_bb_api.js"></script>
+<script src="js/wzh_bb_layout.js"></script>
+<script>
+/**
+ * 功能名称：wzh_wrong_render
+ * 功能简介：渲染错题列表：单词、音标、释义、错误次数与最近答错日期；
+ *           列表为空时展示空态并更新顶部统计文案。
+ */
+function wzh_wrong_render(wzh_list) {
+  var wzh_box = document.getElementById('wzh_wrong_list');
+  var wzh_empty = document.getElementById('wzh_wrong_empty');
+  var wzh_sub = document.getElementById('wzh_wrong_sub');
+
+  if (!wzh_list.length) {
+    wzh_box.innerHTML = '';
+    wzh_empty.classList.remove('wzh_hidden');
+    wzh_sub.textContent = '暂时没有错题';
+    return;
+  }
+
+  wzh_empty.classList.add('wzh_hidden');
+  wzh_sub.textContent = '共 ' + wzh_list.length + ' 个单词待巩固';
+  wzh_box.innerHTML = wzh_list.map(function (wzh_item) {
+    var wzh_date = String(wzh_item.lastWrongAt || '').slice(0, 10);
+    return '<article class="wzh_card wzh_wrong_item" data-wzh-word-id="' + WZH_BB.escape(wzh_item.wordId) + '">' +
+      '<div class="wzh_wrong_main">' +
+        '<div class="wzh_wrong_word"><b>' + WZH_BB.escape(wzh_item.word) + '</b>' +
+          '<span>' + WZH_BB.escape(wzh_item.phonetic || '') + '</span></div>' +
+        '<p class="wzh_wrong_meaning">' + WZH_BB.escape(wzh_item.meaning || '') + '</p>' +
+        '<div class="wzh_wrong_meta">' +
+          '<span class="wzh_wrong_count">错 ' + Number(wzh_item.wrongCount || 0) + ' 次</span>' +
+          '<span>' + (wzh_date ? '最近 ' + WZH_BB.escape(wzh_date) : '') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<button class="wzh_wrong_del" type="button" data-wzh-del="' + WZH_BB.escape(wzh_item.wordId) + '" aria-label="移出错题本">' +
+        '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M4 7h16"/><path d="M9 7V4.8h6V7"/><path d="M6.5 7l.8 12.2h9.4L17.5 7"/><path d="M10 11v5"/><path d="M14 11v5"/>' +
+        '</svg>' +
+      '</button>' +
+    '</article>';
+  }).join('');
+}
+
+/**
+ * 功能名称：wzh_wrong_load
+ * 功能简介：请求 /wrong 获取错题本并渲染；未登录跳登录，失败提示错误。
+ */
+async function wzh_wrong_load() {
+  if (!WZH_BB.isLogin()) {
+    WZH_BB.goLogin();
+    return;
+  }
+  try {
+    var wzh_res = await WZH_BB.get('/wrong');
+    var wzh_list = (wzh_res.data && wzh_res.data.list) || [];
+    console.log('[wzh_wrong] 错题列表', wzh_list);
+    wzh_wrong_render(wzh_list);
+  } catch (wzh_err) {
+    console.error('[wzh_wrong] 加载失败', wzh_err);
+    WZH_BB.toast(wzh_err.message || '错题加载失败', 'error');
+  }
+}
+
+/**
+ * 功能名称：wzh_wrong_delete
+ * 功能简介：删除一条错题：调用 DELETE /wrong/:wordId，成功后移除对应 DOM 并刷新统计；
+ *           失败时保留原行并提示错误。
+ */
+async function wzh_wrong_delete(wzh_wordId, wzh_btn) {
+  if (!wzh_wordId) return;
+  wzh_btn.disabled = true;
+  try {
+    var wzh_res = await WZH_BB.del('/wrong/' + encodeURIComponent(wzh_wordId));
+    console.log('[wzh_wrong] 删除结果', wzh_wordId, wzh_res.data);
+    var wzh_row = document.querySelector('[data-wzh-word-id="' + wzh_wordId + '"]');
+    if (wzh_row) {
+      wzh_row.remove();
+    }
+    WZH_BB.toast('已移出错题本');
+    var wzh_remain = document.querySelectorAll('[data-wzh-word-id]').length;
+    document.getElementById('wzh_wrong_sub').textContent = wzh_remain
+      ? '共 ' + wzh_remain + ' 个单词待巩固'
+      : '暂时没有错题';
+    if (!wzh_remain) {
+      document.getElementById('wzh_wrong_empty').classList.remove('wzh_hidden');
+    }
+  } catch (wzh_err) {
+    console.error('[wzh_wrong] 删除失败', wzh_err);
+    wzh_btn.disabled = false;
+    WZH_BB.toast(wzh_err.message || '删除失败', 'error');
+  }
+}
+
+/**
+ * 功能名称：wzh_wrong_init
+ * 功能简介：用事件委托绑定删除按钮，避免为每行单独绑定；然后加载错题列表。
+ */
+function wzh_wrong_init() {
+  document.getElementById('wzh_wrong_list').addEventListener('click', function (wzh_event) {
+    var wzh_btn = wzh_event.target.closest('[data-wzh-del]');
+    if (!wzh_btn) return;
+    wzh_wrong_delete(wzh_btn.getAttribute('data-wzh-del'), wzh_btn);
+  });
+  wzh_wrong_load();
+}
+
+wzh_wrong_init();
+</script>
+</body>
+</html>

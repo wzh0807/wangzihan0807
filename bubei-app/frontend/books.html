@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  作者：王子涵
+  建立时间：2026-12-03
+  使用模型：DeepSeek-V4.1-Flash
+  功能名称：词书墙页
+  功能简介：两列渐变封面展示全部词书及学习进度，点击进入词书详情。
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1014">
+<title>词书 · 不背单词</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d1014'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/wzh_bb.css">
+</head>
+<body class="wzh_body" data-tab="books">
+<div class="wzh_app">
+
+  <header class="wzh_page_head">
+    <div>
+      <p class="wzh_eyebrow">Library</p>
+      <h1 class="wzh_page_title">词书</h1>
+      <p class="wzh_page_sub" id="wzh_books_sub">正在加载词书…</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wzh_books_grid" id="wzh_books_grid"></div>
+
+    <section class="wzh_card wzh_empty wzh_hidden" id="wzh_books_empty">
+      <div class="wzh_empty_icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/>
+        </svg>
+      </div>
+      <h2 class="wzh_empty_title" id="wzh_books_empty_title">暂时没有词书</h2>
+      <p class="wzh_empty_sub" id="wzh_books_empty_sub">请确认后端与数据库已初始化</p>
+    </section>
+  </main>
+</div>
+
+<script src="js/wzh_bb_api.js"></script>
+<script src="js/wzh_bb_layout.js"></script>
+<script>
+/**
+ * 功能名称：wzh_books_color
+ * 功能简介：校验接口返回的十六进制颜色，非法时回退默认青绿或深绿，避免样式注入。
+ */
+function wzh_books_color(wzh_value, wzh_fallback) {
+  return /^#[0-9a-fA-F]{3,8}$/.test(String(wzh_value || '')) ? wzh_value : wzh_fallback;
+}
+
+/**
+ * 功能名称：wzh_books_svg
+ * 功能简介：返回封面角落的内联书本 SVG 装饰（白色描边、半透明），不依赖任何图片资源。
+ */
+function wzh_books_svg() {
+  return '<svg class="wzh_book_svg" viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M18 74V30a6 6 0 0 1 6-6h18v50H24a6 6 0 0 1-6-6z"/>' +
+    '<path d="M42 24h16a6 6 0 0 1 6 6v44H42z"/>' +
+    '<path d="M64 34l13 4a5 5 0 0 1 3.4 6.2l-9 30.6-13-4z"/>' +
+    '<path d="M26 36h10"/><path d="M26 44h10"/><path d="M48 36h8"/>' +
+    '</svg>';
+}
+
+/**
+ * 功能名称：wzh_books_render
+ * 功能简介：渲染两列词书卡片：渐变封面、级别标签、书名、词数、进度条与已学/总数；
+ *           卡片链接到 book.html?id=词书 id。
+ */
+function wzh_books_render(wzh_list) {
+  var wzh_grid = document.getElementById('wzh_books_grid');
+  var wzh_empty = document.getElementById('wzh_books_empty');
+
+  if (!wzh_list.length) {
+    wzh_empty.classList.remove('wzh_hidden');
+    document.getElementById('wzh_books_sub').textContent = '暂时没有词书';
+    return;
+  }
+
+  var wzh_totalWords = 0;
+  wzh_grid.innerHTML = wzh_list.map(function (wzh_book) {
+    var wzh_total = Number(wzh_book.totalWords || 0);
+    var wzh_learned = Number(wzh_book.learned || 0);
+    wzh_totalWords += wzh_total;
+    var wzh_percent = wzh_total ? Math.min(100, Math.round(wzh_learned / wzh_total * 100)) : 0;
+    var wzh_start = wzh_books_color(wzh_book.coverStart, '#3ddc97');
+    var wzh_end = wzh_books_color(wzh_book.coverEnd, '#167a5b');
+    return '<a class="wzh_book" href="book.html?id=' + encodeURIComponent(wzh_book.id) + '">' +
+      '<div class="wzh_book_cover" style="background:linear-gradient(150deg,' + wzh_start + ' 0%,' + wzh_end + ' 100%)">' +
+        wzh_books_svg() +
+        '<span class="wzh_book_level">' + WZH_BB.escape(wzh_book.level || wzh_book.tag || '') + '</span>' +
+        '<div class="wzh_book_cover_foot">' +
+          '<p class="wzh_book_name">' + WZH_BB.escape(wzh_book.name || '') + '</p>' +
+          '<p class="wzh_book_words">' + wzh_total + ' words</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="wzh_book_meta">' +
+        '<div class="wzh_book_progress_text"><span>已学 <b>' + wzh_learned + '</b> / ' + wzh_total + '</span>' +
+          '<span>' + wzh_percent + '%</span></div>' +
+        '<div class="wzh_bar wzh_book_bar"><i style="width:' + wzh_percent + '%"></i></div>' +
+      '</div>' +
+    '</a>';
+  }).join('');
+
+  document.getElementById('wzh_books_sub').textContent =
+    '共 ' + wzh_list.length + ' 本词书 · ' + wzh_totalWords + ' 个单词';
+}
+
+/**
+ * 功能名称：wzh_books_load
+ * 功能简介：请求 /books 获取全部词书与进度并渲染；未登录跳登录，失败提示并显示空态。
+ */
+async function wzh_books_load() {
+  if (!WZH_BB.isLogin()) {
+    WZH_BB.goLogin();
+    return;
+  }
+  try {
+    var wzh_res = await WZH_BB.get('/books');
+    var wzh_list = (wzh_res.data && wzh_res.data.list) || [];
+    console.log('[wzh_books] 词书列表', wzh_list);
+    wzh_books_render(wzh_list);
+  } catch (wzh_err) {
+    console.error('[wzh_books] 加载失败', wzh_err);
+    document.getElementById('wzh_books_empty_title').textContent = '词书加载失败';
+    document.getElementById('wzh_books_empty_sub').textContent = wzh_err.message || '请稍后重试';
+    document.getElementById('wzh_books_empty').classList.remove('wzh_hidden');
+    document.getElementById('wzh_books_sub').textContent = '加载失败';
+  }
+}
+
+wzh_books_load();
+</script>
+</body>
+</html>

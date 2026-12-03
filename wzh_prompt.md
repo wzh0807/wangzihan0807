@@ -438,3 +438,31 @@ https://wcs0810.github.io/wcs0810/这里面也没有我的课堂测验
 提示词内容：
 我要我的三级项目也传到这个地方上（选择：GitHub Pages 静态预览）
 ---
+[2026-12-03 14:14:00]
+使用模型： DeepSeek-V4.1-Flash
+提示词内容：
+仿照不背单词app帮我做成一个项目（新建独立项目；功能：学习卡片与手势、复习与记忆算法、测试与错题、打卡与词书氛围）
+---
+
+---
+[2026-12-03 14:30:00]
+使用模型： DeepSeek-V4.1-Flash
+提示词内容：
+为课程新项目「仿不背单词」搭建后端（只做 backend，不做前端页面）。完整规格在 C:\Users\19872\AppData\Local\Temp\wzh_bubei_spec.md，先完整阅读第 0–3、5 节与接口清单，严格按其中的表结构、接口路径、算法实现。环境：Windows + PowerShell；本机 MySQL 5.7 已运行（127.0.0.1:3306，root/root），已有库 wzh_fullstack 含 11 本词书 wzh_wb_book 与 165 个单词 wzh_wb_word；Node 已装，可 npm install。项目目录已建：c:\Users\19872\Desktop\高级网页设计\bubei-app\，你负责 bubei-app\backend\。必须交付：1. backend/package.json（express、cors、mysql2、dotenv，start 脚本 node app.js）、app.js（PORT=8808，托管 ../frontend，统一 404/500 JSON）、.env、.gitignore。2. wzh_bb_schema.sql 与 wzh_bb_seed.sql（独立可重建，11 本词书、165 词、demo/123456、admin/123456、7 条每日一句）。3. config/wzh_db.js、routes/wzh_bb.js、controllers/、models/；token 用 crypto.randomBytes(32) 写 wzh_bb_token，有效期 7 天，中间件统一校验 Bearer，失败 {code:401,msg:'登录已过期，请重新登录',data:null}。4. 学习算法严格按规格第 2 节简化 SM-2；/study/today 先取到期复习，不足再补未学新词，最多 20 条。5. 运行 SQL 建库导数据；启动服务（后台，不要占用 8807）实测全部接口。6. 写 backend/wzh_bb_interface.md 与 bubei-app/README.md。7. 不修改三级项目、不提交 git、不打印密码、不停止 MySQL。汇报 250 字内。
+
+---
+[2026-12-03 14:39]
+使用模型： DeepSeek-V4.1-Flash
+提示词内容：
+任务：从零搭建一个独立项目「仿不背单词」的后端（Node/Express + MySQL 5.7），供后续前端调用。这是一个课程作业项目，与现有 三级项目 完全独立。先完整阅读规格：C:\Users\19872\AppData\Local\Temp\wzh_bubei_spec.md（数据库表、接口、记忆算法、种子要求都以它为准）。环境：项目根 c:\Users\19872\Desktop\高级网页设计\bubei-app\，后端放 backend/；MySQL 127.0.0.1:3306 root/root；已有库 wzh_fullstack 可读，用于导出词书与 165 个单词做种子；端口 8808；可参考三级项目 backend 代码风格（wzh_ 前缀、{code,msg,data}、中文注释），但不要修改三级项目任何文件。交付：1. backend/ 完整可运行：app.js、package.json、.env（PORT=8808、DB_*、TOKEN_SECRET）、config/wzh_db.js（mysql2 连接池）、routes/wzh_bb_api.js、controllers/、models/、middleware/wzh_auth.js、README.md（启动与导入步骤）、.gitignore（忽略 node_modules 与 .env）。2. wzh_bb_schema.sql（建库 wzh_bubei + 8 张表，UTF8MB4）与 wzh_bb_seed.sql（11 本词书、165 个单词、2 个账号、7 条每日一句、若干学习进度示例）。单词与词书数据从 wzh_fullstack 导出后写成独立 INSERT，seed 不得依赖另一个库。密码用 crypto.scryptSync + 盐，生成 demo/123456 与 admin/123456 的哈希。3. 实现规格第 2 节全部接口，统一 {code,msg,data}；401 用 {code:401,...}；参数校验、错误信息写清；所有表名/字段/变量 wzh_ 前缀。4. 安装依赖并实际建库导入、node app.js 启动 8808 验证。5. 用 curl/Invoke-RestMethod 实测：注册→登录→study/today→answer(known)→answer(unknown)→进度变化→quiz→quiz/submit→wrong→checkin→me/stats；确保空进度给新词、复习按 due_date 出现。6. 新建文件中文注释块（作者：王子涵 / 建立时间：2026-12-03 / 使用模型：DeepSeek-V4.1-Flash / 功能名称 / 功能简介）；函数上方中文注释。不要提交 git，不要打印任何密钥。完成后 250 字内汇报。
+
+---
+[2026-12-03 14:43]
+使用模型： DeepSeek-V4.1-Flash
+提示词内容：
+任务：为刚建好的独立项目「仿不背单词」实现全部前端页面（原生 HTML/CSS/JS，无框架、无 CDN），后端已在本机 8808 运行。先读规格第 4 节页面清单与视觉要求，以及后端 routes/controllers 真实返回结构；参考三级项目工程风格但不修改其文件。工作目录 bubei-app/frontend。必须交付 9 个页面（index/study/quiz/wrong/books/book/me/login/register）、css/wzh_bb.css、js/wzh_bb_api.js、js/wzh_bb_layout.js；视觉按不背单词深色气质（#0d1014/#151a21/#3ddc97/#f5c451、Georgia 衬线、20px 圆角、禁止外链图片字体）；学习页需进度条、翻面、发音、双圆按钮、Pointer 滑动与键盘 ←/→、答完小结；测试页选择+拼写+提交结果；我的页打卡热力与徽章；词书 2 列封面。所有 HTML 加注释块，类名/id/函数 wzh_ 前缀，函数中文注释，请求 console.log。用无头 Edge 375×812 走完注册/登录→今日→学习答题→测试→错题→词书→我的打卡并截图到 %TEMP%\wzh_bubei_shots，确认无控制台报错与 404，不改后端。
+[2026-12-03 14:54:00]
+使用模型： DeepSeek-V4.1-Flash
+提示词内容：
+仿照不背单词app帮我做成一个项目（确认：新建独立项目 bubei-app，端口 8808，独立库 wzh_bubei）
+---

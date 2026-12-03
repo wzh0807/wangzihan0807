@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  作者：王子涵
+  建立时间：2026-12-03
+  使用模型：DeepSeek-V4.1-Flash
+  功能名称：测试页
+  功能简介：随机抽取单词生成选择题与拼写题，提交后展示得分、正确率与错题，可再次测试。
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1014">
+<title>测试 · 不背单词</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d1014'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/wzh_bb.css">
+</head>
+<body class="wzh_body" data-tab="quiz">
+<div class="wzh_app">
+
+  <header class="wzh_page_head">
+    <div>
+      <p class="wzh_eyebrow">Quiz</p>
+      <h1 class="wzh_page_title">词汇测试</h1>
+      <p class="wzh_page_sub" id="wzh_quiz_sub">选择题 + 拼写题，检验今天的记忆</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- 答题区 -->
+    <section class="wzh_quiz_stage" id="wzh_quiz_stage">
+      <div class="wzh_card wzh_quiz_card">
+        <div class="wzh_quiz_meta">
+          <span class="wzh_quiz_type" id="wzh_quiz_type">选择题</span>
+          <span class="wzh_quiz_counter" id="wzh_quiz_counter">1 / 10</span>
+        </div>
+
+        <h2 class="wzh_quiz_word" id="wzh_quiz_word">benefit</h2>
+        <p class="wzh_quiz_prompt" id="wzh_quiz_prompt">选择正确的中文释义</p>
+
+        <div class="wzh_options" id="wzh_quiz_options"></div>
+
+        <div class="wzh_spell_box wzh_hidden" id="wzh_quiz_spell_box">
+          <p class="wzh_quiz_meaning" id="wzh_quiz_meaning">利益，好处；有益于</p>
+          <p class="wzh_quiz_phonetic" id="wzh_quiz_phonetic">/ˈbenɪfɪt/</p>
+          <input class="wzh_input" id="wzh_quiz_input" type="text" placeholder="输入英文单词"
+            autocomplete="off" autocapitalize="off" spellcheck="false">
+          <p class="wzh_spell_tip">按回车进入下一题</p>
+        </div>
+      </div>
+
+      <div class="wzh_quiz_nav">
+        <button class="wzh_btn wzh_btn_ghost" id="wzh_quiz_prev" type="button">上一题</button>
+        <button class="wzh_btn wzh_btn_primary" id="wzh_quiz_next" type="button">下一题</button>
+      </div>
+
+      <div class="wzh_dots" id="wzh_quiz_dots"></div>
+    </section>
+
+    <!-- 结果区 -->
+    <section class="wzh_card wzh_result wzh_hidden" id="wzh_quiz_result">
+      <div class="wzh_result_ring" id="wzh_result_ring" style="--wzh-p:0">
+        <div class="wzh_result_ring_inner">
+          <b id="wzh_result_accuracy">0%</b>
+          <span id="wzh_result_score">0 / 0</span>
+          <em>正确率</em>
+        </div>
+      </div>
+      <h2 class="wzh_result_title" id="wzh_result_title">本轮完成</h2>
+      <p class="wzh_result_sub" id="wzh_result_sub">继续保持每天的节奏</p>
+
+      <div class="wzh_result_wrong" id="wzh_result_wrong_box">
+        <div class="wzh_result_wrong_head">
+          <span>本轮错题</span>
+          <span id="wzh_result_wrong_count">0 词</span>
+        </div>
+        <div id="wzh_result_wrong_list"></div>
+      </div>
+
+      <div class="wzh_result_actions">
+        <button class="wzh_btn wzh_btn_primary wzh_btn_block" id="wzh_quiz_again" type="button">再测一次</button>
+        <a class="wzh_btn wzh_btn_ghost wzh_btn_block" href="wrong.html">去错题本复习</a>
+        <a class="wzh_btn wzh_btn_ghost wzh_btn_block" href="index.html">返回今日</a>
+      </div>
+    </section>
+
+    <!-- 空态 -->
+    <section class="wzh_card wzh_empty wzh_hidden" id="wzh_quiz_empty">
+      <div class="wzh_empty_icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.6"/><path d="M9.5 9a2.6 2.6 0 1 1 3.8 2.3c-.9.5-1.3 1-1.3 2.1v.4"/><path d="M12 17.4h.01"/>
+        </svg>
+      </div>
+      <h2 class="wzh_empty_title" id="wzh_quiz_empty_title">题库暂时没有单词</h2>
+      <p class="wzh_empty_sub" id="wzh_quiz_empty_sub">先去学习页积累一些单词，再来测试吧</p>
+      <a class="wzh_btn wzh_btn_ghost" href="study.html">去学习</a>
+    </section>
+  </main>
+</div>
+
+<script src="js/wzh_bb_api.js"></script>
+<script src="js/wzh_bb_layout.js"></script>
+<script>
+// 测试页状态：题目、作答记录、当前下标、是否提交中、是否已出结果
+var wzh_quiz = {
+  questions: [],
+  answers: [],
+  index: 0,
+  busy: false,
+  finished: false,
+  bookId: WZH_BB.qs('book_id')
+};
+
+/**
+ * 功能名称：wzh_quiz_show
+ * 功能简介：切换答题区、结果区、空态三个区块的显隐。
+ */
+function wzh_quiz_show(wzh_id) {
+  ['wzh_quiz_stage', 'wzh_quiz_result', 'wzh_quiz_empty'].forEach(function (wzh_key) {
+    document.getElementById(wzh_key).classList.toggle('wzh_hidden', wzh_key !== wzh_id);
+  });
+}
+
+/**
+ * 功能名称：wzh_quiz_load
+ * 功能简介：请求 /quiz?count=10（可带 book_id 限定词书），重置作答状态并渲染第一题；
+ *           无题目时显示空态，失败时提示错误。
+ */
+async function wzh_quiz_load() {
+  if (!WZH_BB.isLogin()) {
+    WZH_BB.goLogin();
+    return;
+  }
+  if (wzh_quiz.busy) return;
+  wzh_quiz.busy = true;
+  wzh_quiz.finished = false;
+  try {
+    var wzh_query = '/quiz?count=10';
+    if (wzh_quiz.bookId) {
+      wzh_query += '&book_id=' + encodeURIComponent(wzh_quiz.bookId);
+    }
+    var wzh_res = await WZH_BB.get(wzh_query);
+    wzh_quiz.questions = (wzh_res.data && wzh_res.data.questions) || [];
+    wzh_quiz.answers = wzh_quiz.questions.map(function () {
+      return { given: '', correct: false, answered: false };
+    });
+    wzh_quiz.index = 0;
+    if (!wzh_quiz.questions.length) {
+      document.getElementById('wzh_quiz_empty_title').textContent = '题库暂时没有单词';
+      document.getElementById('wzh_quiz_empty_sub').textContent = '先去学习页积累一些单词，再来测试吧';
+      wzh_quiz_show('wzh_quiz_empty');
+      return;
+    }
+    document.getElementById('wzh_quiz_sub').textContent =
+      '共 ' + wzh_quiz.questions.length + ' 题 · 选择题 + 拼写题';
+    wzh_quiz_show('wzh_quiz_stage');
+    wzh_quiz_render();
+  } catch (wzh_err) {
+    console.error('[wzh_quiz] 取题失败', wzh_err);
+    document.getElementById('wzh_quiz_empty_title').textContent = '题目加载失败';
+    document.getElementById('wzh_quiz_empty_sub').textContent = wzh_err.message || '请稍后重试';
+    wzh_quiz_show('wzh_quiz_empty');
+  } finally {
+    wzh_quiz.busy = false;
+  }
+}
+
+/**
+ * 功能名称：wzh_quiz_render
+ * 功能简介：按当前下标渲染选择题或拼写题（含已选状态与输入值），同步计数、
+ *           上一题禁用态、下一题/提交按钮文案与进度圆点。
+ */
+function wzh_quiz_render() {
+  var wzh_question = wzh_quiz.questions[wzh_quiz.index];
+  if (!wzh_question) return;
+  var wzh_total = wzh_quiz.questions.length;
+  var wzh_answer = wzh_quiz.answers[wzh_quiz.index] || { given: '', correct: false, answered: false };
+  var wzh_type = document.getElementById('wzh_quiz_type');
+  var wzh_options = document.getElementById('wzh_quiz_options');
+  var wzh_spellBox = document.getElementById('wzh_quiz_spell_box');
+  var wzh_word = document.getElementById('wzh_quiz_word');
+
+  document.getElementById('wzh_quiz_counter').textContent = (wzh_quiz.index + 1) + ' / ' + wzh_total;
+
+  if (wzh_question.type === 'choice') {
+    wzh_type.textContent = '选择题';
+    wzh_type.classList.remove('wzh_is_spell');
+    wzh_word.textContent = wzh_question.word || '';
+    wzh_word.classList.remove('wzh_hidden');
+    document.getElementById('wzh_quiz_prompt').textContent = '选择正确的中文释义';
+    wzh_spellBox.classList.add('wzh_hidden');
+    wzh_options.classList.remove('wzh_hidden');
+    wzh_options.innerHTML = (wzh_question.options || []).map(function (wzh_option, wzh_i) {
+      var wzh_selected = wzh_answer.answered && wzh_answer.given === wzh_option;
+      return '<button class="wzh_option' + (wzh_selected ? ' wzh_is_selected' : '') +
+        '" type="button" data-wzh-index="' + wzh_i + '">' +
+        '<span class="wzh_option_key">' + 'ABCD'.charAt(wzh_i) + '</span>' +
+        '<span>' + WZH_BB.escape(wzh_option) + '</span></button>';
+    }).join('');
+  } else {
+    wzh_type.textContent = '拼写题';
+    wzh_type.classList.add('wzh_is_spell');
+    wzh_word.textContent = '';
+    wzh_word.classList.add('wzh_hidden');
+    document.getElementById('wzh_quiz_prompt').textContent = '根据释义拼写单词';
+    wzh_options.classList.add('wzh_hidden');
+    wzh_spellBox.classList.remove('wzh_hidden');
+    document.getElementById('wzh_quiz_meaning').textContent = wzh_question.meaning || '';
+    document.getElementById('wzh_quiz_phonetic').textContent = wzh_question.phonetic || '';
+    var wzh_input = document.getElementById('wzh_quiz_input');
+    wzh_input.value = wzh_answer.answered ? wzh_answer.given : '';
+  }
+
+  document.getElementById('wzh_quiz_prev').disabled = wzh_quiz.index === 0;
+  document.getElementById('wzh_quiz_next').textContent =
+    wzh_quiz.index >= wzh_total - 1 ? '提交答案' : '下一题';
+
+  // 进度圆点：已答、当前、未答三种状态
+  document.getElementById('wzh_quiz_dots').innerHTML = wzh_quiz.questions.map(function (wzh_item, wzh_i) {
+    var wzh_cls = 'wzh_dot';
+    if (wzh_i === wzh_quiz.index) {
+      wzh_cls += ' wzh_is_active';
+    } else if (wzh_quiz.answers[wzh_i] && wzh_quiz.answers[wzh_i].answered) {
+      wzh_cls += ' wzh_is_done';
+    }
+    return '<span class="' + wzh_cls + '"></span>';
+  }).join('');
+}
+
+/**
+ * 功能名称：wzh_quiz_select
+ * 功能简介：选择题点选：记录选项文本与是否正确（与 answerIndex 比较），
+ *           重绘选项高亮；不自动跳题，由「下一题」推进。
+ */
+function wzh_quiz_select(wzh_optionIndex) {
+  var wzh_question = wzh_quiz.questions[wzh_quiz.index];
+  if (!wzh_question || wzh_question.type !== 'choice') return;
+  var wzh_text = (wzh_question.options || [])[wzh_optionIndex] || '';
+  wzh_quiz.answers[wzh_quiz.index] = {
+    given: wzh_text,
+    correct: wzh_optionIndex === wzh_question.answerIndex,
+    answered: true
+  };
+  wzh_quiz_render();
+}
+
+/**
+ * 功能名称：wzh_quiz_input
+ * 功能简介：拼写题输入时同步答案缓存，空字符串视为未作答（提交时按错误计）。
+ */
+function wzh_quiz_input(wzh_value) {
+  var wzh_question = wzh_quiz.questions[wzh_quiz.index];
+  if (!wzh_question || wzh_question.type !== 'spell') return;
+  var wzh_text = String(wzh_value || '').trim();
+  wzh_quiz.answers[wzh_quiz.index] = {
+    given: wzh_text,
+    correct: wzh_text.toLowerCase() === String(wzh_question.answer || '').toLowerCase(),
+    answered: wzh_text.length > 0
+  };
+}
+
+/**
+ * 功能名称：wzh_quiz_next
+ * 功能简介：推进到下一题；已在最后一题时调用提交。
+ */
+function wzh_quiz_next() {
+  if (wzh_quiz.index >= wzh_quiz.questions.length - 1) {
+    wzh_quiz_submit();
+    return;
+  }
+  wzh_quiz.index += 1;
+  wzh_quiz_render();
+}
+
+/**
+ * 功能名称：wzh_quiz_prev
+ * 功能简介：返回上一题并重绘，保留已选答案与拼写输入。
+ */
+function wzh_quiz_prev() {
+  if (wzh_quiz.index <= 0) return;
+  wzh_quiz.index -= 1;
+  wzh_quiz_render();
+}
+
+/**
+ * 功能名称：wzh_quiz_submit
+ * 功能简介：把每题 {wordId,type,correct,given} 提交到 /quiz/submit，未作答题目按错误计；
+ *           成功后展示分数、正确率与错题，失败时提示并恢复按钮。
+ */
+async function wzh_quiz_submit() {
+  if (wzh_quiz.busy) return;
+  if (!wzh_quiz.questions.length) return;
+
+  var wzh_unanswered = wzh_quiz.answers.filter(function (wzh_item) {
+    return !wzh_item || !wzh_item.answered;
+  }).length;
+  if (wzh_unanswered > 0) {
+    WZH_BB.toast('还有 ' + wzh_unanswered + ' 题未作答，将按错误计');
+  }
+
+  var wzh_payload = wzh_quiz.questions.map(function (wzh_question, wzh_i) {
+    var wzh_answer = wzh_quiz.answers[wzh_i] || {};
+    return {
+      wordId: wzh_question.wordId,
+      type: wzh_question.type,
+      correct: !!wzh_answer.correct,
+      given: wzh_answer.given || ''
+    };
+  });
+
+  wzh_quiz.busy = true;
+  var wzh_btn = document.getElementById('wzh_quiz_next');
+  var wzh_oldText = wzh_btn.textContent;
+  wzh_btn.textContent = '提交中…';
+  wzh_btn.disabled = true;
+
+  try {
+    var wzh_res = await WZH_BB.post('/quiz/submit', { answers: wzh_payload });
+    console.log('[wzh_quiz] 提交结果', wzh_res.data);
+    wzh_quiz_showResult(wzh_res.data || {});
+  } catch (wzh_err) {
+    console.error('[wzh_quiz] 提交失败', wzh_err);
+    WZH_BB.toast(wzh_err.message || '提交失败，请重试', 'error');
+  } finally {
+    wzh_quiz.busy = false;
+    wzh_btn.textContent = wzh_oldText;
+    wzh_btn.disabled = false;
+  }
+}
+
+/**
+ * 功能名称：wzh_quiz_showResult
+ * 功能简介：渲染结果页：环形正确率、得分、评语与错题列表；全对时隐藏错题区。
+ */
+function wzh_quiz_showResult(wzh_data) {
+  var wzh_accuracy = Number(wzh_data.accuracy || 0);
+  var wzh_score = Number(wzh_data.score || 0);
+  var wzh_total = Number(wzh_data.total || wzh_quiz.questions.length);
+  var wzh_wrongList = Array.isArray(wzh_data.wrong) ? wzh_data.wrong : [];
+  wzh_quiz.finished = true;
+
+  document.getElementById('wzh_result_ring').style.setProperty('--wzh-p', wzh_accuracy);
+  document.getElementById('wzh_result_accuracy').textContent = wzh_accuracy + '%';
+  document.getElementById('wzh_result_score').textContent = wzh_score + ' / ' + wzh_total;
+  document.getElementById('wzh_result_title').textContent =
+    wzh_accuracy >= 90 ? '记得很牢' : (wzh_accuracy >= 70 ? '状态不错' : '再练一轮');
+  document.getElementById('wzh_result_sub').textContent =
+    '答对 ' + wzh_score + ' 题，答错 ' + (wzh_total - wzh_score) + ' 题';
+
+  var wzh_wrongBox = document.getElementById('wzh_result_wrong_box');
+  if (wzh_wrongList.length) {
+    wzh_wrongBox.classList.remove('wzh_hidden');
+    document.getElementById('wzh_result_wrong_count').textContent = wzh_wrongList.length + ' 词';
+    document.getElementById('wzh_result_wrong_list').innerHTML = wzh_wrongList.map(function (wzh_item) {
+      return '<div class="wzh_wrong_mini"><b>' + WZH_BB.escape(wzh_item.word) + '</b>' +
+        '<span>' + WZH_BB.escape(wzh_item.meaning) + '</span></div>';
+    }).join('');
+  } else {
+    wzh_wrongBox.classList.add('wzh_hidden');
+  }
+
+  wzh_quiz_show('wzh_quiz_result');
+}
+
+/**
+ * 功能名称：wzh_quiz_init
+ * 功能简介：绑定选项点击、拼写输入/回车、上一题、下一题与再测一次事件，然后加载题目。
+ */
+function wzh_quiz_init() {
+  document.getElementById('wzh_quiz_options').addEventListener('click', function (wzh_event) {
+    var wzh_btn = wzh_event.target.closest('.wzh_option');
+    if (!wzh_btn) return;
+    wzh_quiz_select(Number(wzh_btn.getAttribute('data-wzh-index')));
+  });
+
+  var wzh_input = document.getElementById('wzh_quiz_input');
+  wzh_input.addEventListener('input', function () {
+    wzh_quiz_input(wzh_input.value);
+  });
+  wzh_input.addEventListener('keydown', function (wzh_event) {
+    if (wzh_event.key === 'Enter') {
+      wzh_event.preventDefault();
+      wzh_quiz_next();
+    }
+  });
+
+  document.getElementById('wzh_quiz_prev').addEventListener('click', wzh_quiz_prev);
+  document.getElementById('wzh_quiz_next').addEventListener('click', wzh_quiz_next);
+  document.getElementById('wzh_quiz_again').addEventListener('click', function () {
+    wzh_quiz_load();
+  });
+
+  wzh_quiz_load();
+}
+
+wzh_quiz_init();
+</script>
+</body>
+</html>

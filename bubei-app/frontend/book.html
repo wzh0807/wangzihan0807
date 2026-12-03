@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  作者：王子涵
+  建立时间：2026-12-03
+  使用模型：DeepSeek-V4.1-Flash
+  功能名称：词书详情页
+  功能简介：展示单本词书的渐变封面、简介、学习统计与前 20 个单词，并可开始学习或测试本书。
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1014">
+<title>词书详情 · 不背单词</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d1014'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/wzh_bb.css">
+</head>
+<body class="wzh_body" data-tab="books">
+<div class="wzh_app">
+
+  <header class="wzh_topbar">
+    <a class="wzh_icon_btn" href="books.html" aria-label="返回词书">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 5 8 12l7 7"/>
+      </svg>
+    </a>
+    <span class="wzh_topbar_title">词书详情</span>
+  </header>
+
+  <main>
+    <section class="wzh_book_hero" id="wzh_book_hero">
+      <div class="wzh_book_hero_inner">
+        <span class="wzh_book_hero_tag wzh_hidden" id="wzh_book_tag">考试</span>
+        <span class="wzh_book_hero_tag wzh_hidden" id="wzh_book_level">CET-4</span>
+        <h1 class="wzh_book_hero_name" id="wzh_book_name">四级核心词汇</h1>
+        <p class="wzh_book_hero_desc" id="wzh_book_desc">正在加载…</p>
+      </div>
+    </section>
+
+    <section class="wzh_card wzh_book_stats">
+      <div class="wzh_stat"><b id="wzh_book_total">0</b><span>总词数</span></div>
+      <div class="wzh_stat"><b id="wzh_book_learned">0</b><span>已学</span></div>
+      <div class="wzh_stat"><b id="wzh_book_mastered">0</b><span>已掌握</span></div>
+    </section>
+
+    <div class="wzh_section_head">
+      <h2 class="wzh_section_title">学习进度</h2>
+      <span class="wzh_section_more" id="wzh_book_percent">0%</span>
+    </div>
+    <div class="wzh_bar"><i id="wzh_book_bar" style="width:0"></i></div>
+
+    <div class="wzh_book_actions">
+      <a class="wzh_btn wzh_btn_primary" href="study.html">开始学习</a>
+      <a class="wzh_btn wzh_btn_ghost" id="wzh_book_quiz" href="quiz.html">测试本书</a>
+    </div>
+
+    <div class="wzh_section_head">
+      <h2 class="wzh_section_title">词汇预览</h2>
+      <span class="wzh_section_more">前 20 词</span>
+    </div>
+    <section class="wzh_card wzh_word_rows" id="wzh_book_words"></section>
+
+    <section class="wzh_card wzh_empty wzh_hidden" id="wzh_book_empty">
+      <div class="wzh_empty_icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/>
+        </svg>
+      </div>
+      <h2 class="wzh_empty_title" id="wzh_book_empty_title">词书不存在</h2>
+      <p class="wzh_empty_sub" id="wzh_book_empty_sub">返回词书墙挑选其他词书吧</p>
+      <a class="wzh_btn wzh_btn_ghost" href="books.html">返回词书</a>
+    </section>
+  </main>
+</div>
+
+<script src="js/wzh_bb_api.js"></script>
+<script src="js/wzh_bb_layout.js"></script>
+<script>
+// 当前词书 id，来自地址栏 ?id=
+var wzh_bookId = WZH_BB.qs('id');
+
+/**
+ * 功能名称：wzh_book_color
+ * 功能简介：校验十六进制颜色，非法时回退默认色，避免样式注入。
+ */
+function wzh_book_color(wzh_value, wzh_fallback) {
+  return /^#[0-9a-fA-F]{3,8}$/.test(String(wzh_value || '')) ? wzh_value : wzh_fallback;
+}
+
+/**
+ * 功能名称：wzh_book_render
+ * 功能简介：把词书基础信息、学习统计、进度条与前 20 词写入页面；
+ *           同步「测试本书」链接带上 book_id 参数。
+ */
+function wzh_book_render(wzh_data) {
+  var wzh_book = wzh_data.book || {};
+  var wzh_words = Array.isArray(wzh_data.words) ? wzh_data.words : [];
+  var wzh_total = Number(wzh_book.totalWords || 0);
+  var wzh_learned = Number(wzh_book.learned || 0);
+  var wzh_mastered = Number(wzh_book.mastered || 0);
+  var wzh_percent = wzh_total ? Math.min(100, Math.round(wzh_learned / wzh_total * 100)) : 0;
+
+  var wzh_hero = document.getElementById('wzh_book_hero');
+  wzh_hero.style.background = 'linear-gradient(155deg,' +
+    wzh_book_color(wzh_book.coverStart, '#3ddc97') + ' 0%,' +
+    wzh_book_color(wzh_book.coverEnd, '#167a5b') + ' 100%)';
+
+  document.getElementById('wzh_book_name').textContent = wzh_book.name || '未命名词书';
+  document.getElementById('wzh_book_desc').textContent = wzh_book.description || '';
+
+  var wzh_tag = document.getElementById('wzh_book_tag');
+  if (wzh_book.tag) {
+    wzh_tag.textContent = wzh_book.tag;
+    wzh_tag.classList.remove('wzh_hidden');
+  }
+  var wzh_level = document.getElementById('wzh_book_level');
+  if (wzh_book.level) {
+    wzh_level.textContent = wzh_book.level;
+    wzh_level.classList.remove('wzh_hidden');
+  }
+
+  document.getElementById('wzh_book_total').textContent = String(wzh_total);
+  document.getElementById('wzh_book_learned').textContent = String(wzh_learned);
+  document.getElementById('wzh_book_mastered').textContent = String(wzh_mastered);
+  document.getElementById('wzh_book_percent').textContent = wzh_percent + '%';
+  document.getElementById('wzh_book_bar').style.width = wzh_percent + '%';
+  document.getElementById('wzh_book_quiz').setAttribute('href',
+    'quiz.html?book_id=' + encodeURIComponent(wzh_book.id || ''));
+
+  var wzh_rows = document.getElementById('wzh_book_words');
+  if (!wzh_words.length) {
+    wzh_rows.innerHTML = '<div class="wzh_empty"><p class="wzh_empty_title">这本词书还没有单词</p></div>';
+  } else {
+    wzh_rows.innerHTML = wzh_words.map(function (wzh_word) {
+      return '<div class="wzh_word_row">' +
+        '<b>' + WZH_BB.escape(wzh_word.word) + '</b>' +
+        '<em>' + WZH_BB.escape(wzh_word.phoneticUs || wzh_word.phoneticUk || '') + '</em>' +
+        '<span>' + WZH_BB.escape(wzh_word.meaningShort || wzh_word.meaning || '') + '</span>' +
+      '</div>';
+    }).join('');
+  }
+}
+
+/**
+ * 功能名称：wzh_book_load
+ * 功能简介：按 id 请求 /books/:id，成功渲染详情，失败显示「词书不存在」空态；
+ *           未登录跳登录，缺少 id 时直接回到词书墙。
+ */
+async function wzh_book_load() {
+  if (!WZH_BB.isLogin()) {
+    WZH_BB.goLogin();
+    return;
+  }
+  if (!wzh_bookId) {
+    window.location.replace('books.html');
+    return;
+  }
+  try {
+    var wzh_res = await WZH_BB.get('/books/' + encodeURIComponent(wzh_bookId));
+    console.log('[wzh_book] 词书详情', wzh_res.data);
+    wzh_book_render(wzh_res.data || {});
+  } catch (wzh_err) {
+    console.error('[wzh_book] 加载失败', wzh_err);
+    document.getElementById('wzh_book_empty_title').textContent = '词书加载失败';
+    document.getElementById('wzh_book_empty_sub').textContent = wzh_err.message || '请稍后重试';
+    document.getElementById('wzh_book_empty').classList.remove('wzh_hidden');
+    document.getElementById('wzh_book_hero').classList.add('wzh_hidden');
+  }
+}
+
+wzh_book_load();
+</script>
+</body>
+</html>

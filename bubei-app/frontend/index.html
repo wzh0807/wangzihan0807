@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  作者：王子涵
+  建立时间：2026-12-03
+  使用模型：DeepSeek-V4.1-Flash
+  功能名称：今日首页
+  功能简介：展示问候语、连续打卡、环形今日进度、每日一句与今日任务，引导进入学习页。
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1014">
+<title>今日 · 不背单词</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d1014'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/wzh_bb.css">
+</head>
+<body class="wzh_body" data-tab="home">
+<div class="wzh_app">
+
+  <header class="wzh_page_head">
+    <div>
+      <p class="wzh_eyebrow" id="wzh_greet">你好</p>
+      <h1 class="wzh_page_title" id="wzh_nickname">单词旅人</h1>
+    </div>
+    <div class="wzh_streak_chip" title="连续打卡天数">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3.2c.4 3.1-1.8 4.6-3 6.1-1.2 1.5-1.6 3.2-.8 4.8.5 1 1.5 1.7 2.5 1.7 1.4 0 2.2-1 2.2-2.3 0-1-.5-1.7-1-2.4 2.4.6 4.2 2.7 4.2 5.2 0 3-2.4 5-5.1 5-3.3 0-5.8-2.4-5.8-5.7 0-4.5 4.1-6.9 6.8-12.4z"/>
+      </svg>
+      <span id="wzh_streak_num">0</span> 天
+    </div>
+  </header>
+
+  <main>
+    <!-- 今日进度主卡 -->
+    <section class="wzh_hero">
+      <div class="wzh_hero_top">
+        <div>
+          <p class="wzh_hero_label">今日进度</p>
+          <p class="wzh_hero_sub" id="wzh_hero_sub">新学 0 / 10</p>
+        </div>
+        <span class="wzh_pill" id="wzh_hero_review">复习 0</span>
+      </div>
+
+      <div class="wzh_hero_body">
+        <div class="wzh_ring" id="wzh_ring" style="--wzh-p:0">
+          <div class="wzh_ring_inner">
+            <strong id="wzh_ring_num">0</strong><span id="wzh_ring_total">/10</span>
+            <em>今日新词</em>
+          </div>
+        </div>
+        <div class="wzh_hero_stats">
+          <div class="wzh_mini"><span>待复习</span><b id="wzh_review_due">0</b></div>
+          <div class="wzh_mini"><span>累计已学</span><b id="wzh_learned_total">0</b></div>
+          <div class="wzh_mini"><span>已掌握</span><b id="wzh_mastered_total">0</b></div>
+        </div>
+      </div>
+
+      <a class="wzh_btn wzh_btn_primary wzh_btn_block" id="wzh_continue" href="study.html">继续学习</a>
+    </section>
+
+    <!-- 每日一句 -->
+    <section class="wzh_card wzh_daily">
+      <p class="wzh_daily_label">每日一句</p>
+      <p class="wzh_daily_en" id="wzh_daily_en">The limits of my language mean the limits of my world.</p>
+      <p class="wzh_daily_cn" id="wzh_daily_cn">我语言的边界，就是我世界的边界。</p>
+      <p class="wzh_daily_author" id="wzh_daily_author">— Ludwig Wittgenstein</p>
+    </section>
+
+    <!-- 今日任务 -->
+    <div class="wzh_section_head">
+      <h2 class="wzh_section_title">今日任务</h2>
+      <span class="wzh_section_more" id="wzh_task_more">0 / 0 完成</span>
+    </div>
+    <section class="wzh_card wzh_tasks">
+      <div class="wzh_task_row">
+        <div class="wzh_task_icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/>
+          </svg>
+        </div>
+        <div class="wzh_task_body">
+          <p class="wzh_task_name">新词学习</p>
+          <p class="wzh_task_meta" id="wzh_task_new_meta">0 / 10 词</p>
+          <div class="wzh_bar wzh_task_bar"><i id="wzh_task_new_bar"></i></div>
+        </div>
+        <span class="wzh_task_value" id="wzh_task_new_value">0</span>
+      </div>
+
+      <div class="wzh_task_row">
+        <div class="wzh_task_icon wzh_is_yellow">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5V9h4.5"/>
+          </svg>
+        </div>
+        <div class="wzh_task_body">
+          <p class="wzh_task_name">到期复习</p>
+          <p class="wzh_task_meta" id="wzh_task_review_meta">暂无到期单词</p>
+        </div>
+        <span class="wzh_task_value" id="wzh_task_review_value">0</span>
+      </div>
+
+      <div class="wzh_task_row">
+        <div class="wzh_task_icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 18V9"/><path d="M10 18V5"/><path d="M16 18v-6"/><path d="M21 18H3"/>
+          </svg>
+        </div>
+        <div class="wzh_task_body">
+          <p class="wzh_task_name">历史正确率</p>
+          <p class="wzh_task_meta" id="wzh_task_acc_meta">完成测试后统计</p>
+        </div>
+        <span class="wzh_task_value" id="wzh_task_acc_value">--</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="js/wzh_bb_api.js"></script>
+<script src="js/wzh_bb_layout.js"></script>
+<script>
+/**
+ * 功能名称：wzh_greeting
+ * 功能简介：按当前小时返回中文问候语（凌晨/早上/上午/下午/晚上），供首页标题使用。
+ */
+function wzh_greeting() {
+  var wzh_hour = new Date().getHours();
+  if (wzh_hour < 5) return '夜深了';
+  if (wzh_hour < 9) return '早上好';
+  if (wzh_hour < 12) return '上午好';
+  if (wzh_hour < 18) return '下午好';
+  return '晚上好';
+}
+
+/**
+ * 功能名称：wzh_renderToday
+ * 功能简介：把 /study/today 返回的新学目标、已完成数、待复习数与累计已学写入首页，
+ *           同时更新环形进度（按新学完成比例，最大 100%）与学习按钮文案。
+ */
+function wzh_renderToday(wzh_data) {
+  var wzh_target = Number(wzh_data.newTarget || 10);
+  var wzh_done = Number(wzh_data.newDone || 0);
+  var wzh_review = Number(wzh_data.reviewDue || 0);
+  var wzh_learned = Number(wzh_data.learnedTotal || 0);
+  var wzh_percent = wzh_target > 0 ? Math.min(100, Math.round(wzh_done / wzh_target * 100)) : 0;
+  var wzh_queue = (wzh_data.queue || []).length;
+  var wzh_reached = wzh_target > 0 && wzh_done >= wzh_target;
+
+  document.getElementById('wzh_hero_sub').textContent = wzh_reached
+    ? '新学 ' + wzh_done + ' 词 · 已达标'
+    : '新学 ' + wzh_done + ' / ' + wzh_target;
+  document.getElementById('wzh_hero_review').textContent = '复习 ' + wzh_review;
+  document.getElementById('wzh_ring').style.setProperty('--wzh-p', wzh_percent);
+  document.getElementById('wzh_ring_num').textContent = String(Math.min(wzh_done, wzh_target));
+  document.getElementById('wzh_ring_total').textContent = '/' + wzh_target;
+  document.getElementById('wzh_review_due').textContent = String(wzh_review);
+  document.getElementById('wzh_learned_total').textContent = String(wzh_learned);
+  document.getElementById('wzh_task_new_meta').textContent = wzh_done + ' 词 · 目标 ' + wzh_target;
+  document.getElementById('wzh_task_new_bar').style.width = wzh_percent + '%';
+  document.getElementById('wzh_task_new_value').textContent = String(wzh_done);
+  document.getElementById('wzh_task_review_meta').textContent = wzh_review > 0
+    ? '有 ' + wzh_review + ' 个单词等待复习'
+    : '暂无到期单词';
+  document.getElementById('wzh_task_review_value').textContent = String(wzh_review);
+  document.getElementById('wzh_task_more').textContent = wzh_reached
+    ? '目标已完成'
+    : wzh_done + ' / ' + wzh_target + ' 完成';
+
+  var wzh_continue = document.getElementById('wzh_continue');
+  if (!wzh_queue) {
+    wzh_continue.textContent = '今日任务已完成 · 去测试';
+    wzh_continue.setAttribute('href', 'quiz.html');
+  } else {
+    wzh_continue.textContent = '继续学习 · 还剩 ' + wzh_queue + ' 词';
+    wzh_continue.setAttribute('href', 'study.html');
+  }
+}
+
+/**
+ * 功能名称：wzh_renderStats
+ * 功能简介：把 /me/stats 的连续打卡、已掌握数与历史正确率渲染到首页对应位置；
+ *           数据缺失时保持 0 / --，不抛错。
+ */
+function wzh_renderStats(wzh_stats) {
+  if (!wzh_stats) return;
+  document.getElementById('wzh_streak_num').textContent = String(wzh_stats.streak || 0);
+  document.getElementById('wzh_mastered_total').textContent = String(wzh_stats.mastered || 0);
+  document.getElementById('wzh_task_acc_value').textContent = (wzh_stats.accuracy || 0) + '%';
+  document.getElementById('wzh_task_acc_meta').textContent = wzh_stats.wrongCount
+    ? '错题本共 ' + wzh_stats.wrongCount + ' 词'
+    : '还没有错题，继续保持';
+}
+
+/**
+ * 功能名称：wzh_renderSentence
+ * 功能简介：把每日一句接口返回的英文、中文与作者写入卡片；无数据时保留默认句子。
+ */
+function wzh_renderSentence(wzh_sentence) {
+  if (!wzh_sentence || !wzh_sentence.en) return;
+  document.getElementById('wzh_daily_en').textContent = wzh_sentence.en;
+  document.getElementById('wzh_daily_cn').textContent = wzh_sentence.cn || '';
+  document.getElementById('wzh_daily_author').textContent = wzh_sentence.author ? '— ' + wzh_sentence.author : '— 每日一句';
+}
+
+/**
+ * 功能名称：wzh_loadHome
+ * 功能简介：首页初始化：未登录时改写问候与按钮引导登录；已登录时并行请求
+ *           今日队列、个人统计与每日一句，任一失败只提示不清空其他数据。
+ */
+async function wzh_loadHome() {
+  var wzh_user = WZH_BB.getUser();
+  document.getElementById('wzh_nickname').textContent = wzh_user && wzh_user.nickname
+    ? wzh_user.nickname
+    : '单词旅人';
+  document.getElementById('wzh_greet').textContent = wzh_greeting();
+
+  if (!WZH_BB.isLogin()) {
+    var wzh_btn = document.getElementById('wzh_continue');
+    wzh_btn.textContent = '登录后开始今日学习';
+    wzh_btn.setAttribute('href', 'login.html?redirect=index.html');
+    return;
+  }
+
+  try {
+    var wzh_jobs = await Promise.all([
+      WZH_BB.get('/study/today'),
+      WZH_BB.get('/me/stats'),
+      WZH_BB.get('/daily/sentence')
+    ]);
+    wzh_renderToday(wzh_jobs[0].data || {});
+    wzh_renderStats(wzh_jobs[1].data || {});
+    wzh_renderSentence(wzh_jobs[2].data);
+  } catch (wzh_err) {
+    console.error('[wzh_index] 首页数据加载失败', wzh_err);
+    WZH_BB.toast(wzh_err.message || '今日数据加载失败', 'error');
+  }
+}
+
+wzh_loadHome();
+</script>
+</body>
+</html>

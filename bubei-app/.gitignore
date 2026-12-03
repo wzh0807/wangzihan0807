@@ -1,0 +1,4 @@
+# 仿「不背单词」项目忽略文件
+node_modules/
+backend/.env
+*.log

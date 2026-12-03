@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  作者：王子涵
+  建立时间：2026-12-03
+  使用模型：DeepSeek-V4.1-Flash
+  功能名称：注册页
+  功能简介：输入用户名、昵称、密码与确认密码，调用 /auth/register 自动登录并回到来源页。
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1014">
+<title>注册 · 不背单词</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d1014'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/wzh_bb.css">
+</head>
+<body class="wzh_body" data-tab="none">
+<div class="wzh_app">
+
+  <div class="wzh_auth_wrap">
+    <div class="wzh_auth_logo">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="8.2" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.6 7-5.6s6.3 2 7 5.6"/>
+      </svg>
+    </div>
+
+    <h1 class="wzh_auth_title">创建账号</h1>
+    <p class="wzh_auth_sub">开始记录你的第一组单词</p>
+
+    <form class="wzh_auth_form" id="wzh_register_form" novalidate>
+      <div class="wzh_field">
+        <label class="wzh_field_label" for="wzh_register_username">
+          用户名 <em>3–20 位字母数字下划线</em>
+        </label>
+        <div class="wzh_field_box">
+          <input class="wzh_input" id="wzh_register_username" type="text" name="username"
+            placeholder="用于登录，创建后不可修改" maxlength="20" autocomplete="username" spellcheck="false">
+        </div>
+      </div>
+
+      <div class="wzh_field">
+        <label class="wzh_field_label" for="wzh_register_nickname">
+          昵称 <em>选填，最多 20 字</em>
+        </label>
+        <div class="wzh_field_box">
+          <input class="wzh_input" id="wzh_register_nickname" type="text" name="nickname"
+            placeholder="显示在首页的昵称" maxlength="20">
+        </div>
+      </div>
+
+      <div class="wzh_field">
+        <label class="wzh_field_label" for="wzh_register_password">
+          密码 <em>6–32 位</em>
+        </label>
+        <div class="wzh_field_box">
+          <input class="wzh_input" id="wzh_register_password" type="password" name="password"
+            placeholder="请设置密码" maxlength="32" autocomplete="new-password">
+          <button class="wzh_pwd_toggle" id="wzh_register_toggle" type="button">显示</button>
+        </div>
+      </div>
+
+      <div class="wzh_field">
+        <label class="wzh_field_label" for="wzh_register_confirm">
+          确认密码 <em>再输入一次</em>
+        </label>
+        <div class="wzh_field_box">
+          <input class="wzh_input" id="wzh_register_confirm" type="password" name="confirm"
+            placeholder="请再次输入密码" maxlength="32" autocomplete="new-password">
+        </div>
+      </div>
+
+      <p class="wzh_auth_error" id="wzh_register_error"></p>
+
+      <button class="wzh_btn wzh_btn_primary wzh_btn_block" id="wzh_register_submit" type="submit">注册并开始</button>
+    </form>
+
+    <p class="wzh_auth_foot">
+      已有账号？<a class="wzh_auth_link" id="wzh_register_login" href="login.html">返回登录</a>
+    </p>
+  </div>
+</div>
+
+<script src="js/wzh_bb_api.js"></script>
+<script>
+/**
+ * 功能名称：wzh_register_redirect
+ * 功能简介：读取并校验 ?redirect=，仅允许站内页面，非法时返回 index.html。
+ */
+function wzh_register_redirect() {
+  var wzh_target = WZH_BB.qs('redirect');
+  if (wzh_target && /^(index|study|quiz|wrong|books|book|me)\.html(\?[^#]*)?$/.test(wzh_target)) {
+    return wzh_target;
+  }
+  return 'index.html';
+}
+
+/**
+ * 功能名称：wzh_register_error
+ * 功能简介：在表单下方显示或清空错误文案。
+ */
+function wzh_register_error(wzh_message) {
+  document.getElementById('wzh_register_error').textContent = wzh_message || '';
+}
+
+/**
+ * 功能名称：wzh_register_toggle
+ * 功能简介：同时切换密码与确认密码输入框的明文/密文显示，并同步按钮文字。
+ */
+function wzh_register_toggle() {
+  var wzh_password = document.getElementById('wzh_register_password');
+  var wzh_confirm = document.getElementById('wzh_register_confirm');
+  var wzh_btn = document.getElementById('wzh_register_toggle');
+  var wzh_show = wzh_password.type === 'password';
+  wzh_password.type = wzh_show ? 'text' : 'password';
+  wzh_confirm.type = wzh_show ? 'text' : 'password';
+  wzh_btn.textContent = wzh_show ? '隐藏' : '显示';
+}
+
+/**
+ * 功能名称：wzh_register_submit
+ * 功能简介：前端校验用户名、昵称、密码与确认密码后调用 /auth/register，
+ *           注册成功即保存 token 并跳转 redirect；失败在表单内显示后端提示。
+ */
+async function wzh_register_submit(wzh_event) {
+  wzh_event.preventDefault();
+  wzh_register_error('');
+
+  var wzh_username = document.getElementById('wzh_register_username').value.trim();
+  var wzh_nickname = document.getElementById('wzh_register_nickname').value.trim();
+  var wzh_password = document.getElementById('wzh_register_password').value;
+  var wzh_confirm = document.getElementById('wzh_register_confirm').value;
+
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(wzh_username)) {
+    wzh_register_error('用户名需为 3-20 位字母、数字或下划线');
+    return;
+  }
+  if (wzh_nickname.length > 20) {
+    wzh_register_error('昵称不能超过 20 个字符');
+    return;
+  }
+  if (wzh_password.length < 6 || wzh_password.length > 32) {
+    wzh_register_error('密码长度需为 6-32 位');
+    return;
+  }
+  if (wzh_password !== wzh_confirm) {
+    wzh_register_error('两次输入的密码不一致');
+    return;
+  }
+
+  var wzh_btn = document.getElementById('wzh_register_submit');
+  wzh_btn.disabled = true;
+  wzh_btn.textContent = '注册中…';
+  try {
+    var wzh_res = await WZH_BB.post('/auth/register', {
+      username: wzh_username,
+      password: wzh_password,
+      nickname: wzh_nickname
+    });
+    console.log('[wzh_register] 注册成功', wzh_res.data && wzh_res.data.user);
+    WZH_BB.setAuth(wzh_res.data.token, wzh_res.data.user);
+    WZH_BB.toast('注册成功，开始学习吧');
+    window.location.replace(wzh_register_redirect());
+  } catch (wzh_err) {
+    console.error('[wzh_register] 注册失败', wzh_err);
+    wzh_register_error(wzh_err.message || '注册失败，请重试');
+    wzh_btn.disabled = false;
+    wzh_btn.textContent = '注册并开始';
+  }
+}
+
+/**
+ * 功能名称：wzh_register_init
+ * 功能简介：页面初始化：保留 redirect 到登录链接、绑定密码显隐与表单提交。
+ */
+function wzh_register_init() {
+  var wzh_redirect = WZH_BB.qs('redirect');
+  if (wzh_redirect) {
+    document.getElementById('wzh_register_login').setAttribute('href',
+      'login.html?redirect=' + encodeURIComponent(wzh_register_redirect()));
+  }
+  document.getElementById('wzh_register_toggle').addEventListener('click', wzh_register_toggle);
+  document.getElementById('wzh_register_form').addEventListener('submit', wzh_register_submit);
+}
+
+wzh_register_init();
+</script>
+</body>
+</html>

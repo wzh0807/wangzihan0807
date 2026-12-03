@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  作者：王子涵
+  建立时间：2026-12-03
+  使用模型：DeepSeek-V4.1-Flash
+  功能名称：我的页
+  功能简介：展示昵称、连续打卡、累计/掌握、正确率、当月打卡热力日历、三个成就徽章与打卡按钮。
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1014">
+<title>我的 · 不背单词</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d1014'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/wzh_bb.css">
+</head>
+<body class="wzh_body" data-tab="me">
+<div class="wzh_app">
+
+  <header class="wzh_page_head">
+    <div>
+      <p class="wzh_eyebrow">Profile</p>
+      <h1 class="wzh_page_title">我的</h1>
+    </div>
+  </header>
+
+  <main>
+    <!-- 个人信息 -->
+    <section class="wzh_card wzh_profile">
+      <div class="wzh_avatar" id="wzh_me_avatar">词</div>
+      <div>
+        <p class="wzh_profile_name" id="wzh_me_nickname">单词旅人</p>
+        <p class="wzh_profile_sub" id="wzh_me_username">@demo</p>
+      </div>
+      <div class="wzh_profile_streak">
+        <b id="wzh_me_streak">0</b>
+        <span>连续打卡 / 天</span>
+      </div>
+    </section>
+
+    <!-- 数据概览 -->
+    <div class="wzh_stats_grid">
+      <div class="wzh_card"><b id="wzh_me_total_checkin">0</b><span>累计打卡</span></div>
+      <div class="wzh_card"><b id="wzh_me_learned">0</b><span>已学单词</span></div>
+      <div class="wzh_card"><b id="wzh_me_mastered">0</b><span>已掌握</span></div>
+      <div class="wzh_card"><b id="wzh_me_wrong">0</b><span>错题</span></div>
+    </div>
+
+    <section class="wzh_card wzh_accuracy">
+      <div class="wzh_accuracy_head"><span>历史正确率</span><b id="wzh_me_accuracy">0%</b></div>
+      <div class="wzh_bar"><i id="wzh_me_accuracy_bar" style="width:0"></i></div>
+      <button class="wzh_btn wzh_btn_primary wzh_btn_block wzh_checkin_btn" id="wzh_me_checkin" type="button">今日打卡</button>
+    </section>
+
+    <!-- 打卡热力 -->
+    <div class="wzh_section_head">
+      <h2 class="wzh_section_title">打卡日历</h2>
+      <span class="wzh_section_more" id="wzh_me_month_total">本月 0 天</span>
+    </div>
+    <section class="wzh_card wzh_heat_card">
+      <div class="wzh_heat_head">
+        <span class="wzh_heat_month" id="wzh_me_month">2026 年 12 月</span>
+        <div class="wzh_heat_nav">
+          <button id="wzh_me_prev_month" type="button" aria-label="上个月">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+          </button>
+          <button id="wzh_me_next_month" type="button" aria-label="下个月">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="wzh_heat_week">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+      </div>
+      <div class="wzh_heat" id="wzh_me_heat"></div>
+      <div class="wzh_heat_legend">
+        <span>少</span><i></i><i class="wzh_l2"></i><i class="wzh_l4"></i><span>多</span>
+      </div>
+    </section>
+
+    <!-- 成就徽章 -->
+    <div class="wzh_section_head">
+      <h2 class="wzh_section_title">成就徽章</h2>
+      <span class="wzh_section_more" id="wzh_me_badge_count">0 / 3 解锁</span>
+    </div>
+    <section class="wzh_achieve_grid">
+      <div class="wzh_achieve" id="wzh_me_badge_1">
+        <div class="wzh_achieve_icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20v-6"/><path d="M12 14c0-3.4-2.2-5.6-5.5-5.6C6.5 11.8 8.6 14 12 14z"/><path d="M12 14c0-4.2 2.6-6.8 6.5-6.8C18.5 11.2 16 14 12 14z"/>
+          </svg>
+        </div>
+        <p class="wzh_achieve_name">启程</p>
+        <p class="wzh_achieve_tip" id="wzh_me_badge_1_tip">已学 0 / 1</p>
+      </div>
+      <div class="wzh_achieve" id="wzh_me_badge_2">
+        <div class="wzh_achieve_icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3.2c.4 3.1-1.8 4.6-3 6.1-1.2 1.5-1.6 3.2-.8 4.8.5 1 1.5 1.7 2.5 1.7 1.4 0 2.2-1 2.2-2.3 0-1-.5-1.7-1-2.4 2.4.6 4.2 2.7 4.2 5.2 0 3-2.4 5-5.1 5-3.3 0-5.8-2.4-5.8-5.7 0-4.5 4.1-6.9 6.8-12.4z"/>
+          </svg>
+        </div>
+        <p class="wzh_achieve_name">七日不断</p>
+        <p class="wzh_achieve_tip" id="wzh_me_badge_2_tip">连续 0 / 7 天</p>
+      </div>
+      <div class="wzh_achieve" id="wzh_me_badge_3">
+        <div class="wzh_achieve_icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="9.2" r="5.2"/><path d="M8.6 13.6 7 21l5-2.6L17 21l-1.6-7.4"/>
+          </svg>
+        </div>
+        <p class="wzh_achieve_name">词汇达人</p>
+        <p class="wzh_achieve_tip" id="wzh_me_badge_3_tip">掌握 0 / 20</p>
+      </div>
+    </section>
+
+    <button class="wzh_btn wzh_btn_ghost wzh_btn_block wzh_logout" id="wzh_me_logout" type="button">退出登录</button>
+  </main>
+</div>
+
+<script src="js/wzh_bb_api.js"></script>
+<script src="js/wzh_bb_layout.js"></script>
+<script>
+// 我的页状态：当月（YYYY-MM）、最新统计
+var wzh_me = {
+  month: WZH_BB.monthStr(),
+  stats: null,
+  busy: false
+};
+
+/**
+ * 功能名称：wzh_me_renderProfile
+ * 功能简介：渲染头像首字、昵称与用户名；头像底色优先使用本地缓存中的 avatarColor。
+ */
+function wzh_me_renderProfile() {
+  var wzh_user = WZH_BB.getUser() || {};
+  var wzh_nickname = wzh_user.nickname || wzh_user.username || '单词旅人';
+  document.getElementById('wzh_me_nickname').textContent = wzh_nickname;
+  document.getElementById('wzh_me_username').textContent = wzh_user.username ? '@' + wzh_user.username : '@guest';
+  var wzh_avatar = document.getElementById('wzh_me_avatar');
+  wzh_avatar.textContent = WZH_BB.initial(wzh_nickname);
+  if (/^#[0-9a-fA-F]{3,8}$/.test(String(wzh_user.avatarColor || ''))) {
+    wzh_avatar.style.background = 'linear-gradient(150deg, #ffffff22, ' + wzh_user.avatarColor + ')';
+    wzh_avatar.style.color = '#06231a';
+  }
+}
+
+/**
+ * 功能名称：wzh_me_renderStats
+ * 功能简介：把 /me/stats 的连续打卡、累计打卡、已学、掌握、错题与正确率写入页面，
+ *           同步打卡按钮文案与三个成就徽章的解锁状态。
+ */
+function wzh_me_renderStats(wzh_stats) {
+  wzh_me.stats = wzh_stats || {};
+  var wzh_data = wzh_me.stats;
+
+  document.getElementById('wzh_me_streak').textContent = String(wzh_data.streak || 0);
+  document.getElementById('wzh_me_total_checkin').textContent = String(wzh_data.totalCheckin || 0);
+  document.getElementById('wzh_me_learned').textContent = String(wzh_data.totalLearned || 0);
+  document.getElementById('wzh_me_mastered').textContent = String(wzh_data.mastered || 0);
+  document.getElementById('wzh_me_wrong').textContent = String(wzh_data.wrongCount || 0);
+  var wzh_accuracy = Number(wzh_data.accuracy || 0);
+  document.getElementById('wzh_me_accuracy').textContent = wzh_accuracy + '%';
+  document.getElementById('wzh_me_accuracy_bar').style.width = wzh_accuracy + '%';
+
+  var wzh_checkinBtn = document.getElementById('wzh_me_checkin');
+  if (wzh_data.checkedToday) {
+    wzh_checkinBtn.textContent = '今日已打卡 · 连续 ' + (wzh_data.streak || 0) + ' 天';
+    wzh_checkinBtn.disabled = true;
+  } else {
+    wzh_checkinBtn.textContent = '今日打卡';
+    wzh_checkinBtn.disabled = false;
+  }
+
+  // 三个徽章：已学 ≥1 / 连续 ≥7 / 掌握 ≥20
+  var wzh_badges = [
+    { el: 'wzh_me_badge_1', tip: 'wzh_me_badge_1_tip', unlocked: (wzh_data.totalLearned || 0) >= 1, text: '已学 ' + (wzh_data.totalLearned || 0) + ' / 1' },
+    { el: 'wzh_me_badge_2', tip: 'wzh_me_badge_2_tip', unlocked: (wzh_data.streak || 0) >= 7, text: '连续 ' + (wzh_data.streak || 0) + ' / 7 天' },
+    { el: 'wzh_me_badge_3', tip: 'wzh_me_badge_3_tip', unlocked: (wzh_data.mastered || 0) >= 20, text: '掌握 ' + (wzh_data.mastered || 0) + ' / 20' }
+  ];
+  var wzh_unlockedCount = 0;
+  wzh_badges.forEach(function (wzh_badge) {
+    document.getElementById(wzh_badge.el).classList.toggle('wzh_is_unlocked', wzh_badge.unlocked);
+    document.getElementById(wzh_badge.tip).textContent = wzh_badge.unlocked ? '已解锁' : wzh_badge.text;
+    if (wzh_badge.unlocked) wzh_unlockedCount += 1;
+  });
+  document.getElementById('wzh_me_badge_count').textContent = wzh_unlockedCount + ' / 3 解锁';
+}
+
+/**
+ * 功能名称：wzh_me_renderCalendar
+ * 功能简介：把 /me/calendar 的每日新学/复习数渲染成 7 列热力格：按总量分 4 档着色，
+ *           今天描黄边，首日之前补隐形空格；同时统计本月打卡天数。
+ */
+function wzh_me_renderCalendar(wzh_month, wzh_days) {
+  var wzh_parts = String(wzh_month).split('-');
+  var wzh_year = Number(wzh_parts[0]);
+  var wzh_monthNum = Number(wzh_parts[1]);
+  var wzh_firstWeekday = (new Date(wzh_year, wzh_monthNum - 1, 1).getDay() + 6) % 7; // 周一为 0
+  var wzh_today = WZH_BB.todayStr();
+  var wzh_activeDays = 0;
+
+  var wzh_html = '';
+  for (var wzh_i = 0; wzh_i < wzh_firstWeekday; wzh_i++) {
+    wzh_html += '<span class="wzh_heat_cell wzh_is_blank"></span>';
+  }
+
+  (wzh_days || []).forEach(function (wzh_item) {
+    var wzh_total = Number(wzh_item.newCount || 0) + Number(wzh_item.reviewCount || 0);
+    var wzh_level = 0;
+    if (wzh_total > 0) {
+      wzh_activeDays += 1;
+      wzh_level = wzh_total < 3 ? 1 : (wzh_total < 6 ? 2 : (wzh_total < 10 ? 3 : 4));
+    }
+    var wzh_dayNum = Number(String(wzh_item.date).slice(-2));
+    var wzh_cls = 'wzh_heat_cell' + (wzh_level ? ' wzh_l' + wzh_level : '');
+    if (wzh_item.date === wzh_today) {
+      wzh_cls += ' wzh_is_today';
+    }
+    var wzh_title = wzh_item.date + ' · 新学 ' + Number(wzh_item.newCount || 0) +
+      ' · 复习 ' + Number(wzh_item.reviewCount || 0);
+    wzh_html += '<span class="' + wzh_cls + '" title="' + wzh_title + '">' + wzh_dayNum + '</span>';
+  });
+
+  document.getElementById('wzh_me_heat').innerHTML = wzh_html;
+  document.getElementById('wzh_me_month').textContent = wzh_year + ' 年 ' + wzh_monthNum + ' 月';
+  document.getElementById('wzh_me_month_total').textContent = '本月学习 ' + wzh_activeDays + ' 天';
+  document.getElementById('wzh_me_next_month').disabled = String(wzh_month) >= WZH_BB.monthStr();
+}
+
+/**
+ * 功能名称：wzh_me_loadStats
+ * 功能简介：请求 /me/stats 并渲染概览与徽章；未登录跳登录，失败提示。
+ */
+async function wzh_me_loadStats() {
+  try {
+    var wzh_res = await WZH_BB.get('/me/stats');
+    console.log('[wzh_me] 统计', wzh_res.data);
+    wzh_me_renderStats(wzh_res.data || {});
+  } catch (wzh_err) {
+    console.error('[wzh_me] 统计加载失败', wzh_err);
+    WZH_BB.toast(wzh_err.message || '统计数据加载失败', 'error');
+  }
+}
+
+/**
+ * 功能名称：wzh_me_loadCalendar
+ * 功能简介：按当前 wzh_me.month 请求 /me/calendar 并渲染热力日历；失败提示错误。
+ */
+async function wzh_me_loadCalendar() {
+  try {
+    var wzh_res = await WZH_BB.get('/me/calendar?month=' + encodeURIComponent(wzh_me.month));
+    console.log('[wzh_me] 日历', wzh_me.month, wzh_res.data);
+    var wzh_data = wzh_res.data || {};
+    wzh_me_renderCalendar(wzh_data.month || wzh_me.month, wzh_data.days || []);
+  } catch (wzh_err) {
+    console.error('[wzh_me] 日历加载失败', wzh_err);
+    WZH_BB.toast(wzh_err.message || '日历加载失败', 'error');
+  }
+}
+
+/**
+ * 功能名称：wzh_me_checkin
+ * 功能简介：提交今日打卡（服务端幂等），成功后重新拉取统计与日历、更新按钮与提示；
+ *           请求期间禁用按钮防止重复点击。
+ */
+async function wzh_me_checkin() {
+  if (wzh_me.busy) return;
+  wzh_me.busy = true;
+  var wzh_btn = document.getElementById('wzh_me_checkin');
+  wzh_btn.disabled = true;
+  try {
+    var wzh_res = await WZH_BB.post('/checkin', {});
+    console.log('[wzh_me] 打卡结果', wzh_res.data);
+    WZH_BB.toast('打卡成功 · 连续 ' + Number((wzh_res.data || {}).streak || 0) + ' 天');
+    await Promise.all([wzh_me_loadStats(), wzh_me_loadCalendar()]);
+  } catch (wzh_err) {
+    console.error('[wzh_me] 打卡失败', wzh_err);
+    WZH_BB.toast(wzh_err.message || '打卡失败', 'error');
+    wzh_btn.disabled = false;
+  } finally {
+    wzh_me.busy = false;
+  }
+}
+
+/**
+ * 功能名称：wzh_me_logout
+ * 功能简介：调用退出接口使 token 失效，清理本地登录态并跳回登录页；
+ *           接口失败也照常清理本地状态，避免卡在已登录界面。
+ */
+async function wzh_me_logout() {
+  try {
+    await WZH_BB.post('/auth/logout', {});
+  } catch (wzh_err) {
+    console.warn('[wzh_me] 退出接口异常，继续清理本地登录态', wzh_err);
+  }
+  WZH_BB.clearAuth();
+  window.location.replace('login.html');
+}
+
+/**
+ * 功能名称：wzh_me_init
+ * 功能简介：页面初始化：未登录跳登录；绑定打卡、月份切换与退出按钮；
+ *           并行加载统计与当月日历。
+ */
+function wzh_me_init() {
+  if (!WZH_BB.isLogin()) {
+    WZH_BB.goLogin();
+    return;
+  }
+  wzh_me_renderProfile();
+
+  document.getElementById('wzh_me_checkin').addEventListener('click', wzh_me_checkin);
+  document.getElementById('wzh_me_logout').addEventListener('click', wzh_me_logout);
+
+  document.getElementById('wzh_me_prev_month').addEventListener('click', function () {
+    wzh_me.month = WZH_BB.shiftMonth(wzh_me.month, -1);
+    document.getElementById('wzh_me_next_month').disabled = false;
+    wzh_me_loadCalendar();
+  });
+  document.getElementById('wzh_me_next_month').addEventListener('click', function () {
+    if (String(wzh_me.month) >= WZH_BB.monthStr()) return;
+    wzh_me.month = WZH_BB.shiftMonth(wzh_me.month, 1);
+    wzh_me_loadCalendar();
+  });
+
+  Promise.all([wzh_me_loadStats(), wzh_me_loadCalendar()]);
+}
+
+wzh_me_init();
+</script>
+</body>
+</html>

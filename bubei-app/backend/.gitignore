@@ -1,0 +1,4 @@
+# backend 本地文件忽略
+node_modules/
+.env
+*.log
