@@ -2321,3 +2321,43 @@ body[data-tab="none"] .wzh_app {
     font-size: 32px;
   }
 }
+
+/* 静态演示模式提示条：仅 GitHub Pages 等无后端环境出现 */
+.wzh_static_tip {
+  position: fixed;
+  left: 50%;
+  bottom: 90px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 28px);
+  padding: 8px 10px 8px 14px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(61, 220, 151, 0.35);
+  border-radius: 999px;
+  background: rgba(21, 26, 33, 0.94);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+  color: #9fb0c0;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.wzh_static_tip_close {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #9fb0c0;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.wzh_static_tip_close:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #e8eef4;
+}
