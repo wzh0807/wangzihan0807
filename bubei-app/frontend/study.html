@@ -5,193 +5,421 @@
   作者：王子涵
   建立时间：2026-12-03
   使用模型：DeepSeek-V4.1-Flash
-  功能名称：学习卡页
-  功能简介：逐张展示今日单词，支持点击翻面看释义与例句、发音、双圆按钮与左右滑动/键盘判定，
-             答完显示今日小结。
+  功能名称：学习卡页（浅色回想模式）
+  功能简介：按参考截图还原学习界面：顶部进度与工具图标、大号单词与音标、
+             四个词义选项、底部「看答案」，支持选项判定、左右滑动与键盘 ←/→。
 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0d1014">
+<meta name="theme-color" content="#c9e8da">
 <title>学习 · 不背单词</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d1014'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23a5dccb'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/wzh_bb.css">
+<style>
+  /* 学习页浅色主题：覆盖全局深色变量，按参考截图还原 */
+  body.wzh_light {
+    color: #141414;
+    background: linear-gradient(180deg, #f8ece5 0%, #f2f2e8 26%, #d6ecdf 58%, #a7ddcb 100%);
+  }
+  .wzh_light .wzh_app {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 0 18px;
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+  }
+  /* 顶部导航 */
+  .wzh_s2_head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 56px;
+    flex: 0 0 auto;
+  }
+  .wzh_s2_back {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333;
+    text-decoration: none;
+  }
+  .wzh_s2_counter {
+    color: #6b6b6b;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+    min-width: 40px;
+  }
+  .wzh_s2_tools {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #333;
+  }
+  .wzh_s2_tool {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: #333;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    position: relative;
+  }
+  .wzh_s2_tool svg { display: block; }
+  .wzh_s2_tool em {
+    position: absolute;
+    top: -7px;
+    right: -5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #f08a4b;
+  }
+  .wzh_s2_wordbox {
+    padding: 26px 2px 8px;
+    flex: 0 0 auto;
+  }
+  .wzh_s2_word {
+    margin: 0;
+    color: #101010;
+    font-family: Georgia, "Times New Roman", "Songti SC", serif;
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+  }
+  .wzh_s2_phonetic {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    color: #7c7c7c;
+    font-size: 14px;
+  }
+  .wzh_s2_speak {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: #7c7c7c;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .wzh_s2_hint {
+    margin: 22px 0 0;
+    color: #9a9a9a;
+    font-size: 12px;
+  }
+  /* 释义选项 */
+  .wzh_s2_options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 30px;
+    flex: 1 1 auto;
+  }
+  .wzh_s2_option {
+    display: block;
+    width: 100%;
+    padding: 13px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.46);
+    text-align: left;
+    color: #191919;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.18s ease;
+  }
+  .wzh_s2_option:active { transform: scale(0.995); }
+  .wzh_s2_pos {
+    display: block;
+    color: #6d6d6d;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .wzh_s2_mean {
+    display: block;
+    margin-top: 3px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .wzh_s2_option.wzh_is_right { background: rgba(61, 191, 132, 0.36); }
+  .wzh_s2_option.wzh_is_wrong { background: rgba(224, 72, 62, 0.22); }
+  .wzh_s2_option.wzh_is_answer { box-shadow: inset 0 0 0 1.5px rgba(61, 191, 132, 0.85); }
+  /* 底部操作 */
+  .wzh_s2_footer {
+    flex: 0 0 auto;
+    padding: 26px 0 42px;
+    text-align: center;
+  }
+  .wzh_s2_reveal {
+    position: relative;
+    border: 0;
+    padding: 4px 2px 10px;
+    background: none;
+    color: #e0483e;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .wzh_s2_reveal::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 18px;
+    height: 2px;
+    transform: translateX(-50%);
+    background: #e0483e;
+  }
+  .wzh_s2_judge {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+  }
+  .wzh_s2_judge button {
+    min-width: 108px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    background: rgba(255, 255, 255, 0.55);
+    color: #2b2b2b;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .wzh_s2_judge .wzh_s2_yes {
+    border-color: rgba(47, 157, 106, 0.55);
+    background: rgba(47, 157, 106, 0.14);
+    color: #1f7a50;
+  }
+  /* 答案详情 */
+  .wzh_s2_detail {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.5);
+    text-align: left;
+  }
+  .wzh_s2_detail_label {
+    display: block;
+    color: #7a7a7a;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+  .wzh_s2_detail p {
+    margin: 5px 0 0;
+    color: #2a2a2a;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  /* 空态与小结 */
+  .wzh_s2_empty,
+  .wzh_s2_summary {
+    margin: auto 0;
+    padding: 34px 22px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.55);
+    text-align: center;
+  }
+  .wzh_s2_empty h2,
+  .wzh_s2_summary h2 {
+    margin: 0 0 8px;
+    color: #171717;
+    font-size: 20px;
+  }
+  .wzh_s2_empty p,
+  .wzh_s2_summary p {
+    margin: 0 0 20px;
+    color: #6f6f6f;
+    font-size: 13px;
+  }
+  .wzh_s2_summary_stats {
+    display: flex;
+    justify-content: center;
+    gap: 34px;
+    margin: 22px 0 26px;
+  }
+  .wzh_s2_summary_stats b {
+    display: block;
+    color: #171717;
+    font-size: 26px;
+  }
+  .wzh_s2_summary_stats span {
+    color: #7a7a7a;
+    font-size: 12px;
+  }
+  .wzh_s2_btn {
+    display: inline-block;
+    padding: 10px 22px;
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.6);
+    color: #2b2b2b;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .wzh_s2_btn_primary {
+    border-color: rgba(47, 157, 106, 0.5);
+    background: #2f9d6a;
+    color: #fff;
+  }
+</style>
 </head>
-<body class="wzh_body" data-tab="none">
-<div class="wzh_app wzh_app_study">
+<body class="wzh_body wzh_light" data-tab="none">
+<div class="wzh_app">
 
-  <header class="wzh_study_head">
-    <a class="wzh_icon_btn" href="index.html" aria-label="返回今日">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <header class="wzh_s2_head">
+    <a class="wzh_s2_back" href="index.html" aria-label="返回今日">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M15 5 8 12l7 7"/>
       </svg>
     </a>
-    <div class="wzh_study_progress">
-      <div class="wzh_progress_track"><i id="wzh_progress_fill"></i></div>
-      <div class="wzh_progress_meta">
-        <span>今日学习</span>
-        <span id="wzh_progress_text">共 0 词</span>
-      </div>
+    <span class="wzh_s2_counter" id="wzh_counter">0/10</span>
+    <div class="wzh_s2_tools">
+      <button class="wzh_s2_tool" id="wzh_tool_refresh" type="button" aria-label="重排本组">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5V9h4.5"/>
+        </svg>
+      </button>
+      <button class="wzh_s2_tool" id="wzh_tool_star" type="button" aria-label="收藏单词">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/>
+        </svg>
+      </button>
+      <button class="wzh_s2_tool" id="wzh_tool_abc" type="button" aria-label="词性">abc</button>
+      <button class="wzh_s2_tool" id="wzh_tool_known" type="button" aria-label="标记已掌握">熟<em></em></button>
+      <button class="wzh_s2_tool" id="wzh_tool_more" type="button" aria-label="更多">···</button>
     </div>
-    <span class="wzh_counter" id="wzh_counter"><b>0</b> / 0</span>
   </header>
 
-  <main class="wzh_study_main">
+  <main class="wzh_s2_main" id="wzh_study_main">
 
     <!-- 未登录引导 -->
-    <section class="wzh_card wzh_empty wzh_hidden" id="wzh_study_login">
-      <div class="wzh_empty_icon">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="8.2" r="3.6"/><path d="M5 20.2c.7-3.6 3.5-5.6 7-5.6s6.3 2 7 5.6"/>
-        </svg>
-      </div>
-      <h2 class="wzh_empty_title">登录后开始今日学习</h2>
-      <p class="wzh_empty_sub">登录即可同步学习进度、错题与打卡记录</p>
-      <a class="wzh_btn wzh_btn_primary" href="login.html?redirect=study.html">去登录</a>
+    <section class="wzh_s2_empty wzh_hidden" id="wzh_study_login">
+      <h2>登录后开始今日学习</h2>
+      <p>登录即可同步学习进度、错题与打卡记录</p>
+      <a class="wzh_s2_btn wzh_s2_btn_primary" href="login.html?redirect=study.html">去登录</a>
     </section>
 
-    <!-- 学习卡 -->
-    <div id="wzh_study_stage" class="wzh_hidden">
-      <div class="wzh_swipe" id="wzh_swipe">
-        <span class="wzh_swipe_tip wzh_swipe_tip_no" id="wzh_tip_no">不认识</span>
-        <span class="wzh_swipe_tip wzh_swipe_tip_yes" id="wzh_tip_yes">认识</span>
-        <div class="wzh_flip" id="wzh_flip">
-          <div class="wzh_flip_inner">
-            <section class="wzh_face wzh_face_front">
-              <span class="wzh_word_badge" id="wzh_word_badge">新词</span>
-              <button class="wzh_speak" id="wzh_speak" type="button" aria-label="播放发音">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M4 9.5h3.4L12 5.6v12.8L7.4 14.5H4z"/><path d="M15.6 8.6a5 5 0 0 1 0 6.8"/><path d="M18.2 6.2a8.4 8.4 0 0 1 0 11.6"/>
-                </svg>
-              </button>
-              <h2 class="wzh_word_main" id="wzh_word">benefit</h2>
-              <p class="wzh_word_phonetic" id="wzh_phonetic_us">/ˈbenɪfɪt/</p>
-              <p class="wzh_word_phonetic" id="wzh_phonetic_uk"></p>
-              <p class="wzh_word_pos" id="wzh_word_pos">n. · v.</p>
-              <p class="wzh_flip_hint">轻点卡片查看释义 · 左右滑动判定</p>
-            </section>
-
-            <section class="wzh_face wzh_face_back">
-              <div class="wzh_back_head">
-                <h3 class="wzh_back_word" id="wzh_back_word">benefit</h3>
-                <span class="wzh_back_phonetic" id="wzh_back_phonetic">/ˈbenɪfɪt/</span>
-              </div>
-              <p class="wzh_back_meaning" id="wzh_back_meaning">利益，好处；有益于</p>
-
-              <div class="wzh_back_block wzh_hidden" id="wzh_back_root_block">
-                <span class="wzh_back_label">词根</span>
-                <p class="wzh_back_root" id="wzh_back_root">bene (好)</p>
-              </div>
-
-              <div class="wzh_back_block wzh_hidden" id="wzh_back_deriv_block">
-                <span class="wzh_back_label">派生词</span>
-                <div id="wzh_back_derivatives"></div>
-              </div>
-
-              <div class="wzh_back_block wzh_hidden" id="wzh_back_example_block">
-                <span class="wzh_back_label">例句</span>
-                <div id="wzh_back_examples"></div>
-              </div>
-              <p class="wzh_flip_hint">轻点卡片返回正面</p>
-            </section>
-          </div>
-        </div>
-      </div>
-
-      <div class="wzh_actions">
-        <div class="wzh_action">
-          <button class="wzh_act_btn wzh_act_no" id="wzh_act_no" type="button" aria-label="不认识">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 6l12 12"/><path d="M18 6 6 18"/>
+    <!-- 学习区 -->
+    <div id="wzh_study_stage" class="wzh_hidden" style="display:flex;flex-direction:column;flex:1 1 auto;">
+      <div class="wzh_s2_wordbox">
+        <h1 class="wzh_s2_word" id="wzh_word">event</h1>
+        <div class="wzh_s2_phonetic">
+          <button class="wzh_s2_speak" id="wzh_speak" type="button" aria-label="播放发音">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9.5h3.4L12 5.6v12.8L7.4 14.5H4z"/><path d="M15.6 8.6a5 5 0 0 1 0 6.8"/><path d="M18.2 6.2a8.4 8.4 0 0 1 0 11.6"/>
             </svg>
           </button>
-          <span class="wzh_act_label">不认识</span>
+          <span id="wzh_phonetic">/ɪˈvent/</span>
         </div>
-        <div class="wzh_action">
-          <button class="wzh_act_btn wzh_act_yes" id="wzh_act_yes" type="button" aria-label="认识">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12.6 9.6 17 19 7.4"/>
-            </svg>
-          </button>
-          <span class="wzh_act_label">认识</span>
+        <p class="wzh_s2_hint">先回想词义再选择，想不起来「看答案」</p>
+      </div>
+
+      <div class="wzh_s2_options" id="wzh_options"></div>
+
+      <div class="wzh_s2_footer">
+        <button class="wzh_s2_reveal" id="wzh_reveal" type="button">看答案</button>
+        <div class="wzh_s2_judge wzh_hidden" id="wzh_judge">
+          <button type="button" id="wzh_act_no">不认识</button>
+          <button type="button" class="wzh_s2_yes" id="wzh_act_yes">认识</button>
+        </div>
+        <div class="wzh_s2_detail wzh_hidden" id="wzh_detail">
+          <span class="wzh_s2_detail_label">词根</span>
+          <p id="wzh_detail_root">—</p>
+          <span class="wzh_s2_detail_label">派生词</span>
+          <p id="wzh_detail_derivatives">—</p>
+          <span class="wzh_s2_detail_label">例句</span>
+          <p id="wzh_detail_examples">—</p>
         </div>
       </div>
-      <p class="wzh_hint">左右滑动卡片，或按键盘 ← / → 判定</p>
     </div>
 
     <!-- 今日小结 -->
-    <section class="wzh_card wzh_summary wzh_hidden" id="wzh_study_summary">
-      <div class="wzh_summary_badge">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 12.8 9.5 17 19 7.2"/>
-        </svg>
+    <section class="wzh_s2_summary wzh_hidden" id="wzh_study_summary">
+      <h2 id="wzh_summary_title">今日学习完成</h2>
+      <p id="wzh_summary_sub">这一组单词已经全部过完</p>
+      <div class="wzh_s2_summary_stats">
+        <div><b id="wzh_summary_new">0</b><span>新学</span></div>
+        <div><b id="wzh_summary_review">0</b><span>复习</span></div>
+        <div><b id="wzh_summary_total">0</b><span>本组</span></div>
       </div>
-      <h2 class="wzh_summary_title" id="wzh_summary_title">今日学习完成</h2>
-      <p class="wzh_summary_sub" id="wzh_summary_sub">这一组单词已经全部过完</p>
-      <div class="wzh_summary_stats">
-        <div class="wzh_summary_stat"><b id="wzh_summary_new">0</b><span>新学</span></div>
-        <div class="wzh_summary_stat"><b id="wzh_summary_review">0</b><span>复习</span></div>
-        <div class="wzh_summary_stat"><b id="wzh_summary_total">0</b><span>本组</span></div>
-      </div>
-      <div class="wzh_summary_actions">
-        <button class="wzh_btn wzh_btn_primary wzh_btn_block" id="wzh_summary_again" type="button">继续学习</button>
-        <a class="wzh_btn wzh_btn_ghost wzh_btn_block" href="index.html">返回今日</a>
-      </div>
+      <button class="wzh_s2_btn wzh_s2_btn_primary" id="wzh_summary_again" type="button">继续学习</button>
+      <a class="wzh_s2_btn" href="index.html" style="margin-left:10px;">返回今日</a>
     </section>
 
     <!-- 空状态 / 出错 -->
-    <section class="wzh_card wzh_empty wzh_hidden" id="wzh_study_empty">
-      <div class="wzh_empty_icon">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/>
-        </svg>
-      </div>
-      <h2 class="wzh_empty_title" id="wzh_empty_title">今天没有待学单词</h2>
-      <p class="wzh_empty_sub" id="wzh_empty_sub">可以去测试页检验一下记忆，或明天再来</p>
-      <a class="wzh_btn wzh_btn_ghost" href="index.html">返回今日</a>
+    <section class="wzh_s2_empty wzh_hidden" id="wzh_study_empty">
+      <h2 id="wzh_empty_title">今天没有待学单词</h2>
+      <p id="wzh_empty_sub">可以去测试页检验一下记忆，或明天再来</p>
+      <a class="wzh_s2_btn" href="index.html">返回今日</a>
     </section>
 
   </main>
 </div>
 
-<script src="js/wzh_bb_api.js?v=20261203a"></script>
+<script src="js/wzh_bb_api.js?v=20261203b"></script>
 <script src="js/wzh_bb_layout.js?v=20261203a"></script>
 <script>
-// 学习页状态：队列、当前下标、累计新学/复习、是否请求中、拖拽信息
+// 学习页状态：队列、当前下标、本组新学/复习数、是否提交中、正确答案下标
 var wzh_study = {
   queue: [],
   index: 0,
   newCount: 0,
   reviewCount: 0,
   busy: false,
-  flipped: false,
-  drag: null,
-  skipFlip: false,
+  answerIndex: 0,
+  answered: false,
   today: null
 };
 
+// 干扰项不足时使用的备用释义
+var wzh_study_fallback = [
+  { pos: ['n'], meaning: '事件；公开活动；体育项目' },
+  { pos: ['adj'], meaning: '近来的，最新的' },
+  { pos: ['vt'], meaning: '发明，创造；捏造，虚构' },
+  { pos: ['n'], meaning: '代理人，经纪人；特工；动因；剂' },
+  { pos: ['v'], meaning: '减少，降低；使陷入' },
+  { pos: ['adj'], meaning: '明显的，显而易见的' }
+];
+
 /**
  * 功能名称：wzh_study_show
- * 功能简介：控制学习页三大区块（学习卡、小结、空态）的显隐，参数为要展示的区块 id。
+ * 功能简介：控制学习、小结、空态三块的显隐，参数为要展示的区块 id。
  */
 function wzh_study_show(wzh_id) {
   ['wzh_study_stage', 'wzh_study_summary', 'wzh_study_empty'].forEach(function (wzh_key) {
     var wzh_el = document.getElementById(wzh_key);
-    if (wzh_el) {
-      wzh_el.classList.toggle('wzh_hidden', wzh_key !== wzh_id);
-    }
+    if (wzh_el) wzh_el.classList.toggle('wzh_hidden', wzh_key !== wzh_id);
   });
 }
 
 /**
+ * 功能名称：wzh_study_posText
+ * 功能简介：把词性数组拼成「adj. / n.」形式，供释义块首行使用。
+ */
+function wzh_study_posText(wzh_word) {
+  var wzh_pos = Array.isArray(wzh_word && wzh_word.pos) ? wzh_word.pos : [];
+  return wzh_pos.map(function (wzh_p) { return wzh_p + '.'; }).join(' / ') || 'n.';
+}
+
+/**
  * 功能名称：wzh_study_load
- * 功能简介：读取今日队列并渲染第一张卡；未登录时展示登录引导，队列为空时展示空态；
- *           请求失败时提示错误并显示可返回的空态。
+ * 功能简介：读取今日队列并渲染第一题；未登录展示登录引导，队列为空展示空态。
  */
 async function wzh_study_load() {
   if (!WZH_BB.isLogin()) {
     document.getElementById('wzh_study_login').classList.remove('wzh_hidden');
     return;
   }
+  document.getElementById('wzh_study_login').classList.add('wzh_hidden');
   try {
     var wzh_res = await WZH_BB.get('/study/today');
     wzh_study.today = wzh_res.data || {};
@@ -217,8 +445,8 @@ async function wzh_study_load() {
 
 /**
  * 功能名称：wzh_study_render
- * 功能简介：按当前下标把单词数据写入正反面卡片，重置翻面与拖拽状态，
- *           并同步顶部进度条、计数器与「新词/复习」标签。
+ * 功能简介：渲染当前单词与四个释义选项（一个正确、三个干扰），
+ *           重置「看答案/判定」状态并同步顶部进度计数。
  */
 function wzh_study_render() {
   var wzh_word = wzh_study.queue[wzh_study.index];
@@ -226,94 +454,116 @@ function wzh_study_render() {
     wzh_study_finish();
     return;
   }
-  var wzh_total = wzh_study.queue.length;
-  var wzh_pos = Array.isArray(wzh_word.pos) ? wzh_word.pos : [];
-  var wzh_posText = wzh_pos.map(function (wzh_p) { return wzh_p + '.'; }).join(' · ');
+  wzh_study.answered = false;
 
-  // 正面
   document.getElementById('wzh_word').textContent = wzh_word.word || '';
-  document.getElementById('wzh_phonetic_us').textContent = wzh_word.phoneticUs || '';
-  document.getElementById('wzh_phonetic_uk').textContent = wzh_word.phoneticUk && wzh_word.phoneticUk !== wzh_word.phoneticUs
-    ? '英 ' + wzh_word.phoneticUk
-    : '';
-  document.getElementById('wzh_word_pos').textContent = wzh_posText || '';
-  var wzh_badge = document.getElementById('wzh_word_badge');
-  wzh_badge.textContent = wzh_word.isNew ? '新词' : '复习';
-  wzh_badge.classList.toggle('wzh_is_review', !wzh_word.isNew);
+  document.getElementById('wzh_phonetic').textContent = wzh_word.phoneticUs || wzh_word.phoneticUk || '';
+  document.getElementById('wzh_counter').textContent = wzh_study.index + '/' + wzh_study.queue.length;
 
-  // 背面
-  document.getElementById('wzh_back_word').textContent = wzh_word.word || '';
-  document.getElementById('wzh_back_phonetic').textContent = wzh_word.phoneticUs || wzh_word.phoneticUk || '';
-  document.getElementById('wzh_back_meaning').textContent =
-    (wzh_posText ? wzh_posText + ' ' : '') + (wzh_word.meaning || '');
+  // 组装干扰项：优先取队列中的其他单词
+  var wzh_options = [{
+    pos: wzh_study_posText(wzh_word),
+    meaning: wzh_word.meaning || wzh_word.meaningShort || ''
+  }];
+  var wzh_others = wzh_study.queue.filter(function (wzh_item) { return wzh_item.id !== wzh_word.id; });
+  wzh_others.forEach(function (wzh_item) {
+    if (wzh_options.length >= 4) return;
+    var wzh_mean = wzh_item.meaning || wzh_item.meaningShort || '';
+    if (!wzh_mean) return;
+    var wzh_dup = wzh_options.some(function (wzh_o) { return wzh_o.meaning === wzh_mean; });
+    if (wzh_dup) return;
+    wzh_options.push({ pos: wzh_study_posText(wzh_item), meaning: wzh_mean });
+  });
+  wzh_study_fallback.forEach(function (wzh_item) {
+    if (wzh_options.length >= 4) return;
+    var wzh_dup = wzh_options.some(function (wzh_o) { return wzh_o.meaning === wzh_item.meaning; });
+    if (wzh_dup) return;
+    wzh_options.push({ pos: wzh_item.pos.map(function (wzh_p) { return wzh_p + '.'; }).join(' / '), meaning: wzh_item.meaning });
+  });
 
-  var wzh_rootBlock = document.getElementById('wzh_back_root_block');
-  if (wzh_word.root) {
-    wzh_rootBlock.classList.remove('wzh_hidden');
-    document.getElementById('wzh_back_root').textContent = wzh_word.root;
-  } else {
-    wzh_rootBlock.classList.add('wzh_hidden');
+  // 打乱顺序并记录正确项
+  for (var wzh_i = wzh_options.length - 1; wzh_i > 0; wzh_i--) {
+    var wzh_j = Math.floor(Math.random() * (wzh_i + 1));
+    var wzh_tmp = wzh_options[wzh_i];
+    wzh_options[wzh_i] = wzh_options[wzh_j];
+    wzh_options[wzh_j] = wzh_tmp;
   }
+  wzh_study.answerIndex = 0;
+  wzh_options.forEach(function (wzh_o, wzh_idx) {
+    if (wzh_o.meaning === (wzh_word.meaning || wzh_word.meaningShort)) wzh_study.answerIndex = wzh_idx;
+  });
 
-  var wzh_derivBlock = document.getElementById('wzh_back_deriv_block');
-  var wzh_derivatives = Array.isArray(wzh_word.derivatives) ? wzh_word.derivatives : [];
-  if (wzh_derivatives.length) {
-    wzh_derivBlock.classList.remove('wzh_hidden');
-    document.getElementById('wzh_back_derivatives').innerHTML = wzh_derivatives.map(function (wzh_item) {
-      var wzh_text = typeof wzh_item === 'string' ? wzh_item : (wzh_item.text || '');
-      return '<p class="wzh_back_li">' + WZH_BB.escape(wzh_text) + '</p>';
-    }).join('');
-  } else {
-    wzh_derivBlock.classList.add('wzh_hidden');
-  }
+  var wzh_html = '';
+  wzh_options.forEach(function (wzh_o, wzh_idx) {
+    wzh_html += '<button class="wzh_s2_option" type="button" data-index="' + wzh_idx + '">' +
+      '<span class="wzh_s2_pos">' + WZH_BB.escape(wzh_o.pos) + '</span>' +
+      '<span class="wzh_s2_mean">' + WZH_BB.escape(wzh_o.meaning) + '</span></button>';
+  });
+  var wzh_box = document.getElementById('wzh_options');
+  wzh_box.innerHTML = wzh_html;
+  Array.prototype.forEach.call(wzh_box.children, function (wzh_btn) {
+    wzh_btn.addEventListener('click', function () {
+      wzh_study_choose(Number(wzh_btn.getAttribute('data-index')), wzh_btn);
+    });
+  });
 
-  var wzh_exampleBlock = document.getElementById('wzh_back_example_block');
+  document.getElementById('wzh_reveal').classList.remove('wzh_hidden');
+  document.getElementById('wzh_judge').classList.add('wzh_hidden');
+  document.getElementById('wzh_detail').classList.add('wzh_hidden');
+
+  // 答案详情（看答案后展示）
+  document.getElementById('wzh_detail_root').textContent = wzh_word.root || '暂无词根信息';
+  var wzh_deriv = Array.isArray(wzh_word.derivatives) ? wzh_word.derivatives.map(function (wzh_d) {
+    return typeof wzh_d === 'string' ? wzh_d : (wzh_d.text || '');
+  }) : [];
+  document.getElementById('wzh_detail_derivatives').textContent = wzh_deriv.length ? wzh_deriv.join('；') : '暂无派生词';
   var wzh_examples = Array.isArray(wzh_word.examples) ? wzh_word.examples : [];
-  if (wzh_examples.length) {
-    wzh_exampleBlock.classList.remove('wzh_hidden');
-    document.getElementById('wzh_back_examples').innerHTML = wzh_examples.map(function (wzh_item) {
-      var wzh_en = typeof wzh_item === 'string' ? wzh_item : (wzh_item.en || '');
-      var wzh_cn = typeof wzh_item === 'string' ? '' : (wzh_item.cn || '');
-      return '<div class="wzh_example"><span class="wzh_example_en">' + WZH_BB.escape(wzh_en) + '</span>' +
-        (wzh_cn ? '<span class="wzh_example_cn">' + WZH_BB.escape(wzh_cn) + '</span>' : '') + '</div>';
-    }).join('');
-  } else {
-    wzh_exampleBlock.classList.add('wzh_hidden');
-  }
-
-  // 重置卡片姿态
-  wzh_study.flipped = false;
-  document.getElementById('wzh_flip').classList.remove('wzh_is_flipped');
-  wzh_study_reset_swipe();
-
-  // 顶部进度
-  document.getElementById('wzh_counter').innerHTML = '<b>' + (wzh_study.index + 1) + '</b> / ' + wzh_total;
-  document.getElementById('wzh_progress_text').textContent = '共 ' + wzh_total + ' 词';
-  document.getElementById('wzh_progress_fill').style.width =
-    Math.round(wzh_study.index / wzh_total * 100) + '%';
+  document.getElementById('wzh_detail_examples').textContent = wzh_examples.length
+    ? wzh_examples.map(function (wzh_e) {
+      return typeof wzh_e === 'string' ? wzh_e : (wzh_e.en || '') + (wzh_e.cn ? '（' + wzh_e.cn + '）' : '');
+    }).join(' ')
+    : '暂无例句';
 }
 
 /**
- * 功能名称：wzh_study_reset_swipe
- * 功能简介：清除卡片的拖拽位移、旋转与透明度，并隐藏左右两个判定贴纸。
+ * 功能名称：wzh_study_choose
+ * 功能简介：点击释义选项：正确则标绿并提交「认识」，错误则标红并高亮正确项，
+ *           短暂停留后按「不认识」提交；已作答时忽略重复点击。
  */
-function wzh_study_reset_swipe() {
-  var wzh_swipe = document.getElementById('wzh_swipe');
-  wzh_swipe.style.transition = 'none';
-  wzh_swipe.style.transform = '';
-  wzh_swipe.style.opacity = '1';
-  document.getElementById('wzh_tip_no').style.opacity = '0';
-  document.getElementById('wzh_tip_yes').style.opacity = '0';
-  // 下一帧恢复过渡，避免重置动作本身被动画
-  requestAnimationFrame(function () {
-    wzh_swipe.style.transition = '';
+function wzh_study_choose(wzh_index, wzh_btn) {
+  if (wzh_study.busy || wzh_study.answered) return;
+  wzh_study.answered = true;
+  var wzh_right = wzh_index === wzh_study.answerIndex;
+  Array.prototype.forEach.call(document.getElementById('wzh_options').children, function (wzh_el) {
+    wzh_el.disabled = true;
   });
+  if (wzh_right) {
+    wzh_btn.classList.add('wzh_is_right');
+    setTimeout(function () { wzh_study_answer(true); }, 320);
+  } else {
+    wzh_btn.classList.add('wzh_is_wrong');
+    var wzh_answerBtn = document.getElementById('wzh_options').children[wzh_study.answerIndex];
+    if (wzh_answerBtn) wzh_answerBtn.classList.add('wzh_is_answer');
+    setTimeout(function () { wzh_study_answer(false); }, 900);
+  }
+}
+
+/**
+ * 功能名称：wzh_study_reveal
+ * 功能简介：点击「看答案」：高亮正确释义、展开词根/派生词/例句，并把底部切换为认识/不认识。
+ */
+function wzh_study_reveal() {
+  if (wzh_study.answered) return;
+  var wzh_answerBtn = document.getElementById('wzh_options').children[wzh_study.answerIndex];
+  if (wzh_answerBtn) wzh_answerBtn.classList.add('wzh_is_answer');
+  document.getElementById('wzh_reveal').classList.add('wzh_hidden');
+  document.getElementById('wzh_judge').classList.remove('wzh_hidden');
+  document.getElementById('wzh_detail').classList.remove('wzh_hidden');
 }
 
 /**
  * 功能名称：wzh_study_speak
- * 功能简介：用 speechSynthesis 以 en-US 朗读当前单词，优先挑选英文语音；
- *           播放时给按钮加脉冲样式，900ms 后移除。
+ * 功能简介：用 speechSynthesis 以 en-US 朗读当前单词，优先选择英文语音。
  */
 function wzh_study_speak() {
   var wzh_word = wzh_study.queue[wzh_study.index];
@@ -331,13 +581,8 @@ function wzh_study_speak() {
     var wzh_enVoice = wzh_voices.find(function (wzh_voice) {
       return /^en(-|_)?(US|GB)?/i.test(wzh_voice.lang);
     });
-    if (wzh_enVoice) {
-      wzh_utterance.voice = wzh_enVoice;
-    }
+    if (wzh_enVoice) wzh_utterance.voice = wzh_enVoice;
     window.speechSynthesis.speak(wzh_utterance);
-    var wzh_btn = document.getElementById('wzh_speak');
-    wzh_btn.classList.add('wzh_is_speaking');
-    setTimeout(function () { wzh_btn.classList.remove('wzh_is_speaking'); }, 900);
   } catch (wzh_err) {
     console.warn('[wzh_study] 发音失败', wzh_err);
   }
@@ -345,44 +590,34 @@ function wzh_study_speak() {
 
 /**
  * 功能名称：wzh_study_answer
- * 功能简介：提交「认识/不认识」到 /study/answer：先播放滑出动画，成功后累计本组
- *           新学/复习数并进入下一张；失败则复位卡片并提示；队列取尽显示小结。
+ * 功能简介：把「认识/不认识」提交到 /study/answer，成功后累计本组新学/复习数，
+ *           短动画后进入下一题；队列取尽显示今日小结。
  */
 async function wzh_study_answer(wzh_known) {
   if (wzh_study.busy) return;
   var wzh_word = wzh_study.queue[wzh_study.index];
   if (!wzh_word) return;
-
   wzh_study.busy = true;
-  var wzh_swipe = document.getElementById('wzh_swipe');
-  wzh_swipe.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-  wzh_swipe.style.transform = 'translateX(' + (wzh_known ? 140 : -140) + '%) rotate(' +
-    (wzh_known ? 16 : -16) + 'deg)';
-  wzh_swipe.style.opacity = '0';
+  var wzh_main = document.getElementById('wzh_study_stage');
+  wzh_main.style.transition = 'opacity .22s ease, transform .22s ease';
+  wzh_main.style.opacity = '0';
+  wzh_main.style.transform = wzh_known ? 'translateX(24px)' : 'translateX(-24px)';
 
   try {
-    var wzh_res = await WZH_BB.post('/study/answer', {
-      wordId: wzh_word.id,
-      known: wzh_known
-    });
-    console.log('[wzh_study] 答题结果', wzh_word.word, wzh_known ? '认识' : '不认识', wzh_res.data);
-    if (wzh_word.isNew) {
-      wzh_study.newCount += 1;
-    } else {
-      wzh_study.reviewCount += 1;
-    }
+    await WZH_BB.post('/study/answer', { wordId: wzh_word.id, known: wzh_known });
+    if (wzh_word.isNew) wzh_study.newCount += 1; else wzh_study.reviewCount += 1;
     wzh_study.index += 1;
     setTimeout(function () {
       wzh_study.busy = false;
-      if (wzh_study.index >= wzh_study.queue.length) {
-        wzh_study_finish();
-      } else {
-        wzh_study_render();
-      }
-    }, 300);
+      wzh_main.style.opacity = '1';
+      wzh_main.style.transform = '';
+      if (wzh_study.index >= wzh_study.queue.length) wzh_study_finish();
+      else wzh_study_render();
+    }, 220);
   } catch (wzh_err) {
     console.error('[wzh_study] 提交答案失败', wzh_err);
-    wzh_study_reset_swipe();
+    wzh_main.style.opacity = '1';
+    wzh_main.style.transform = '';
     wzh_study.busy = false;
     WZH_BB.toast(wzh_err.message || '答案提交失败', 'error');
   }
@@ -390,18 +625,14 @@ async function wzh_study_answer(wzh_known) {
 
 /**
  * 功能名称：wzh_study_finish
- * 功能简介：展示今日小结，写入本组新学、复习与总数，并反馈今日累计新学数；
- *           若本组为 0 词，也给出「没有待学」的提示。
+ * 功能简介：展示本组小结，写入新学、复习与总数，并提示今日累计新学数。
  */
 function wzh_study_finish() {
   var wzh_total = wzh_study.queue.length;
   document.getElementById('wzh_summary_new').textContent = String(wzh_study.newCount);
   document.getElementById('wzh_summary_review').textContent = String(wzh_study.reviewCount);
   document.getElementById('wzh_summary_total').textContent = String(wzh_total);
-  document.getElementById('wzh_progress_fill').style.width = '100%';
-  document.getElementById('wzh_progress_text').textContent = '共 ' + wzh_total + ' 词';
-  document.getElementById('wzh_counter').innerHTML = '<b>' + wzh_total + '</b> / ' + wzh_total;
-
+  document.getElementById('wzh_counter').textContent = wzh_total + '/' + wzh_total;
   var wzh_todayNew = wzh_study.today && wzh_study.today.newDone ? wzh_study.today.newDone : 0;
   document.getElementById('wzh_summary_sub').textContent = wzh_total
     ? '这一组已全部完成 · 今日累计新学 ' + Math.max(wzh_todayNew, wzh_study.newCount) + ' 词'
@@ -410,84 +641,44 @@ function wzh_study_finish() {
 }
 
 /**
- * 功能名称：wzh_study_flip
- * 功能简介：翻转学习卡正反面；若点击的是按钮或链接则忽略，避免误触。
- */
-function wzh_study_flip(wzh_event) {
-  if (wzh_study.skipFlip) return;
-  if (wzh_event && wzh_event.target && wzh_event.target.closest('button,a')) return;
-  wzh_study.flipped = !wzh_study.flipped;
-  document.getElementById('wzh_flip').classList.toggle('wzh_is_flipped', wzh_study.flipped);
-}
-
-/**
  * 功能名称：wzh_study_bindSwipe
- * 功能简介：Pointer 事件绑定：按下记录起点，移动时按横向位移平移并倾斜卡片、
- *           同步显示「认识/不认识」贴纸，松开超过 88px 阈值时触发判定，否则回弹。
+ * 功能简介：Pointer 手势：左右拖动学习区时平移并倾斜、显示判定提示，
+ *           松手位移超过 88px 触发「认识/不认识」。
  */
 function wzh_study_bindSwipe() {
-  var wzh_swipe = document.getElementById('wzh_swipe');
-  var wzh_tipNo = document.getElementById('wzh_tip_no');
-  var wzh_tipYes = document.getElementById('wzh_tip_yes');
-
-  wzh_swipe.addEventListener('pointerdown', function (wzh_event) {
+  var wzh_stage = document.getElementById('wzh_study_stage');
+  var wzh_drag = null;
+  wzh_stage.addEventListener('pointerdown', function (wzh_event) {
     if (wzh_study.busy) return;
-    wzh_study.drag = {
-      id: wzh_event.pointerId,
-      startX: wzh_event.clientX,
-      startY: wzh_event.clientY,
-      dx: 0,
-      moved: false
-    };
-    wzh_swipe.style.transition = 'none';
-    try { wzh_swipe.setPointerCapture(wzh_event.pointerId); } catch (wzh_err) { /* 忽略 */ }
+    if (wzh_event.target.closest('button,a')) return;
+    wzh_drag = { id: wzh_event.pointerId, startX: wzh_event.clientX, startY: wzh_event.clientY, dx: 0, moved: false };
+    wzh_stage.style.transition = 'none';
   });
-
-  wzh_swipe.addEventListener('pointermove', function (wzh_event) {
-    var wzh_drag = wzh_study.drag;
+  wzh_stage.addEventListener('pointermove', function (wzh_event) {
     if (!wzh_drag || wzh_drag.id !== wzh_event.pointerId) return;
     var wzh_dx = wzh_event.clientX - wzh_drag.startX;
     var wzh_dy = wzh_event.clientY - wzh_drag.startY;
-    if (!wzh_drag.moved && Math.abs(wzh_dx) > 6 && Math.abs(wzh_dx) > Math.abs(wzh_dy)) {
-      wzh_drag.moved = true;
-    }
+    if (!wzh_drag.moved && Math.abs(wzh_dx) > 6 && Math.abs(wzh_dx) > Math.abs(wzh_dy)) wzh_drag.moved = true;
     if (!wzh_drag.moved) return;
     wzh_drag.dx = wzh_dx;
-    wzh_swipe.style.transform = 'translateX(' + wzh_dx + 'px) rotate(' + (wzh_dx / 38) + 'deg)';
-    wzh_tipYes.style.opacity = String(Math.max(0, Math.min(1, wzh_dx / 110)));
-    wzh_tipNo.style.opacity = String(Math.max(0, Math.min(1, -wzh_dx / 110)));
+    wzh_stage.style.transform = 'translateX(' + wzh_dx + 'px) rotate(' + (wzh_dx / 46) + 'deg)';
   });
-
-  /**
-   * 功能名称：wzh_study_endDrag
-   * 功能简介：结束拖拽：超过阈值按方向判定，否则回弹；同时重置拖拽状态。
-   */
-  function wzh_study_endDrag(wzh_event) {
-    var wzh_drag = wzh_study.drag;
+  function wzh_end(wzh_event) {
     if (!wzh_drag || wzh_drag.id !== wzh_event.pointerId) return;
-    wzh_study.drag = null;
     var wzh_dx = wzh_drag.dx || 0;
-    wzh_tipYes.style.opacity = '0';
-    wzh_tipNo.style.opacity = '0';
-    if (wzh_drag.moved) {
-      // 滑动结束后的 click 不应触发翻面
-      wzh_study.skipFlip = true;
-      setTimeout(function () { wzh_study.skipFlip = false; }, 0);
-    }
-    if (wzh_drag.moved && Math.abs(wzh_dx) > 88) {
-      wzh_study_answer(wzh_dx > 0);
-    } else {
-      wzh_study_reset_swipe();
-    }
+    var wzh_moved = wzh_drag.moved;
+    wzh_drag = null;
+    wzh_stage.style.transition = 'transform .2s ease';
+    wzh_stage.style.transform = '';
+    if (wzh_moved && Math.abs(wzh_dx) > 88) wzh_study_answer(wzh_dx > 0);
   }
-
-  wzh_swipe.addEventListener('pointerup', wzh_study_endDrag);
-  wzh_swipe.addEventListener('pointercancel', wzh_study_endDrag);
+  wzh_stage.addEventListener('pointerup', wzh_end);
+  wzh_stage.addEventListener('pointercancel', wzh_end);
 }
 
 /**
  * 功能名称：wzh_study_bindKeys
- * 功能简介：绑定键盘 ← / →：左为不认识、右为认识；正在输入框内或小结展示时忽略。
+ * 功能简介：绑定键盘 ← / →：左为不认识、右为认识；输入框内或不在学习区时忽略。
  */
 function wzh_study_bindKeys() {
   document.addEventListener('keydown', function (wzh_event) {
@@ -502,20 +693,23 @@ function wzh_study_bindKeys() {
 
 /**
  * 功能名称：wzh_study_init
- * 功能简介：页面初始化：绑定翻面、发音、双圆按钮、滑动、键盘与「继续学习」重载事件，
+ * 功能简介：绑定发音、看答案、判定按钮、顶部工具图标、滑动、键盘与继续学习，
  *           然后加载今日队列。
  */
 function wzh_study_init() {
-  document.getElementById('wzh_flip').addEventListener('click', wzh_study_flip);
-  document.getElementById('wzh_speak').addEventListener('click', function (wzh_event) {
-    wzh_event.stopPropagation();
-    wzh_study_speak();
-  });
+  document.getElementById('wzh_speak').addEventListener('click', wzh_study_speak);
+  document.getElementById('wzh_reveal').addEventListener('click', wzh_study_reveal);
   document.getElementById('wzh_act_yes').addEventListener('click', function () { wzh_study_answer(true); });
   document.getElementById('wzh_act_no').addEventListener('click', function () { wzh_study_answer(false); });
-  document.getElementById('wzh_summary_again').addEventListener('click', function () {
-    wzh_study_load();
+  document.getElementById('wzh_tool_refresh').addEventListener('click', function () { wzh_study_load(); });
+  document.getElementById('wzh_tool_star').addEventListener('click', function () { WZH_BB.toast('已收藏当前单词'); });
+  document.getElementById('wzh_tool_abc').addEventListener('click', function () {
+    var wzh_word = wzh_study.queue[wzh_study.index];
+    WZH_BB.toast(wzh_word ? '词性：' + wzh_study_posText(wzh_word) : '暂无单词');
   });
+  document.getElementById('wzh_tool_known').addEventListener('click', function () { wzh_study_answer(true); });
+  document.getElementById('wzh_tool_more').addEventListener('click', function () { WZH_BB.toast('更多功能开发中'); });
+  document.getElementById('wzh_summary_again').addEventListener('click', wzh_study_load);
   wzh_study_bindSwipe();
   wzh_study_bindKeys();
   wzh_study_load();

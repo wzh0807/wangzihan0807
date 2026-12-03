@@ -5,134 +5,399 @@
   作者：王子涵
   建立时间：2026-12-03
   使用模型：DeepSeek-V4.1-Flash
-  功能名称：词书墙页
-  功能简介：两列渐变封面展示全部词书及学习进度，点击进入词书详情。
+  功能名称：词书列表页（浅色）
+  功能简介：按参考截图还原词书页：顶部返回与标题、搜索框、分类标签、
+             筛选胶囊与书单列表，支持搜索、分类与筛选联动。
 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0d1014">
+<meta name="theme-color" content="#ffffff">
 <title>词书 · 不背单词</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d1014'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ffffff'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%23ff7a1a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/wzh_bb.css">
+<style>
+  /* 词书页浅色主题 */
+  body.wzh_light_books {
+    color: #1a1a1a;
+    background: #ffffff;
+  }
+  .wzh_light_books .wzh_app {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 0 16px 34px;
+    background: #ffffff;
+  }
+  .wzh_bk_head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 54px;
+  }
+  .wzh_bk_back {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #222;
+    text-decoration: none;
+  }
+  .wzh_bk_title {
+    margin: 0;
+    color: #111;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .wzh_bk_search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    margin-top: 2px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: #f5f5f5;
+    color: #9b9b9b;
+  }
+  .wzh_bk_search input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #222;
+    font-size: 14px;
+  }
+  .wzh_bk_search input::placeholder { color: #a6a6a6; }
+  /* 分类标签 */
+  .wzh_bk_tabs {
+    display: flex;
+    gap: 26px;
+    margin-top: 18px;
+    padding-bottom: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .wzh_bk_tabs::-webkit-scrollbar { display: none; }
+  .wzh_bk_tab {
+    position: relative;
+    flex: 0 0 auto;
+    border: 0;
+    padding: 0 0 9px;
+    background: none;
+    color: #7d7d7d;
+    font-size: 15px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .wzh_bk_tab.wzh_is_active {
+    color: #111;
+    font-weight: 700;
+  }
+  .wzh_bk_tab.wzh_is_active::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 20px;
+    height: 3px;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    background: #111;
+  }
+  .wzh_bk_new {
+    position: absolute;
+    top: -8px;
+    right: -16px;
+    padding: 1px 3px;
+    border-radius: 3px;
+    background: #ff7a1a;
+    color: #fff;
+    font-size: 8px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  /* 筛选胶囊 */
+  .wzh_bk_filters {
+    display: flex;
+    gap: 10px;
+    margin: 16px 0 6px;
+  }
+  .wzh_bk_filter {
+    min-width: 56px;
+    padding: 6px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: #f2f2f2;
+    color: #8a8a8a;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .wzh_bk_filter.wzh_is_active {
+    background: #ff7a1a;
+    color: #fff;
+    font-weight: 600;
+  }
+  /* 书单 */
+  .wzh_bk_list {
+    margin-top: 6px;
+  }
+  .wzh_bk_item {
+    display: flex;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid #f1f1f1;
+    text-decoration: none;
+    color: inherit;
+  }
+  .wzh_bk_cover {
+    flex: 0 0 58px;
+    height: 58px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 4px;
+  }
+  .wzh_bk_cover svg {
+    width: 34px;
+    height: 34px;
+    opacity: 0.9;
+  }
+  .wzh_bk_info {
+    flex: 1;
+    min-width: 0;
+  }
+  .wzh_bk_name_row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .wzh_bk_name {
+    margin: 0;
+    color: #111;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .wzh_bk_studying {
+    flex: 0 0 auto;
+    color: #ff7a1a;
+    font-size: 11px;
+  }
+  .wzh_bk_desc {
+    margin: 4px 0 0;
+    color: #9a9a9a;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wzh_bk_count {
+    margin: 6px 0 0;
+    color: #9a9a9a;
+    font-size: 12px;
+  }
+  .wzh_bk_foot {
+    margin: 30px 0 0;
+    text-align: center;
+    color: #b0b0b0;
+    font-size: 13px;
+  }
+  .wzh_bk_empty {
+    margin: 26px 0;
+    text-align: center;
+    color: #b0b0b0;
+    font-size: 13px;
+  }
+</style>
 </head>
-<body class="wzh_body" data-tab="books">
+<body class="wzh_body wzh_light_books" data-tab="none">
 <div class="wzh_app">
 
-  <header class="wzh_page_head">
-    <div>
-      <p class="wzh_eyebrow">Library</p>
-      <h1 class="wzh_page_title">词书</h1>
-      <p class="wzh_page_sub" id="wzh_books_sub">正在加载词书…</p>
-    </div>
+  <header class="wzh_bk_head">
+    <a class="wzh_bk_back" href="index.html" aria-label="返回今日">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 5 8 12l7 7"/>
+      </svg>
+    </a>
+    <h1 class="wzh_bk_title">词书</h1>
   </header>
 
-  <main>
-    <div class="wzh_books_grid" id="wzh_books_grid"></div>
+  <label class="wzh_bk_search">
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.2 4.2"/>
+    </svg>
+    <input id="wzh_bk_search" type="search" placeholder="输入词书名称搜索" autocomplete="off">
+  </label>
 
-    <section class="wzh_card wzh_empty wzh_hidden" id="wzh_books_empty">
-      <div class="wzh_empty_icon">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/>
-        </svg>
-      </div>
-      <h2 class="wzh_empty_title" id="wzh_books_empty_title">暂时没有词书</h2>
-      <p class="wzh_empty_sub" id="wzh_books_empty_sub">请确认后端与数据库已初始化</p>
-    </section>
-  </main>
+  <nav class="wzh_bk_tabs" id="wzh_bk_tabs">
+    <button class="wzh_bk_tab wzh_is_active" type="button" data-cat="mine">我的</button>
+    <button class="wzh_bk_tab" type="button" data-cat="university">大学</button>
+    <button class="wzh_bk_tab" type="button" data-cat="high">高中</button>
+    <button class="wzh_bk_tab" type="button" data-cat="middle">初中</button>
+    <button class="wzh_bk_tab" type="button" data-cat="primary">小学</button>
+    <button class="wzh_bk_tab" type="button" data-cat="phrase">词组<span class="wzh_bk_new">NEW</span></button>
+    <button class="wzh_bk_tab" type="button" data-cat="abroad">留学</button>
+    <button class="wzh_bk_tab" type="button" data-cat="other">其他</button>
+  </nav>
+
+  <div class="wzh_bk_filters" id="wzh_bk_filters">
+    <button class="wzh_bk_filter wzh_is_active" type="button" data-filter="all">全部</button>
+    <button class="wzh_bk_filter" type="button" data-filter="learned">学过</button>
+    <button class="wzh_bk_filter" type="button" data-filter="custom">自制</button>
+    <button class="wzh_bk_filter" type="button" data-filter="bought">已购</button>
+  </div>
+
+  <main class="wzh_bk_list" id="wzh_bk_list"></main>
+  <p class="wzh_bk_foot">没有找到想学的词书？</p>
 </div>
 
-<script src="js/wzh_bb_api.js?v=20261203a"></script>
-<script src="js/wzh_bb_layout.js?v=20261203a"></script>
+<script src="js/wzh_bb_api.js?v=20261203b"></script>
 <script>
+// 词书页状态：全量列表、当前分类、当前筛选、搜索关键字
+var wzh_bk = { list: [], cat: 'mine', filter: 'all', keyword: '' };
+
 /**
- * 功能名称：wzh_books_color
- * 功能简介：校验接口返回的十六进制颜色，非法时回退默认青绿或深绿，避免样式注入。
+ * 功能名称：wzh_bk_svg
+ * 功能简介：返回封面内的白色书本装饰图标（内联 SVG，不依赖图片）。
  */
-function wzh_books_color(wzh_value, wzh_fallback) {
+function wzh_bk_svg() {
+  return '<svg viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M18 74V30a6 6 0 0 1 6-6h18v50H24a6 6 0 0 1-6-6z"/>' +
+    '<path d="M42 24h16a6 6 0 0 1 6 6v44H42z"/>' +
+    '<path d="M26 36h10"/><path d="M26 44h10"/><path d="M48 36h8"/></svg>';
+}
+
+/**
+ * 功能名称：wzh_bk_color
+ * 功能简介：校验十六进制颜色，非法时回退默认橙色，避免样式注入。
+ */
+function wzh_bk_color(wzh_value, wzh_fallback) {
   return /^#[0-9a-fA-F]{3,8}$/.test(String(wzh_value || '')) ? wzh_value : wzh_fallback;
 }
 
 /**
- * 功能名称：wzh_books_svg
- * 功能简介：返回封面角落的内联书本 SVG 装饰（白色描边、半透明），不依赖任何图片资源。
+ * 功能名称：wzh_bk_matchCat
+ * 功能简介：判断词书是否属于当前分类；「我的」显示全部，其余按 level/tag 关键字匹配。
  */
-function wzh_books_svg() {
-  return '<svg class="wzh_book_svg" viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M18 74V30a6 6 0 0 1 6-6h18v50H24a6 6 0 0 1-6-6z"/>' +
-    '<path d="M42 24h16a6 6 0 0 1 6 6v44H42z"/>' +
-    '<path d="M64 34l13 4a5 5 0 0 1 3.4 6.2l-9 30.6-13-4z"/>' +
-    '<path d="M26 36h10"/><path d="M26 44h10"/><path d="M48 36h8"/>' +
-    '</svg>';
+function wzh_bk_matchCat(wzh_book) {
+  if (wzh_bk.cat === 'mine') return true;
+  var wzh_text = String(wzh_book.level || '') + ' ' + String(wzh_book.tag || '');
+  if (wzh_bk.cat === 'university') return /考研|四级|六级|CET|TEM/.test(wzh_text);
+  if (wzh_bk.cat === 'high') return /高考/.test(wzh_text);
+  if (wzh_bk.cat === 'middle') return /中考/.test(wzh_text);
+  if (wzh_bk.cat === 'primary') return /入门|口语/.test(wzh_text);
+  if (wzh_bk.cat === 'abroad') return /雅思|托福|IELTS|TOEFL|GRE|留学/.test(wzh_text);
+  if (wzh_bk.cat === 'phrase') return false;
+  return /职场|商务/.test(wzh_text);
 }
 
 /**
- * 功能名称：wzh_books_render
- * 功能简介：渲染两列词书卡片：渐变封面、级别标签、书名、词数、进度条与已学/总数；
- *           卡片链接到 book.html?id=词书 id。
+ * 功能名称：wzh_bk_apply
+ * 功能简介：按分类、筛选与搜索词过滤列表并重绘；无结果时显示「没有找到想学的词书？」。
  */
-function wzh_books_render(wzh_list) {
-  var wzh_grid = document.getElementById('wzh_books_grid');
-  var wzh_empty = document.getElementById('wzh_books_empty');
+function wzh_bk_apply() {
+  var wzh_keyword = wzh_bk.keyword.trim().toLowerCase();
+  var wzh_list = wzh_bk.list.filter(function (wzh_book) {
+    if (!wzh_bk_matchCat(wzh_book)) return false;
+    if (wzh_bk.filter === 'custom' || wzh_bk.filter === 'bought') return false;
+    if (wzh_bk.filter === 'learned' && !Number(wzh_book.learned || 0)) return false;
+    if (wzh_keyword) {
+      var wzh_hay = (String(wzh_book.name || '') + ' ' + String(wzh_book.description || '')).toLowerCase();
+      if (wzh_hay.indexOf(wzh_keyword) < 0) return false;
+    }
+    return true;
+  });
+  wzh_bk_render(wzh_list);
+}
 
+/**
+ * 功能名称：wzh_bk_render
+ * 功能简介：渲染书单列表：左侧渐变封面、右侧书名/描述/词数，有进度的显示「正在学习」。
+ */
+function wzh_bk_render(wzh_list) {
+  var wzh_box = document.getElementById('wzh_bk_list');
   if (!wzh_list.length) {
-    wzh_empty.classList.remove('wzh_hidden');
-    document.getElementById('wzh_books_sub').textContent = '暂时没有词书';
+    wzh_box.innerHTML = '';
     return;
   }
-
-  var wzh_totalWords = 0;
-  wzh_grid.innerHTML = wzh_list.map(function (wzh_book) {
-    var wzh_total = Number(wzh_book.totalWords || 0);
+  wzh_box.innerHTML = wzh_list.map(function (wzh_book) {
+    var wzh_start = wzh_bk_color(wzh_book.coverStart, '#ff8a3d');
+    var wzh_end = wzh_bk_color(wzh_book.coverEnd, '#e2501e');
     var wzh_learned = Number(wzh_book.learned || 0);
-    wzh_totalWords += wzh_total;
-    var wzh_percent = wzh_total ? Math.min(100, Math.round(wzh_learned / wzh_total * 100)) : 0;
-    var wzh_start = wzh_books_color(wzh_book.coverStart, '#3ddc97');
-    var wzh_end = wzh_books_color(wzh_book.coverEnd, '#167a5b');
-    return '<a class="wzh_book" href="book.html?id=' + encodeURIComponent(wzh_book.id) + '">' +
-      '<div class="wzh_book_cover" style="background:linear-gradient(150deg,' + wzh_start + ' 0%,' + wzh_end + ' 100%)">' +
-        wzh_books_svg() +
-        '<span class="wzh_book_level">' + WZH_BB.escape(wzh_book.level || wzh_book.tag || '') + '</span>' +
-        '<div class="wzh_book_cover_foot">' +
-          '<p class="wzh_book_name">' + WZH_BB.escape(wzh_book.name || '') + '</p>' +
-          '<p class="wzh_book_words">' + wzh_total + ' words</p>' +
-        '</div>' +
-      '</div>' +
-      '<div class="wzh_book_meta">' +
-        '<div class="wzh_book_progress_text"><span>已学 <b>' + wzh_learned + '</b> / ' + wzh_total + '</span>' +
-          '<span>' + wzh_percent + '%</span></div>' +
-        '<div class="wzh_bar wzh_book_bar"><i style="width:' + wzh_percent + '%"></i></div>' +
-      '</div>' +
-    '</a>';
+    return '<a class="wzh_bk_item" href="book.html?id=' + encodeURIComponent(wzh_book.id) + '">' +
+      '<span class="wzh_bk_cover" style="background:linear-gradient(155deg,' + wzh_start + ' 0%,' + wzh_end + ' 100%)">' + wzh_bk_svg() + '</span>' +
+      '<span class="wzh_bk_info">' +
+        '<span class="wzh_bk_name_row">' +
+          '<span class="wzh_bk_name">' + WZH_BB.escape(wzh_book.name || '') + '</span>' +
+          (wzh_learned ? '<span class="wzh_bk_studying">正在学习</span>' : '') +
+        '</span>' +
+        '<p class="wzh_bk_desc">' + WZH_BB.escape(wzh_book.description || wzh_book.tag || '') + '</p>' +
+        '<p class="wzh_bk_count">' + Number(wzh_book.totalWords || 0) + ' 词</p>' +
+      '</span></a>';
   }).join('');
-
-  document.getElementById('wzh_books_sub').textContent =
-    '共 ' + wzh_list.length + ' 本词书 · ' + wzh_totalWords + ' 个单词';
 }
 
 /**
- * 功能名称：wzh_books_load
- * 功能简介：请求 /books 获取全部词书与进度并渲染；未登录跳登录，失败提示并显示空态。
+ * 功能名称：wzh_bk_load
+ * 功能简介：请求 /books 拉取全部词书，保存到状态后按当前条件渲染；失败显示空态。
  */
-async function wzh_books_load() {
+async function wzh_bk_load() {
   if (!WZH_BB.isLogin()) {
     WZH_BB.goLogin();
     return;
   }
   try {
     var wzh_res = await WZH_BB.get('/books');
-    var wzh_list = (wzh_res.data && wzh_res.data.list) || [];
-    console.log('[wzh_books] 词书列表', wzh_list);
-    wzh_books_render(wzh_list);
+    wzh_bk.list = (wzh_res.data && wzh_res.data.list) || [];
+    console.log('[wzh_books] 词书列表', wzh_bk.list);
+    wzh_bk_apply();
   } catch (wzh_err) {
     console.error('[wzh_books] 加载失败', wzh_err);
-    document.getElementById('wzh_books_empty_title').textContent = '词书加载失败';
-    document.getElementById('wzh_books_empty_sub').textContent = wzh_err.message || '请稍后重试';
-    document.getElementById('wzh_books_empty').classList.remove('wzh_hidden');
-    document.getElementById('wzh_books_sub').textContent = '加载失败';
+    WZH_BB.toast('词书加载失败：' + (wzh_err.message || '请稍后重试'), 'error');
   }
 }
 
-wzh_books_load();
+/**
+ * 功能名称：wzh_bk_bind
+ * 功能简介：绑定搜索输入、分类标签与筛选胶囊的点击，更新状态后重新过滤渲染。
+ */
+function wzh_bk_bind() {
+  document.getElementById('wzh_bk_search').addEventListener('input', function (wzh_event) {
+    wzh_bk.keyword = wzh_event.target.value || '';
+    wzh_bk_apply();
+  });
+  document.getElementById('wzh_bk_tabs').addEventListener('click', function (wzh_event) {
+    var wzh_btn = wzh_event.target.closest('.wzh_bk_tab');
+    if (!wzh_btn) return;
+    wzh_bk.cat = wzh_btn.getAttribute('data-cat');
+    Array.prototype.forEach.call(document.querySelectorAll('.wzh_bk_tab'), function (wzh_el) {
+      wzh_el.classList.toggle('wzh_is_active', wzh_el === wzh_btn);
+    });
+    wzh_bk_apply();
+  });
+  document.getElementById('wzh_bk_filters').addEventListener('click', function (wzh_event) {
+    var wzh_btn = wzh_event.target.closest('.wzh_bk_filter');
+    if (!wzh_btn) return;
+    wzh_bk.filter = wzh_btn.getAttribute('data-filter');
+    Array.prototype.forEach.call(document.querySelectorAll('.wzh_bk_filter'), function (wzh_el) {
+      wzh_el.classList.toggle('wzh_is_active', wzh_el === wzh_btn);
+    });
+    wzh_bk_apply();
+  });
+}
+
+wzh_bk_bind();
+wzh_bk_load();
 </script>
 </body>
 </html>

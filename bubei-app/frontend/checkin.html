@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  作者：王子涵
+  建立时间：2026-12-03
+  使用模型：DeepSeek-V4.1-Flash
+  功能名称：签到日历页（浅色）
+  功能简介：按参考截图还原签到日历：月份切换、周一到周日的日期网格、
+             有记录日期的小圆点、签到按钮与连续/累计签到统计。
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>签到日历 · 不背单词</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ffffff'/%3E%3Cpath d='M8 10h16v14H8z' fill='none' stroke='%23222' stroke-width='2'/%3E%3Cpath d='m12 17 3 3 5-6' fill='none' stroke='%23222' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/wzh_bb.css">
+<style>
+  body.wzh_light_checkin {
+    color: #1a1a1a;
+    background: #ffffff;
+  }
+  .wzh_light_checkin .wzh_app {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 0 16px 40px;
+    background: #ffffff;
+  }
+  .wzh_ck_head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 54px;
+  }
+  .wzh_ck_back {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #222;
+    text-decoration: none;
+  }
+  .wzh_ck_title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  /* 日历卡片 */
+  .wzh_ck_card {
+    margin-top: 8px;
+    padding: 22px 16px 24px;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.07);
+  }
+  .wzh_ck_month {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 34px;
+    padding: 6px 0 20px;
+  }
+  .wzh_ck_arrow {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    background: none;
+    color: #9a9a9a;
+    cursor: pointer;
+  }
+  .wzh_ck_month_label {
+    color: #1c1c1c;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .wzh_ck_week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    color: #b3b3b3;
+    font-size: 10px;
+    letter-spacing: 0.4px;
+    text-align: center;
+  }
+  .wzh_ck_days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 12px;
+    margin-top: 12px;
+  }
+  .wzh_ck_day {
+    position: relative;
+    height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #dcdcdc;
+    font-size: 14px;
+  }
+  .wzh_ck_day.wzh_has_record {
+    color: #1c1c1c;
+    font-weight: 700;
+  }
+  .wzh_ck_day.wzh_is_today {
+    border-radius: 9px;
+    background: #ececec;
+  }
+  .wzh_ck_day_dot {
+    width: 3px;
+    height: 3px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: #cfcfcf;
+  }
+  .wzh_ck_day_seal {
+    margin-top: 2px;
+    color: #5b5b5b;
+  }
+  .wzh_ck_btn_row {
+    display: flex;
+    justify-content: center;
+    padding: 26px 0 6px;
+  }
+  .wzh_ck_btn {
+    min-width: 96px;
+    padding: 9px 26px;
+    border: 1px solid #dcdcdc;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #2b2b2b;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .wzh_ck_btn:disabled {
+    color: #b5b5b5;
+    cursor: default;
+  }
+  /* 统计 */
+  .wzh_ck_stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 34px;
+  }
+  .wzh_ck_stat {
+    text-align: center;
+  }
+  .wzh_ck_stat_label {
+    display: block;
+    color: #8f8f8f;
+    font-size: 12px;
+  }
+  .wzh_ck_stat_num {
+    display: block;
+    margin-top: 6px;
+    color: #111;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .wzh_ck_stat_num small {
+    font-size: 13px;
+    font-weight: 400;
+    color: #333;
+  }
+</style>
+</head>
+<body class="wzh_body wzh_light_checkin" data-tab="none">
+<div class="wzh_app">
+
+  <header class="wzh_ck_head">
+    <a class="wzh_ck_back" href="me.html" aria-label="返回我的">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 5 8 12l7 7"/>
+      </svg>
+    </a>
+    <h1 class="wzh_ck_title">签到日历</h1>
+  </header>
+
+  <section class="wzh_ck_card">
+    <div class="wzh_ck_month">
+      <button class="wzh_ck_arrow" id="wzh_ck_prev" type="button" aria-label="上个月">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+      </button>
+      <span class="wzh_ck_month_label" id="wzh_ck_month">2026年12月</span>
+      <button class="wzh_ck_arrow" id="wzh_ck_next" type="button" aria-label="下个月">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <div class="wzh_ck_week">
+      <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+    </div>
+    <div class="wzh_ck_days" id="wzh_ck_days"></div>
+
+    <div class="wzh_ck_btn_row">
+      <button class="wzh_ck_btn" id="wzh_ck_btn" type="button">签到</button>
+    </div>
+  </section>
+
+  <section class="wzh_ck_stats">
+    <div class="wzh_ck_stat">
+      <span class="wzh_ck_stat_label">连续签到</span>
+      <span class="wzh_ck_stat_num"><b id="wzh_ck_streak">0</b><small> 天</small></span>
+    </div>
+    <div class="wzh_ck_stat">
+      <span class="wzh_ck_stat_label">累计签到</span>
+      <span class="wzh_ck_stat_num"><b id="wzh_ck_total">0</b><small> 天</small></span>
+    </div>
+  </section>
+</div>
+
+<script src="js/wzh_bb_api.js?v=20261203b"></script>
+<script>
+// 签到页状态：当前月份、当月日历数据、统计信息
+var wzh_ck = { month: '', days: [], stats: null };
+
+/**
+ * 功能名称：wzh_ck_monthText
+ * 功能简介：把 YYYY-MM 转成「2026年12月」显示文本。
+ */
+function wzh_ck_monthText(wzh_month) {
+  var wzh_parts = String(wzh_month).split('-');
+  return wzh_parts[0] + '年' + Number(wzh_parts[1]) + '月';
+}
+
+/**
+ * 功能名称：wzh_ck_shift
+ * 功能简介：把 YYYY-MM 向前或向后平移一个月，返回新的月份字符串。
+ */
+function wzh_ck_shift(wzh_month, wzh_delta) {
+  var wzh_parts = String(wzh_month).split('-');
+  var wzh_date = new Date(Number(wzh_parts[0]), Number(wzh_parts[1]) - 1 + wzh_delta, 1);
+  var wzh_m = wzh_date.getMonth() + 1;
+  return wzh_date.getFullYear() + '-' + (wzh_m < 10 ? '0' + wzh_m : wzh_m);
+}
+
+/**
+ * 功能名称：wzh_ck_render
+ * 功能简介：渲染当月日历：按周一开头补齐空格，有学习记录的日期加深并加点，
+ *           今天用灰底方块与签到印章标记。
+ */
+function wzh_ck_render() {
+  document.getElementById('wzh_ck_month').textContent = wzh_ck_monthText(wzh_ck.month);
+  var wzh_parts = wzh_ck.month.split('-');
+  var wzh_weekday = (new Date(Number(wzh_parts[0]), Number(wzh_parts[1]) - 1, 1).getDay() + 6) % 7;
+  var wzh_today = WZH_BB.todayStr();
+  var wzh_html = '';
+  for (var wzh_i = 0; wzh_i < wzh_weekday; wzh_i++) wzh_html += '<span></span>';
+  wzh_ck.days.forEach(function (wzh_day) {
+    var wzh_total = Number(wzh_day.newCount || 0) + Number(wzh_day.reviewCount || 0);
+    var wzh_cls = 'wzh_ck_day' + (wzh_total > 0 ? ' wzh_has_record' : '');
+    if (wzh_day.date === wzh_today) wzh_cls += ' wzh_is_today';
+    var wzh_num = Number(String(wzh_day.date).slice(-2));
+    wzh_html += '<span class="' + wzh_cls + '" title="' + wzh_day.date + '">' + wzh_num +
+      (wzh_day.date === wzh_today
+        ? '<svg class="wzh_ck_day_seal" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-3.4L6 20z"/><path d="m9.5 11 2 2 3.5-4"/></svg>'
+        : (wzh_total > 0 ? '<i class="wzh_ck_day_dot"></i>' : '')) +
+      '</span>';
+  });
+  document.getElementById('wzh_ck_days').innerHTML = wzh_html;
+}
+
+/**
+ * 功能名称：wzh_ck_statsRender
+ * 功能简介：写入连续签到与累计签到天数，并按是否已签到更新按钮状态。
+ */
+function wzh_ck_statsRender() {
+  var wzh_stats = wzh_ck.stats || {};
+  document.getElementById('wzh_ck_streak').textContent = String(wzh_stats.streak || 0);
+  document.getElementById('wzh_ck_total').textContent = String(wzh_stats.totalCheckin || 0);
+  var wzh_btn = document.getElementById('wzh_ck_btn');
+  if (wzh_stats.checkedToday) {
+    wzh_btn.textContent = '今日已签到';
+    wzh_btn.disabled = true;
+  } else {
+    wzh_btn.textContent = '签到';
+    wzh_btn.disabled = false;
+  }
+}
+
+/**
+ * 功能名称：wzh_ck_load
+ * 功能简介：拉取统计与当月日历并渲染；未登录时跳转登录页。
+ */
+async function wzh_ck_load() {
+  if (!WZH_BB.isLogin()) {
+    WZH_BB.goLogin();
+    return;
+  }
+  try {
+    var wzh_res = await Promise.all([
+      WZH_BB.get('/me/stats'),
+      WZH_BB.get('/me/calendar?month=' + wzh_ck.month)
+    ]);
+    wzh_ck.stats = wzh_res[0].data || {};
+    wzh_ck.days = (wzh_res[1].data && wzh_res[1].data.days) || [];
+    wzh_ck_render();
+    wzh_ck_statsRender();
+  } catch (wzh_err) {
+    console.error('[wzh_checkin] 加载失败', wzh_err);
+    WZH_BB.toast('签到日历加载失败：' + (wzh_err.message || '请稍后重试'), 'error');
+  }
+}
+
+/**
+ * 功能名称：wzh_ck_sign
+ * 功能简介：提交今日签到，成功后更新统计与按钮状态，并刷新当月日历。
+ */
+async function wzh_ck_sign() {
+  var wzh_btn = document.getElementById('wzh_ck_btn');
+  if (wzh_btn.disabled) return;
+  wzh_btn.disabled = true;
+  try {
+    var wzh_res = await WZH_BB.post('/checkin', {});
+    var wzh_data = wzh_res.data || {};
+    wzh_ck.stats = wzh_ck.stats || {};
+    wzh_ck.stats.streak = wzh_data.streak;
+    wzh_ck.stats.totalCheckin = wzh_data.totalCheckin;
+    wzh_ck.stats.checkedToday = true;
+    wzh_ck_statsRender();
+    var wzh_cal = await WZH_BB.get('/me/calendar?month=' + wzh_ck.month);
+    wzh_ck.days = (wzh_cal.data && wzh_cal.data.days) || [];
+    wzh_ck_render();
+    WZH_BB.toast('签到成功，已连续 ' + wzh_data.streak + ' 天');
+  } catch (wzh_err) {
+    console.error('[wzh_checkin] 签到失败', wzh_err);
+    wzh_btn.disabled = false;
+    WZH_BB.toast(wzh_err.message || '签到失败', 'error');
+  }
+}
+
+/**
+ * 功能名称：wzh_ck_init
+ * 功能简介：初始化当前月份，绑定月份切换与签到按钮，然后加载数据。
+ */
+function wzh_ck_init() {
+  var wzh_now = new Date();
+  var wzh_m = wzh_now.getMonth() + 1;
+  wzh_ck.month = wzh_now.getFullYear() + '-' + (wzh_m < 10 ? '0' + wzh_m : wzh_m);
+  document.getElementById('wzh_ck_prev').addEventListener('click', function () {
+    wzh_ck.month = wzh_ck_shift(wzh_ck.month, -1);
+    wzh_ck_load();
+  });
+  document.getElementById('wzh_ck_next').addEventListener('click', function () {
+    wzh_ck.month = wzh_ck_shift(wzh_ck.month, 1);
+    wzh_ck_load();
+  });
+  document.getElementById('wzh_ck_btn').addEventListener('click', wzh_ck_sign);
+  wzh_ck_load();
+}
+
+wzh_ck_init();
+</script>
+</body>
+</html>
