@@ -26,9 +26,18 @@
     max-width: 430px;
     min-height: 100vh;
     margin: 0 auto;
-    padding: 0 16px 34px;
+    padding: 0 16px 96px;
     background: #ffffff;
   }
+  /* 浅色页面中的底部 Tab：白底、深灰图标、选中为黑色 */
+  body.wzh_light_books .wzh_tabbar {
+    background: rgba(255, 255, 255, 0.97);
+    border-top-color: #ededed;
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.05);
+  }
+  body.wzh_light_books .wzh_tab { color: #a0a0a0; }
+  body.wzh_light_books .wzh_tab.wzh_is_active { color: #141414; }
+  body.wzh_light_books .wzh_tab.wzh_is_active svg { filter: none; }
   .wzh_bk_head {
     position: relative;
     display: flex;
@@ -220,7 +229,7 @@
   }
 </style>
 </head>
-<body class="wzh_body wzh_light_books" data-tab="none">
+<body class="wzh_body wzh_light_books" data-tab="books">
 <div class="wzh_app">
 
   <header class="wzh_bk_head">
@@ -262,6 +271,7 @@
 </div>
 
 <script src="js/wzh_bb_api.js?v=20261203b"></script>
+<script src="js/wzh_bb_layout.js?v=20261203c"></script>
 <script>
 // 词书页状态：全量列表、当前分类、当前筛选、搜索关键字
 var wzh_bk = { list: [], cat: 'mine', filter: 'all', keyword: '' };
