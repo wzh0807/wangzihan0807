@@ -207,6 +207,49 @@
   }
 
   /**
+   * 功能名称：wzh_modal
+   * 功能简介：打开通用弹层：首次调用时创建遮罩与弹层 DOM，写入标题与 HTML 内容；
+   *           点击遮罩、关闭按钮或按 Esc 关闭，页面无需各自实现弹层。
+   */
+  function wzh_modal(wzh_title, wzh_html) {
+    var wzh_root = document.getElementById('wzh_modal_root');
+    if (!wzh_root) {
+      wzh_root = document.createElement('div');
+      wzh_root.id = 'wzh_modal_root';
+      wzh_root.className = 'wzh_modal';
+      wzh_root.innerHTML =
+        '<div class="wzh_modal_box" role="dialog" aria-modal="true">' +
+          '<div class="wzh_modal_head">' +
+            '<strong class="wzh_modal_title"></strong>' +
+            '<button class="wzh_modal_close" type="button" aria-label="关闭">×</button>' +
+          '</div>' +
+          '<div class="wzh_modal_body"></div>' +
+        '</div>';
+      document.body.appendChild(wzh_root);
+      wzh_root.addEventListener('click', function (wzh_event) {
+        if (wzh_event.target === wzh_root) wzh_closeModal();
+      });
+      wzh_root.querySelector('.wzh_modal_close').addEventListener('click', wzh_closeModal);
+      document.addEventListener('keydown', function (wzh_event) {
+        if (wzh_event.key === 'Escape') wzh_closeModal();
+      });
+    }
+    wzh_root.querySelector('.wzh_modal_title').textContent = wzh_title || '';
+    wzh_root.querySelector('.wzh_modal_body').innerHTML = wzh_html || '';
+    void wzh_root.offsetWidth;
+    wzh_root.classList.add('wzh_is_open');
+  }
+
+  /**
+   * 功能名称：wzh_closeModal
+   * 功能简介：关闭通用弹层（移除 wzh_is_open），弹层不存在时静默忽略。
+   */
+  function wzh_closeModal() {
+    var wzh_root = document.getElementById('wzh_modal_root');
+    if (wzh_root) wzh_root.classList.remove('wzh_is_open');
+  }
+
+  /**
    * 功能名称：wzh_escape
    * 功能简介：把字符串中的 & < > " ' 转成 HTML 实体，拼接 innerHTML 时防止注入。
    */
@@ -736,6 +779,61 @@
       };
     }
 
+    /* 单词详情 */
+    if (wzh_method === 'GET' && wzh_clean.indexOf('/words/') === 0) {
+      var wzh_detailId = decodeURIComponent(wzh_clean.slice('/words/'.length));
+      var wzh_detailWord = null;
+      wzh_staticWordData().forEach(function (wzh_word) {
+        if (wzh_word.id === wzh_detailId) wzh_detailWord = wzh_word;
+      });
+      if (!wzh_detailWord) {
+        throw new Error('单词不存在：' + wzh_detailId);
+      }
+      var wzh_detailBook = null;
+      wzh_staticBookData().forEach(function (wzh_book) {
+        if (wzh_book.id === wzh_detailWord.bookId) wzh_detailBook = wzh_book;
+      });
+      var wzh_detailProgress = wzh_state.progress[wzh_detailId] || null;
+      var wzh_detailWrong = wzh_state.wrong[wzh_detailId] || null;
+      var wzh_related = wzh_staticWordData().filter(function (wzh_word) {
+        return wzh_word.bookId === wzh_detailWord.bookId && wzh_word.id !== wzh_detailId;
+      }).slice(0, 6).map(function (wzh_word) {
+        return {
+          id: wzh_word.id,
+          word: wzh_word.word,
+          phonetic: wzh_word.phoneticUs || wzh_word.phoneticUk || '',
+          meaningShort: wzh_word.meaningShort || wzh_word.meaning || ''
+        };
+      });
+      return {
+        word: wzh_staticMapWord(wzh_detailWord),
+        book: wzh_detailBook ? {
+          id: wzh_detailBook.id,
+          name: wzh_detailBook.name,
+          level: wzh_detailBook.level,
+          tag: wzh_detailBook.tag,
+          coverStart: wzh_detailBook.coverStart,
+          coverEnd: wzh_detailBook.coverEnd
+        } : null,
+        progress: wzh_detailProgress ? {
+          stage: Number(wzh_detailProgress.stage || 0),
+          intervalDays: Number(wzh_detailProgress.intervalDays || 0),
+          dueDate: wzh_detailProgress.dueDate || '',
+          status: wzh_detailProgress.status || 'new',
+          correctCount: 0,
+          wrongCount: 0,
+          lastResult: '',
+          lastStudiedAt: ''
+        } : null,
+        wrong: {
+          inWrong: !!wzh_detailWrong,
+          wrongCount: Number((wzh_detailWrong || {}).wrongCount || 0),
+          lastWrongAt: (wzh_detailWrong || {}).lastWrongAt || ''
+        },
+        related: wzh_related
+      };
+    }
+
     /* 学习与复习 */
     if (wzh_method === 'GET' && wzh_clean === '/study/today') {
       var wzh_queue = [];
@@ -969,6 +1067,22 @@
       });
       return { list: wzh_wrongItems };
     }
+    if (wzh_method === 'POST' && wzh_clean.indexOf('/wrong/') === 0) {
+      var wzh_addId = decodeURIComponent(wzh_clean.slice('/wrong/'.length));
+      var wzh_addWord = null;
+      wzh_staticWordData().forEach(function (wzh_word) {
+        if (wzh_word.id === wzh_addId) wzh_addWord = wzh_word;
+      });
+      if (!wzh_addWord) {
+        throw new Error('单词不存在：' + wzh_addId);
+      }
+      var wzh_addRec = wzh_state.wrong[wzh_addId] || { wrongCount: 0, lastWrongAt: '' };
+      wzh_addRec.wrongCount = Number(wzh_addRec.wrongCount || 0) + 1;
+      wzh_addRec.lastWrongAt = wzh_today + ' ' + new Date().toTimeString().slice(0, 8);
+      wzh_state.wrong[wzh_addId] = wzh_addRec;
+      wzh_staticSave(wzh_state);
+      return { inWrong: true, wrongCount: wzh_addRec.wrongCount, lastWrongAt: wzh_addRec.lastWrongAt };
+    }
     if (wzh_method === 'DELETE' && wzh_clean.indexOf('/wrong/') === 0) {
       var wzh_deleteId = decodeURIComponent(wzh_clean.slice('/wrong/'.length));
       var wzh_deleted = !!wzh_state.wrong[wzh_deleteId];
@@ -978,6 +1092,17 @@
     }
 
     /* 打卡与我的 */
+    if (wzh_method === 'GET' && wzh_clean.indexOf('/checkin/') === 0) {
+      var wzh_day = decodeURIComponent(wzh_clean.slice('/checkin/'.length));
+      var wzh_dayRec = wzh_state.checkins[wzh_day] || null;
+      return {
+        date: wzh_day,
+        checked: !!wzh_dayRec,
+        newCount: Number((wzh_dayRec || {}).newCount || 0),
+        reviewCount: Number((wzh_dayRec || {}).reviewCount || 0),
+        words: []
+      };
+    }
     if (wzh_method === 'POST' && wzh_clean === '/checkin') {
       if (!wzh_state.checkins[wzh_today]) {
         wzh_state.checkins[wzh_today] = {
@@ -1003,6 +1128,19 @@
         wzh_month = wzh_monthStr();
       }
       return { month: wzh_month, days: wzh_staticMonthDays(wzh_state, wzh_month) };
+    }
+    if (wzh_method === 'GET' && wzh_clean === '/daily/sentences') {
+      return {
+        list: wzh_staticSentenceData().map(function (wzh_item, wzh_index) {
+          return {
+            id: wzh_index + 1,
+            en: wzh_item.en,
+            cn: wzh_item.cn,
+            author: wzh_item.author,
+            sort: wzh_index + 1
+          };
+        })
+      };
     }
     if (wzh_method === 'GET' && wzh_clean === '/daily/sentence') {
       var wzh_sentences = wzh_staticSentenceData();
@@ -1078,6 +1216,8 @@
     currentFile: wzh_currentFile,
     goLogin: wzh_goLogin,
     toast: wzh_toast,
+    modal: wzh_modal,
+    closeModal: wzh_closeModal,
     escape: wzh_escape,
     qs: wzh_qs,
     todayStr: wzh_todayStr,

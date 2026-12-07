@@ -149,6 +149,23 @@ button, input, select, textarea { font-family: inherit; font-size: 14px; }
 .wzh_ad_stat strong { display: block; margin-top: 6px; font-size: 26px; letter-spacing: -.02em; }
 .wzh_ad_stat em { font-style: normal; color: var(--wzh_ad_main); font-size: 12px; }
 
+/* 统计卡改为按钮后可点击跳转：保持卡片外观并加悬停反馈 */
+.wzh_ad_stat_link {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color .2s ease, transform .16s ease, box-shadow .2s ease;
+}
+
+.wzh_ad_stat_link:hover {
+  border-color: var(--wzh_ad_main);
+  box-shadow: 0 10px 26px rgba(61, 220, 151, .12);
+}
+
+.wzh_ad_stat_link:active { transform: scale(.985); }
+
 /* 图表 */
 .wzh_ad_charts { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-top: 14px; }
 

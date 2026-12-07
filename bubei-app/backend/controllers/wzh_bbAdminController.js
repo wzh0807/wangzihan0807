@@ -49,7 +49,7 @@ async function wzh_dashboard(wzh_req, wzh_res) {
     ' GROUP BY checkin_date ORDER BY checkin_date ASC'
   );
   var wzh_books = await wzh_pool.query(
-    'SELECT b.name, COUNT(w.id) AS total FROM wzh_bb_book b' +
+    'SELECT b.id, b.name, COUNT(w.id) AS total FROM wzh_bb_book b' +
     ' LEFT JOIN wzh_bb_word w ON w.book_id = b.id' +
     ' GROUP BY b.id, b.name ORDER BY total DESC, b.name ASC LIMIT 10'
   );
@@ -68,7 +68,7 @@ async function wzh_dashboard(wzh_req, wzh_res) {
       return { day: wzh_row.day, total: Number(wzh_row.total || 0) };
     }),
     bookWords: wzh_books[0].map(function (wzh_row) {
-      return { name: wzh_row.name, total: Number(wzh_row.total || 0) };
+      return { id: wzh_row.id, name: wzh_row.name, total: Number(wzh_row.total || 0) };
     }),
     levels: wzh_levels[0].map(function (wzh_row) {
       return { level: Number(wzh_row.difficulty), total: Number(wzh_row.total || 0) };

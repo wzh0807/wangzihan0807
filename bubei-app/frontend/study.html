@@ -370,6 +370,7 @@
           <span class="wzh_s2_detail_label">例句</span>
           <p id="wzh_detail_examples">—</p>
           <button class="wzh_s2_ai" id="wzh_ai_explain" type="button">AI 讲解</button>
+          <a class="wzh_s2_ai" id="wzh_detail_link" href="word.html" style="display:inline-block;margin-left:8px;text-decoration:none;">查看单词详情 ›</a>
           <p class="wzh_s2_ai_text wzh_hidden" id="wzh_ai_text"></p>
         </div>
       </div>
@@ -619,6 +620,9 @@ function wzh_study_render() {
       return typeof wzh_e === 'string' ? wzh_e : (wzh_e.en || '') + (wzh_e.cn ? '（' + wzh_e.cn + '）' : '');
     }).join(' ')
     : '暂无例句';
+  // 详情入口：链接到当前单词的详情页
+  document.getElementById('wzh_detail_link').setAttribute('href',
+    'word.html?id=' + encodeURIComponent(wzh_word.id || ''));
 }
 
 /**
@@ -851,7 +855,14 @@ function wzh_study_init() {
     WZH_BB.toast(wzh_word ? '词性：' + wzh_study_posText(wzh_word) : '暂无单词');
   });
   document.getElementById('wzh_tool_known').addEventListener('click', function () { wzh_study_answer(true); });
-  document.getElementById('wzh_tool_more').addEventListener('click', function () { WZH_BB.toast('更多功能开发中'); });
+  document.getElementById('wzh_tool_more').addEventListener('click', function () {
+    var wzh_word = wzh_study.queue[wzh_study.index];
+    if (wzh_word && wzh_word.id) {
+      window.location.href = 'word.html?id=' + encodeURIComponent(wzh_word.id);
+    } else {
+      WZH_BB.toast('暂无可查看的单词');
+    }
+  });
   document.getElementById('wzh_summary_again').addEventListener('click', wzh_study_load);
   wzh_study_bindSwipe();
   wzh_study_bindKeys();

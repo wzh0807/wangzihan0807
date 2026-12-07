@@ -2387,3 +2387,188 @@ body[data-tab="none"] .wzh_app {
 .wzh_book_browse {
   margin: 14px 0 4px;
 }
+
+/* ================= 通用弹层（日期详情 / 成就说明 / 已学汇总） ================= */
+.wzh_modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(3, 6, 9, 0.68);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.wzh_modal.wzh_is_open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.wzh_modal_box {
+  width: 100%;
+  max-width: 360px;
+  max-height: 78vh;
+  overflow: auto;
+  padding: 20px;
+  border-radius: 20px;
+  border: 1px solid var(--wzh_line_strong);
+  background: linear-gradient(160deg, #1a212a 0%, #121820 100%);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+  transform: translateY(12px);
+  transition: transform 0.2s ease;
+}
+
+.wzh_modal.wzh_is_open .wzh_modal_box {
+  transform: translateY(0);
+}
+
+.wzh_modal_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.wzh_modal_title {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--wzh_text);
+}
+
+.wzh_modal_close {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--wzh_line);
+  color: var(--wzh_text_2);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.wzh_modal_body {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--wzh_text_2);
+}
+
+.wzh_modal_stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--wzh_line);
+}
+
+.wzh_modal_stat:last-child {
+  border-bottom: 0;
+}
+
+.wzh_modal_stat b {
+  font-family: var(--wzh_font_en);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--wzh_text);
+}
+
+.wzh_modal_list {
+  margin-top: 6px;
+}
+
+.wzh_modal_word {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--wzh_line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.wzh_modal_word:last-child {
+  border-bottom: 0;
+}
+
+.wzh_modal_word b {
+  flex: 0 0 auto;
+  font-family: var(--wzh_font_en);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--wzh_text);
+}
+
+.wzh_modal_word span {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: 11px;
+  color: var(--wzh_text_3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wzh_modal_empty {
+  padding: 12px 0;
+  color: var(--wzh_text_3);
+  font-size: 12px;
+  text-align: center;
+}
+
+.wzh_modal_link {
+  display: block;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(61, 220, 151, 0.3);
+  background: rgba(61, 220, 151, 0.1);
+  color: var(--wzh_green);
+  font-size: 13px;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* 可点击容器：轻微按下反馈 */
+.wzh_clickable {
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.wzh_clickable:active {
+  transform: scale(0.985);
+}
+
+/* 统计卡改成按钮后保持原有卡片外观 */
+.wzh_stat_link {
+  display: block;
+  width: 100%;
+  color: inherit;
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* 首页小统计与任务行做成链接后保持排版 */
+a.wzh_mini,
+a.wzh_task_row {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* 词书详情单词行可点击 */
+a.wzh_word_row {
+  text-decoration: none;
+  color: inherit;
+}
+
+a.wzh_word_row:active {
+  opacity: 0.72;
+}

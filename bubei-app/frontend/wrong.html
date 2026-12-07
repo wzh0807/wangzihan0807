@@ -68,7 +68,7 @@ function wzh_wrong_render(wzh_list) {
   wzh_box.innerHTML = wzh_list.map(function (wzh_item) {
     var wzh_date = String(wzh_item.lastWrongAt || '').slice(0, 10);
     return '<article class="wzh_card wzh_wrong_item" data-wzh-word-id="' + WZH_BB.escape(wzh_item.wordId) + '">' +
-      '<div class="wzh_wrong_main">' +
+      '<a class="wzh_wrong_main" href="word.html?id=' + encodeURIComponent(wzh_item.wordId) + '">' +
         '<div class="wzh_wrong_word"><b>' + WZH_BB.escape(wzh_item.word) + '</b>' +
           '<span>' + WZH_BB.escape(wzh_item.phonetic || '') + '</span></div>' +
         '<p class="wzh_wrong_meaning">' + WZH_BB.escape(wzh_item.meaning || '') + '</p>' +
@@ -76,7 +76,7 @@ function wzh_wrong_render(wzh_list) {
           '<span class="wzh_wrong_count">错 ' + Number(wzh_item.wrongCount || 0) + ' 次</span>' +
           '<span>' + (wzh_date ? '最近 ' + WZH_BB.escape(wzh_date) : '') + '</span>' +
         '</div>' +
-      '</div>' +
+      '</a>' +
       '<button class="wzh_wrong_del" type="button" data-wzh-del="' + WZH_BB.escape(wzh_item.wordId) + '" aria-label="移出错题本">' +
         '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
           '<path d="M4 7h16"/><path d="M9 7V4.8h6V7"/><path d="M6.5 7l.8 12.2h9.4L17.5 7"/><path d="M10 11v5"/><path d="M14 11v5"/>' +

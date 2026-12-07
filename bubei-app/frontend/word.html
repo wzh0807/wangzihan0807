@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  作者：王子涵
+  建立时间：2026-12-07
+  使用模型：DeepSeek-V4.1-Flash
+  功能名称：单词详情页
+  功能简介：展示单个单词的音标、释义、词根、派生词、例句、学习进度与所属词书，
+             支持发音、AI 讲解、手动加入/移出错题本，并串联同词书的相关单词。
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1014">
+<title>单词详情 · 不背单词</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d1014'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/wzh_bb.css">
+<style>
+  .wzh_wd_hero {
+    position: relative;
+    padding: 26px 22px 22px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background:
+      radial-gradient(130% 120% at 100% -10%, rgba(61, 220, 151, 0.18), transparent 56%),
+      linear-gradient(158deg, #1b232c 0%, #12171d 100%);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
+  }
+  .wzh_wd_pos {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--wzh_green);
+  }
+  .wzh_wd_word {
+    margin-top: 8px;
+    font-family: var(--wzh_font_en);
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #f3f7f5;
+    word-break: break-word;
+  }
+  .wzh_wd_phonetics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .wzh_wd_speak {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--wzh_line_strong);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--wzh_text_2);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .wzh_wd_speak:active { transform: scale(0.97); }
+  .wzh_wd_meaning {
+    margin-top: 16px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #e8eef1;
+  }
+  .wzh_wd_chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .wzh_wd_chip {
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    color: var(--wzh_text_2);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--wzh_line);
+    text-decoration: none;
+  }
+  a.wzh_wd_chip { color: var(--wzh_green); border-color: rgba(61, 220, 151, 0.3); }
+  .wzh_wd_section {
+    margin-top: 16px;
+    padding: 18px;
+  }
+  .wzh_wd_section_title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--wzh_text_3);
+  }
+  .wzh_wd_section_title b {
+    font-family: var(--wzh_font_en);
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--wzh_text);
+  }
+  .wzh_wd_text {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--wzh_text_2);
+  }
+  .wzh_wd_example { margin-top: 10px; }
+  .wzh_wd_example:first-child { margin-top: 0; }
+  .wzh_wd_example_en {
+    font-family: var(--wzh_font_en);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--wzh_text);
+  }
+  .wzh_wd_example_cn {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--wzh_text_3);
+  }
+  .wzh_wd_progress_grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .wzh_wd_prog_item {
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--wzh_line);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .wzh_wd_prog_item span {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--wzh_text_3);
+  }
+  .wzh_wd_prog_item b {
+    display: block;
+    margin-top: 5px;
+    font-family: var(--wzh_font_en);
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--wzh_text);
+  }
+  .wzh_wd_actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .wzh_wd_actions .wzh_btn { flex: 1; }
+  .wzh_wd_ai_text {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border-left: 3px solid var(--wzh_green);
+    background: rgba(61, 220, 151, 0.08);
+    color: var(--wzh_text_2);
+    font-size: 12.5px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
+  .wzh_wd_related { padding: 4px 16px; }
+  .wzh_wd_footer {
+    margin: 22px 0 8px;
+    text-align: center;
+    color: var(--wzh_text_3);
+    font-size: 12px;
+  }
+</style>
+</head>
+<body class="wzh_body" data-tab="books">
+<div class="wzh_app">
+
+  <header class="wzh_topbar">
+    <a class="wzh_icon_btn" id="wzh_wd_back" href="books.html" aria-label="返回">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 5 8 12l7 7"/>
+      </svg>
+    </a>
+    <span class="wzh_topbar_title">单词详情</span>
+  </header>
+
+  <main id="wzh_wd_main">
+    <section class="wzh_wd_hero">
+      <p class="wzh_wd_pos" id="wzh_wd_pos">WORD</p>
+      <h1 class="wzh_wd_word" id="wzh_wd_word">正在加载…</h1>
+      <div class="wzh_wd_phonetics" id="wzh_wd_phonetics"></div>
+      <p class="wzh_wd_meaning" id="wzh_wd_meaning"></p>
+      <div class="wzh_wd_chips" id="wzh_wd_chips"></div>
+    </section>
+
+    <section class="wzh_card wzh_wd_section" id="wzh_wd_progress_card">
+      <div class="wzh_wd_section_title"><b>我的学习进度</b><span>PROGRESS</span></div>
+      <div id="wzh_wd_progress"></div>
+    </section>
+
+    <div class="wzh_wd_actions">
+      <button class="wzh_btn wzh_btn_primary" id="wzh_wd_wrong" type="button">加入错题本</button>
+      <button class="wzh_btn wzh_btn_ghost" id="wzh_wd_ai" type="button">AI 讲解</button>
+    </div>
+    <p class="wzh_wd_ai_text wzh_hidden" id="wzh_wd_ai_text"></p>
+
+    <section class="wzh_card wzh_wd_section">
+      <div class="wzh_wd_section_title"><b>词根词缀</b><span>ROOT</span></div>
+      <p class="wzh_wd_text" id="wzh_wd_root">暂无词根信息</p>
+    </section>
+
+    <section class="wzh_card wzh_wd_section">
+      <div class="wzh_wd_section_title"><b>派生词</b><span>DERIVATIVES</span></div>
+      <p class="wzh_wd_text" id="wzh_wd_derivatives">暂无派生词</p>
+    </section>
+
+    <section class="wzh_card wzh_wd_section">
+      <div class="wzh_wd_section_title"><b>例句</b><span>EXAMPLES</span></div>
+      <div id="wzh_wd_examples"></div>
+    </section>
+
+    <div class="wzh_section_head">
+      <h2 class="wzh_section_title">同词书单词</h2>
+      <span class="wzh_section_more" id="wzh_wd_related_count">0 词</span>
+    </div>
+    <section class="wzh_card wzh_wd_related" id="wzh_wd_related"></section>
+
+    <p class="wzh_wd_footer" id="wzh_wd_footer">数据来自 /api/bb/words/:id</p>
+  </main>
+</div>
+
+<script src="js/wzh_bb_api.js?v=20261207a"></script>
+<script src="js/wzh_bb_layout.js?v=20261203a"></script>
+<script>
+// 单词详情页状态：地址栏 id、当前单词数据
+var wzh_wd = {
+  wordId: WZH_BB.qs('id'),
+  detail: null,
+  busy: false
+};
+
+/**
+ * 功能名称：wzh_wd_posText
+ * 功能简介：把词性数组拼成「v. / n.」形式，空数组时返回 WORD，供词性标签使用。
+ */
+function wzh_wd_posText(wzh_pos) {
+  var wzh_list = Array.isArray(wzh_pos) ? wzh_pos : [];
+  return wzh_list.length ? wzh_list.map(function (wzh_p) { return wzh_p + '.'; }).join(' / ') : 'WORD';
+}
+
+/**
+ * 功能名称：wzh_wd_statusText
+ * 功能简介：把后端进度状态翻译成中文（未学/学习中/复习中/已掌握），未知状态原样返回。
+ */
+function wzh_wd_statusText(wzh_status) {
+  if (wzh_status === 'mastered') return '已掌握';
+  if (wzh_status === 'review') return '复习中';
+  if (wzh_status === 'learning') return '学习中';
+  if (wzh_status === 'new' || !wzh_status) return '未学';
+  return wzh_status;
+}
+
+/**
+ * 功能名称：wzh_wd_render
+ * 功能简介：把单词详情写入页面：音标发音按钮、释义、词书/难度标签、学习进度、
+ *           词根、派生词、例句、相关单词与返回链接；同时同步错题按钮文案。
+ */
+function wzh_wd_render(wzh_data) {
+  var wzh_word = wzh_data.word || {};
+  var wzh_book = wzh_data.book || null;
+  var wzh_progress = wzh_data.progress || null;
+  var wzh_wrong = wzh_data.wrong || {};
+
+  document.getElementById('wzh_wd_pos').textContent = wzh_wd_posText(wzh_word.pos);
+  document.getElementById('wzh_wd_word').textContent = wzh_word.word || '未知单词';
+  document.getElementById('wzh_wd_meaning').textContent = wzh_word.meaning || wzh_word.meaningShort || '暂无释义';
+  document.title = (wzh_word.word || '单词') + ' · 不背单词';
+
+  // 音标按钮：英式 / 美式分别朗读
+  var wzh_phoneticHtml = '';
+  if (wzh_word.phoneticUk) {
+    wzh_phoneticHtml += '<button class="wzh_wd_speak" type="button" data-wzh-lang="en-GB" data-wzh-text="' +
+      WZH_BB.escape(wzh_word.word) + '">UK ' + WZH_BB.escape(wzh_word.phoneticUk) + ' 🔊</button>';
+  }
+  if (wzh_word.phoneticUs) {
+    wzh_phoneticHtml += '<button class="wzh_wd_speak" type="button" data-wzh-lang="en-US" data-wzh-text="' +
+      WZH_BB.escape(wzh_word.word) + '">US ' + WZH_BB.escape(wzh_word.phoneticUs) + ' 🔊</button>';
+  }
+  if (!wzh_phoneticHtml) {
+    wzh_phoneticHtml = '<span class="wzh_wd_chip">暂无音标</span>';
+  }
+  document.getElementById('wzh_wd_phonetics').innerHTML = wzh_phoneticHtml;
+
+  var wzh_chips = '<span class="wzh_wd_chip">难度 ' + Number(wzh_word.difficulty || 1) + '</span>';
+  if (wzh_book) {
+    wzh_chips += '<a class="wzh_wd_chip" href="book.html?id=' + encodeURIComponent(wzh_book.id) + '">' +
+      WZH_BB.escape(wzh_book.name) + ' ›</a>';
+    document.getElementById('wzh_wd_back').setAttribute('href', 'book.html?id=' + encodeURIComponent(wzh_book.id));
+  }
+  document.getElementById('wzh_wd_chips').innerHTML = wzh_chips;
+
+  // 学习进度
+  if (wzh_progress) {
+    document.getElementById('wzh_wd_progress').innerHTML =
+      '<div class="wzh_wd_progress_grid">' +
+        '<div class="wzh_wd_prog_item"><span>状态</span><b>' + WZH_BB.escape(wzh_wd_statusText(wzh_progress.status)) + '</b></div>' +
+        '<div class="wzh_wd_prog_item"><span>记忆阶段</span><b>' + Number(wzh_progress.stage || 0) + ' / 6</b></div>' +
+        '<div class="wzh_wd_prog_item"><span>下次复习</span><b>' + WZH_BB.escape(wzh_progress.dueDate || '—') + '</b></div>' +
+        '<div class="wzh_wd_prog_item"><span>答对 / 答错</span><b>' + Number(wzh_progress.correctCount || 0) + ' / ' + Number(wzh_progress.wrongCount || 0) + '</b></div>' +
+      '</div>';
+  } else {
+    document.getElementById('wzh_wd_progress').innerHTML =
+      '<p class="wzh_wd_text">还没有学过这个单词，去学习页开始第一遍记忆吧。</p>' +
+      '<a class="wzh_modal_link" href="study.html">去学习</a>';
+  }
+
+  // 错题按钮：已在错题本时显示移出
+  var wzh_wrongBtn = document.getElementById('wzh_wd_wrong');
+  if (wzh_wrong.inWrong) {
+    wzh_wrongBtn.textContent = '移出错题本 · 错 ' + Number(wzh_wrong.wrongCount || 0) + ' 次';
+    wzh_wrongBtn.className = 'wzh_btn wzh_btn_ghost';
+  } else {
+    wzh_wrongBtn.textContent = '加入错题本';
+    wzh_wrongBtn.className = 'wzh_btn wzh_btn_primary';
+  }
+
+  document.getElementById('wzh_wd_root').textContent = wzh_word.root || '暂无词根信息';
+
+  var wzh_derivatives = Array.isArray(wzh_word.derivatives) ? wzh_word.derivatives : [];
+  document.getElementById('wzh_wd_derivatives').textContent = wzh_derivatives.length
+    ? wzh_derivatives.map(function (wzh_d) {
+      return typeof wzh_d === 'string' ? wzh_d : (wzh_d.text || '');
+    }).join('；')
+    : '暂无派生词';
+
+  var wzh_examples = Array.isArray(wzh_word.examples) ? wzh_word.examples : [];
+  document.getElementById('wzh_wd_examples').innerHTML = wzh_examples.length
+    ? wzh_examples.map(function (wzh_e) {
+      var wzh_en = typeof wzh_e === 'string' ? wzh_e : (wzh_e.en || '');
+      var wzh_cn = typeof wzh_e === 'string' ? '' : (wzh_e.cn || '');
+      return '<div class="wzh_wd_example">' +
+        '<p class="wzh_wd_example_en">' + WZH_BB.escape(wzh_en) + '</p>' +
+        (wzh_cn ? '<p class="wzh_wd_example_cn">' + WZH_BB.escape(wzh_cn) + '</p>' : '') +
+      '</div>';
+    }).join('')
+    : '<p class="wzh_wd_text">暂无例句</p>';
+
+  var wzh_related = Array.isArray(wzh_data.related) ? wzh_data.related : [];
+  document.getElementById('wzh_wd_related_count').textContent = wzh_related.length + ' 词';
+  document.getElementById('wzh_wd_related').innerHTML = wzh_related.length
+    ? wzh_related.map(function (wzh_item) {
+      return '<a class="wzh_word_row" href="word.html?id=' + encodeURIComponent(wzh_item.id) + '">' +
+        '<b>' + WZH_BB.escape(wzh_item.word) + '</b>' +
+        '<em>' + WZH_BB.escape(wzh_item.phonetic || '') + '</em>' +
+        '<span>' + WZH_BB.escape(wzh_item.meaningShort || '') + '</span>' +
+      '</a>';
+    }).join('')
+    : '<div class="wzh_modal_empty">这本词书没有其他单词</div>';
+}
+
+/**
+ * 功能名称：wzh_wd_load
+ * 功能简介：按地址栏 id 请求 /words/:id 并渲染；未登录跳登录，缺 id 回到词书墙，
+ *           单词不存在时展示错误提示。
+ */
+async function wzh_wd_load() {
+  if (!WZH_BB.isLogin()) {
+    WZH_BB.goLogin();
+    return;
+  }
+  if (!wzh_wd.wordId) {
+    window.location.replace('books.html');
+    return;
+  }
+  try {
+    var wzh_res = await WZH_BB.get('/words/' + encodeURIComponent(wzh_wd.wordId));
+    wzh_wd.detail = wzh_res.data || {};
+    console.log('[wzh_word] 单词详情', wzh_wd.detail);
+    wzh_wd_render(wzh_wd.detail);
+  } catch (wzh_err) {
+    console.error('[wzh_word] 加载失败', wzh_err);
+    document.getElementById('wzh_wd_word').textContent = '单词不存在';
+    document.getElementById('wzh_wd_meaning').textContent = wzh_err.message || '请返回词书重新选择';
+    document.getElementById('wzh_wd_footer').innerHTML =
+      '<a class="wzh_modal_link" href="books.html">返回词书墙</a>';
+  }
+}
+
+/**
+ * 功能名称：wzh_wd_speak
+ * 功能简介：用 speechSynthesis 按指定语言朗读单词（点击 UK/US 音标时调用）。
+ */
+function wzh_wd_speak(wzh_text, wzh_lang) {
+  if (!wzh_text) return;
+  if (!('speechSynthesis' in window)) {
+    WZH_BB.toast('当前浏览器不支持语音朗读');
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    var wzh_utterance = new SpeechSynthesisUtterance(wzh_text);
+    wzh_utterance.lang = wzh_lang || 'en-US';
+    wzh_utterance.rate = 0.92;
+    window.speechSynthesis.speak(wzh_utterance);
+  } catch (wzh_err) {
+    console.warn('[wzh_word] 发音失败', wzh_err);
+  }
+}
+
+/**
+ * 功能名称：wzh_wd_toggleWrong
+ * 功能简介：在错题本中加入/移出当前单词：未加入时 POST /wrong/:id，已加入时 DELETE；
+ *           成功后重新加载详情刷新按钮与进度，请求期间禁用按钮。
+ */
+async function wzh_wd_toggleWrong() {
+  if (wzh_wd.busy || !wzh_wd.detail) return;
+  var wzh_wrong = (wzh_wd.detail.wrong || {});
+  var wzh_btn = document.getElementById('wzh_wd_wrong');
+  wzh_wd.busy = true;
+  wzh_btn.disabled = true;
+  try {
+    if (wzh_wrong.inWrong) {
+      await WZH_BB.del('/wrong/' + encodeURIComponent(wzh_wd.wordId));
+      WZH_BB.toast('已移出错题本');
+    } else {
+      await WZH_BB.post('/wrong/' + encodeURIComponent(wzh_wd.wordId), {});
+      WZH_BB.toast('已加入错题本');
+    }
+    await wzh_wd_load();
+  } catch (wzh_err) {
+    console.error('[wzh_word] 错题操作失败', wzh_err);
+    WZH_BB.toast(wzh_err.message || '操作失败', 'error');
+  } finally {
+    wzh_wd.busy = false;
+    wzh_btn.disabled = false;
+  }
+}
+
+/**
+ * 功能名称：wzh_wd_ai
+ * 功能简介：请求 /ai/explain 生成当前单词的 AI 讲解并展示；未配置模型密钥时
+ *           后端返回本地模板讲解（mode=local），同时用 Toast 说明。
+ */
+async function wzh_wd_ai() {
+  if (!wzh_wd.detail || !wzh_wd.detail.word) return;
+  var wzh_btn = document.getElementById('wzh_wd_ai');
+  var wzh_box = document.getElementById('wzh_wd_ai_text');
+  wzh_btn.disabled = true;
+  wzh_btn.textContent = '生成中…';
+  try {
+    var wzh_res = await WZH_BB.post('/ai/explain', { word_id: wzh_wd.wordId });
+    var wzh_data = wzh_res.data || {};
+    wzh_box.textContent = wzh_data.text || '暂无讲解内容';
+    wzh_box.classList.remove('wzh_hidden');
+    if (wzh_data.mode === 'local') {
+      WZH_BB.toast('当前为本地模板讲解，配置 LLM_API_KEY 后由大模型生成');
+    }
+  } catch (wzh_err) {
+    WZH_BB.toast(wzh_err.message || 'AI 讲解失败', 'error');
+  } finally {
+    wzh_btn.disabled = false;
+    wzh_btn.textContent = 'AI 讲解';
+  }
+}
+
+/**
+ * 功能名称：wzh_wd_init
+ * 功能简介：绑定音标朗读（事件委托）、错题按钮与 AI 按钮，然后加载单词详情。
+ */
+function wzh_wd_init() {
+  document.getElementById('wzh_wd_phonetics').addEventListener('click', function (wzh_event) {
+    var wzh_btn = wzh_event.target.closest('[data-wzh-lang]');
+    if (!wzh_btn) return;
+    wzh_wd_speak(wzh_btn.getAttribute('data-wzh-text'), wzh_btn.getAttribute('data-wzh-lang'));
+  });
+  document.getElementById('wzh_wd_wrong').addEventListener('click', wzh_wd_toggleWrong);
+  document.getElementById('wzh_wd_ai').addEventListener('click', wzh_wd_ai);
+  wzh_wd_load();
+}
+
+wzh_wd_init();
+</script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  作者：王子涵
+  建立时间：2026-12-07
+  使用模型：DeepSeek-V4.1-Flash
+  功能名称：每日一句合集页
+  功能简介：展示今天的每日一句与全部语录列表，支持点击放大查看、朗读与复制，
+             从今日首页的「每日一句」卡片进入。
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1014">
+<title>每日一句 · 不背单词</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d1014'/%3E%3Cpath d='M9 7h9a4 4 0 0 1 4 4v14H13a4 4 0 0 1-4-4z' fill='%23f5c451'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/wzh_bb.css">
+<style>
+  .wzh_sn_today {
+    padding: 22px;
+  }
+  .wzh_sn_today_label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    color: var(--wzh_yellow);
+  }
+  .wzh_sn_today_label::before {
+    content: "";
+    width: 18px;
+    height: 1px;
+    background: rgba(245, 196, 81, 0.6);
+  }
+  .wzh_sn_today_en {
+    margin: 14px 0 10px;
+    font-family: var(--wzh_font_en);
+    font-size: 22px;
+    line-height: 1.5;
+    color: #f2f6f4;
+  }
+  .wzh_sn_today_cn {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--wzh_text_2);
+  }
+  .wzh_sn_today_author {
+    margin-top: 12px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--wzh_text_3);
+    text-align: right;
+  }
+  .wzh_sn_list {
+    padding: 4px 16px;
+  }
+  .wzh_sn_item {
+    display: block;
+    width: 100%;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--wzh_line);
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+  }
+  .wzh_sn_item:last-child { border-bottom: 0; }
+  .wzh_sn_item_en {
+    font-family: var(--wzh_font_en);
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--wzh_text);
+  }
+  .wzh_sn_item_meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--wzh_text_3);
+  }
+  .wzh_sn_item_meta span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wzh_sn_item_meta em {
+    flex: 0 0 auto;
+    font-style: normal;
+    color: var(--wzh_green);
+  }
+  .wzh_sn_modal_en {
+    font-family: var(--wzh_font_en);
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--wzh_text);
+  }
+  .wzh_sn_modal_cn {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--wzh_text_2);
+  }
+  .wzh_sn_modal_author {
+    margin-top: 12px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--wzh_text_3);
+    text-align: right;
+  }
+</style>
+</head>
+<body class="wzh_body" data-tab="home">
+<div class="wzh_app">
+
+  <header class="wzh_topbar">
+    <a class="wzh_icon_btn" href="index.html" aria-label="返回今日">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 5 8 12l7 7"/>
+      </svg>
+    </a>
+    <span class="wzh_topbar_title">每日一句</span>
+  </header>
+
+  <main>
+    <section class="wzh_card wzh_sn_today" id="wzh_sn_today">
+      <p class="wzh_sn_today_label">TODAY</p>
+      <p class="wzh_sn_today_en" id="wzh_sn_today_en">The limits of my language mean the limits of my world.</p>
+      <p class="wzh_sn_today_cn" id="wzh_sn_today_cn">我语言的界限意味着我世界的界限。</p>
+      <p class="wzh_sn_today_author" id="wzh_sn_today_author">— Wittgenstein</p>
+      <button class="wzh_wd_speak" id="wzh_sn_today_speak" type="button" style="margin-top:14px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--wzh_line_strong);color:var(--wzh_text_2);font-size:12px;">朗读这句 🔊</button>
+    </section>
+
+    <div class="wzh_section_head">
+      <h2 class="wzh_section_title">全部语录</h2>
+      <span class="wzh_section_more" id="wzh_sn_count">0 句</span>
+    </div>
+    <section class="wzh_card wzh_sn_list" id="wzh_sn_list"></section>
+
+    <p class="wzh_section_more" style="margin:18px 0 8px;text-align:center;">点击任意一句可以放大查看、朗读或复制</p>
+  </main>
+</div>
+
+<script src="js/wzh_bb_api.js?v=20261207a"></script>
+<script src="js/wzh_bb_layout.js?v=20261203a"></script>
+<script>
+// 每日一句合集状态：全部语录、今日一句
+var wzh_sn = { list: [], today: null };
+
+/**
+ * 功能名称：wzh_sn_speak
+ * 功能简介：用 speechSynthesis 以 en-US 朗读传入的英文句子，忽略空值；
+ *           浏览器不支持时提示用户。
+ */
+function wzh_sn_speak(wzh_text) {
+  if (!wzh_text) return;
+  if (!('speechSynthesis' in window)) {
+    WZH_BB.toast('当前浏览器不支持语音朗读');
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    var wzh_utterance = new SpeechSynthesisUtterance(wzh_text);
+    wzh_utterance.lang = 'en-US';
+    wzh_utterance.rate = 0.92;
+    window.speechSynthesis.speak(wzh_utterance);
+  } catch (wzh_err) {
+    console.warn('[wzh_sentence] 朗读失败', wzh_err);
+  }
+}
+
+/**
+ * 功能名称：wzh_sn_copy
+ * 功能简介：把「英文 — 中文」复制到剪贴板，成功后 Toast 提示；失败时提示手动选择。
+ */
+function wzh_sn_copy(wzh_text) {
+  var wzh_value = String(wzh_text || '');
+  if (!wzh_value) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(wzh_value).then(function () {
+      WZH_BB.toast('已复制到剪贴板');
+    }).catch(function () {
+      WZH_BB.toast('复制失败，请手动选择文本', 'error');
+    });
+  } else {
+    WZH_BB.toast('当前浏览器不支持一键复制');
+  }
+}
+
+/**
+ * 功能名称：wzh_sn_open
+ * 功能简介：点击列表项时弹出放大的句子卡片，提供朗读与复制按钮；
+ *           按钮通过 modal 内容中的 data 属性逐次绑定。
+ */
+function wzh_sn_open(wzh_item) {
+  var wzh_html =
+    '<p class="wzh_sn_modal_en">' + WZH_BB.escape(wzh_item.en) + '</p>' +
+    (wzh_item.cn ? '<p class="wzh_sn_modal_cn">' + WZH_BB.escape(wzh_item.cn) + '</p>' : '') +
+    (wzh_item.author ? '<p class="wzh_sn_modal_author">— ' + WZH_BB.escape(wzh_item.author) + '</p>' : '') +
+    '<a class="wzh_modal_link" id="wzh_sn_modal_speak" role="button">朗读这句 🔊</a>' +
+    '<a class="wzh_modal_link" id="wzh_sn_modal_copy" role="button" style="border-color:var(--wzh_line_strong);background:rgba(255,255,255,.04);color:var(--wzh_text_2);">复制中英对照</a>';
+  WZH_BB.modal('每日一句', wzh_html);
+  var wzh_speakBtn = document.getElementById('wzh_sn_modal_speak');
+  var wzh_copyBtn = document.getElementById('wzh_sn_modal_copy');
+  if (wzh_speakBtn) wzh_speakBtn.addEventListener('click', function () { wzh_sn_speak(wzh_item.en); });
+  if (wzh_copyBtn) wzh_copyBtn.addEventListener('click', function () {
+    wzh_sn_copy(wzh_item.en + (wzh_item.cn ? ' —— ' + wzh_item.cn : ''));
+  });
+}
+
+/**
+ * 功能名称：wzh_sn_render
+ * 功能简介：渲染今日一句与全部语录列表；列表项点击打开放大弹层。
+ */
+function wzh_sn_render() {
+  var wzh_today = wzh_sn.today;
+  if (wzh_today && wzh_today.en) {
+    document.getElementById('wzh_sn_today_en').textContent = wzh_today.en;
+    document.getElementById('wzh_sn_today_cn').textContent = wzh_today.cn || '';
+    document.getElementById('wzh_sn_today_author').textContent = wzh_today.author ? '— ' + wzh_today.author : '— 每日一句';
+  }
+
+  document.getElementById('wzh_sn_count').textContent = wzh_sn.list.length + ' 句';
+  var wzh_box = document.getElementById('wzh_sn_list');
+  if (!wzh_sn.list.length) {
+    wzh_box.innerHTML = '<div class="wzh_modal_empty">暂时没有语录</div>';
+    return;
+  }
+  wzh_box.innerHTML = wzh_sn.list.map(function (wzh_item, wzh_index) {
+    return '<button class="wzh_sn_item" type="button" data-wzh-sn="' + wzh_index + '">' +
+      '<span class="wzh_sn_item_en">' + WZH_BB.escape(wzh_item.en) + '</span>' +
+      '<span class="wzh_sn_item_meta"><span>' + WZH_BB.escape(wzh_item.cn || '') + '</span>' +
+      '<em>' + WZH_BB.escape(wzh_item.author || '') + '</em></span>' +
+    '</button>';
+  }).join('');
+}
+
+/**
+ * 功能名称：wzh_sn_load
+ * 功能简介：并行请求今日一句与全部语录，成功后渲染；未登录跳登录，失败提示。
+ */
+async function wzh_sn_load() {
+  if (!WZH_BB.isLogin()) {
+    WZH_BB.goLogin();
+    return;
+  }
+  try {
+    var wzh_jobs = await Promise.all([
+      WZH_BB.get('/daily/sentence'),
+      WZH_BB.get('/daily/sentences')
+    ]);
+    wzh_sn.today = (wzh_jobs[0].data && wzh_jobs[0].data.sentence) || wzh_jobs[0].data || null;
+    wzh_sn.list = (wzh_jobs[1].data && wzh_jobs[1].data.list) || [];
+    console.log('[wzh_sentence] 语录列表', wzh_sn.list);
+    wzh_sn_render();
+  } catch (wzh_err) {
+    console.error('[wzh_sentence] 加载失败', wzh_err);
+    WZH_BB.toast(wzh_err.message || '每日一句加载失败', 'error');
+  }
+}
+
+/**
+ * 功能名称：wzh_sn_init
+ * 功能简介：绑定今日朗读与列表点击（事件委托），然后加载数据。
+ */
+function wzh_sn_init() {
+  document.getElementById('wzh_sn_today_speak').addEventListener('click', function () {
+    wzh_sn_speak(document.getElementById('wzh_sn_today_en').textContent);
+  });
+  document.getElementById('wzh_sn_list').addEventListener('click', function (wzh_event) {
+    var wzh_btn = wzh_event.target.closest('[data-wzh-sn]');
+    if (!wzh_btn) return;
+    var wzh_item = wzh_sn.list[Number(wzh_btn.getAttribute('data-wzh-sn'))];
+    if (wzh_item) wzh_sn_open(wzh_item);
+  });
+  wzh_sn_load();
+}
+
+wzh_sn_init();
+</script>
+</body>
+</html>

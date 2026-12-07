@@ -114,8 +114,10 @@
     if (wzh_view === 'dash') wzh_loadDashboard();
     if (wzh_view === 'books') wzh_loadBooks();
     if (wzh_view === 'words') {
-      wzh_fillBookOptions();
-      wzh_loadWords();
+      wzh_fillBookOptions().then(function () {
+        wzh_el('wzh_ad_word_book').value = wzh_state.words.bookId || '';
+        wzh_loadWords();
+      });
     }
     if (wzh_view === 'users') wzh_loadUsers();
   }
@@ -163,8 +165,14 @@
 
     var wzh_step = wzh_w / Math.max(1, wzh_items.length);
     var wzh_barW = Math.min(26, wzh_step * 0.5);
+    var wzh_hitBars = [];
     wzh_items.forEach(function (wzh_item, wzh_idx) {
       var wzh_x = wzh_pad.left + wzh_step * wzh_idx + (wzh_step - wzh_barW) / 2;
+      wzh_hitBars.push({
+        x0: wzh_pad.left + wzh_step * wzh_idx,
+        x1: wzh_pad.left + wzh_step * (wzh_idx + 1),
+        item: wzh_item
+      });
       var wzh_barH = (wzh_h * wzh_item.total) / wzh_max;
       var wzh_grad = wzh_ctx.createLinearGradient(0, wzh_pad.top, 0, wzh_pad.top + wzh_h);
       wzh_grad.addColorStop(0, '#3ddc97');
@@ -182,6 +190,8 @@
       wzh_ctx.fillText(wzh_item.name.slice(0, 6), -18, 0);
       wzh_ctx.restore();
     });
+    // 记录每根柱子的横向命中范围，供 canvas 点击跳转到对应词书的单词列表
+    wzh_canvas._wzh_hitBars = wzh_hitBars;
   }
 
   /**
@@ -226,6 +236,8 @@
       else wzh_ctx.lineTo(wzh_p.x, wzh_p.y);
     });
     wzh_ctx.stroke();
+    // 记录数据点，供点击折线查看当天打卡次数
+    wzh_canvas._wzh_points = wzh_points;
 
     wzh_points.forEach(function (wzh_p) {
       wzh_ctx.fillStyle = '#fff';
@@ -242,6 +254,57 @@
   }
 
   /**
+   * 功能名称：wzh_bindChartClicks
+   * 功能简介：为两张图表绑定一次性点击：柱状图按横向位置定位词书，跳转到单词管理并按
+   *           该书筛选；折线图按最近的数据点提示当天打卡次数。绑定标记存在 canvas 上。
+   */
+  function wzh_bindChartClicks() {
+    var wzh_barCanvas = wzh_el('wzh_ad_chart_books');
+    var wzh_lineCanvas = wzh_el('wzh_ad_chart_checkin');
+
+    if (wzh_barCanvas && !wzh_barCanvas._wzhBound) {
+      wzh_barCanvas._wzhBound = true;
+      wzh_barCanvas.style.cursor = 'pointer';
+      wzh_barCanvas.addEventListener('click', function (wzh_event) {
+        var wzh_rect = wzh_barCanvas.getBoundingClientRect();
+        var wzh_x = wzh_event.clientX - wzh_rect.left;
+        var wzh_bars = wzh_barCanvas._wzh_hitBars || [];
+        var wzh_pick = null;
+        wzh_bars.forEach(function (wzh_bar) {
+          if (wzh_x >= wzh_bar.x0 && wzh_x <= wzh_bar.x1) wzh_pick = wzh_bar.item;
+        });
+        if (!wzh_pick || !wzh_pick.id) return;
+        wzh_state.words.bookId = wzh_pick.id;
+        wzh_state.words.kw = '';
+        wzh_state.words.page = 1;
+        wzh_el('wzh_ad_word_kw').value = '';
+        wzh_switchView('words');
+        wzh_toast('已筛选「' + wzh_pick.name + '」的单词');
+      });
+    }
+
+    if (wzh_lineCanvas && !wzh_lineCanvas._wzhBound) {
+      wzh_lineCanvas._wzhBound = true;
+      wzh_lineCanvas.style.cursor = 'pointer';
+      wzh_lineCanvas.addEventListener('click', function (wzh_event) {
+        var wzh_rect = wzh_lineCanvas.getBoundingClientRect();
+        var wzh_x = wzh_event.clientX - wzh_rect.left;
+        var wzh_points = wzh_lineCanvas._wzh_points || [];
+        var wzh_best = null;
+        var wzh_bestDist = Infinity;
+        wzh_points.forEach(function (wzh_point) {
+          var wzh_dist = Math.abs(wzh_point.x - wzh_x);
+          if (wzh_dist < wzh_bestDist) {
+            wzh_bestDist = wzh_dist;
+            wzh_best = wzh_point;
+          }
+        });
+        if (wzh_best) wzh_toast(wzh_best.item.day + ' 打卡 ' + wzh_best.item.total + ' 次');
+      });
+    }
+  }
+
+  /**
    * 功能名称：wzh_loadDashboard
    * 功能简介：请求统计接口，填充 4 个统计卡并绘制柱状图与折线图。
    */
@@ -254,6 +317,7 @@
       wzh_el('wzh_ad_st_checkins').textContent = wzh_data.totals.todayCheckins;
       wzh_drawBar(wzh_el('wzh_ad_chart_books'), wzh_data.bookWords.length ? wzh_data.bookWords : [{ name: '暂无', total: 0 }]);
       wzh_drawLine(wzh_el('wzh_ad_chart_checkin'), wzh_data.checkinDays.length ? wzh_data.checkinDays : [{ day: '今日', total: 0 }]);
+      wzh_bindChartClicks();
     } catch (wzh_err) {
       wzh_toast(wzh_err.message, true);
     }
@@ -285,6 +349,14 @@
           '<td>' + wzh_row.sort + '</td>' +
           '<td class="wzh_ad_td_actions"></td>';
         var wzh_td = wzh_tr.querySelector('.wzh_ad_td_actions');
+        wzh_td.appendChild(wzh_makeBtn('单词', 'ghost', function () {
+          wzh_state.words.bookId = wzh_row.id;
+          wzh_state.words.kw = '';
+          wzh_state.words.page = 1;
+          wzh_el('wzh_ad_word_kw').value = '';
+          wzh_switchView('words');
+          wzh_toast('已筛选「' + wzh_row.name + '」的单词');
+        }));
         wzh_td.appendChild(wzh_makeBtn('编辑', 'ghost', function () { wzh_openBookForm(wzh_row); }));
         wzh_td.appendChild(wzh_makeBtn('删除', 'danger', function () { wzh_removeBook(wzh_row); }));
         wzh_body.appendChild(wzh_tr);
@@ -654,6 +726,13 @@
   function wzh_bindEvents() {
     document.querySelectorAll('.wzh_ad_menu_item').forEach(function (wzh_btn) {
       wzh_btn.addEventListener('click', function () { wzh_switchView(wzh_btn.getAttribute('data-view')); });
+    });
+
+    // 概览统计卡：点击跳到对应管理视图
+    document.querySelectorAll('[data-wzh-jump]').forEach(function (wzh_btn) {
+      wzh_btn.addEventListener('click', function () {
+        wzh_switchView(wzh_btn.getAttribute('data-wzh-jump'));
+      });
     });
 
     wzh_el('wzh_ad_book_search').addEventListener('click', function () {

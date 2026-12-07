@@ -269,7 +269,7 @@ function wzh_ck_render() {
     var wzh_cls = 'wzh_ck_day' + (wzh_total > 0 ? ' wzh_has_record' : '');
     if (wzh_day.date === wzh_today) wzh_cls += ' wzh_is_today';
     var wzh_num = Number(String(wzh_day.date).slice(-2));
-    wzh_html += '<span class="' + wzh_cls + '" title="' + wzh_day.date + '">' + wzh_num +
+    wzh_html += '<span class="' + wzh_cls + '" title="' + wzh_day.date + '" data-wzh-day="' + wzh_day.date + '" style="cursor:pointer">' + wzh_num +
       (wzh_day.date === wzh_today
         ? '<svg class="wzh_ck_day_seal" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-3.4L6 20z"/><path d="m9.5 11 2 2 3.5-4"/></svg>'
         : (wzh_total > 0 ? '<i class="wzh_ck_day_dot"></i>' : '')) +
@@ -293,6 +293,38 @@ function wzh_ck_statsRender() {
   } else {
     wzh_btn.textContent = '签到';
     wzh_btn.disabled = false;
+  }
+}
+
+/**
+ * 功能名称：wzh_ck_openDay
+ * 功能简介：点击日历中的某一天时请求 /checkin/:date，弹层展示当天新学/复习数
+ *           与当天作答过的单词；未学习的日期给出空态提示。
+ */
+async function wzh_ck_openDay(wzh_date) {
+  try {
+    var wzh_res = await WZH_BB.get('/checkin/' + encodeURIComponent(wzh_date));
+    var wzh_data = wzh_res.data || {};
+    var wzh_words = Array.isArray(wzh_data.words) ? wzh_data.words : [];
+    var wzh_html =
+      '<div class="wzh_modal_stat"><span>日期</span><b>' + WZH_BB.escape(wzh_date) + '</b></div>' +
+      '<div class="wzh_modal_stat"><span>新学</span><b>' + Number(wzh_data.newCount || 0) + ' 词</b></div>' +
+      '<div class="wzh_modal_stat"><span>复习</span><b>' + Number(wzh_data.reviewCount || 0) + ' 词</b></div>';
+    if (wzh_words.length) {
+      wzh_html += '<div class="wzh_modal_list">' + wzh_words.map(function (wzh_word) {
+        return '<a class="wzh_modal_word" href="word.html?id=' + encodeURIComponent(wzh_word.id) + '">' +
+          '<b>' + WZH_BB.escape(wzh_word.word) + '</b>' +
+          '<span>' + WZH_BB.escape(wzh_word.meaningShort || '') + '</span>' +
+        '</a>';
+      }).join('') + '</div>';
+    } else {
+      wzh_html += '<div class="wzh_modal_empty">' +
+        (wzh_data.checked ? '这一天还没有单词作答记录' : '这一天没有学习记录') + '</div>';
+    }
+    WZH_BB.modal(wzh_date + ' 学习记录', wzh_html);
+  } catch (wzh_err) {
+    console.error('[wzh_checkin] 日期详情加载失败', wzh_err);
+    WZH_BB.toast(wzh_err.message || '日期详情加载失败', 'error');
   }
 }
 
@@ -364,6 +396,10 @@ function wzh_ck_init() {
     wzh_ck_load();
   });
   document.getElementById('wzh_ck_btn').addEventListener('click', wzh_ck_sign);
+  document.getElementById('wzh_ck_days').addEventListener('click', function (wzh_event) {
+    var wzh_cell = wzh_event.target.closest('[data-wzh-day]');
+    if (wzh_cell) wzh_ck_openDay(wzh_cell.getAttribute('data-wzh-day'));
+  });
   wzh_ck_load();
 }
 

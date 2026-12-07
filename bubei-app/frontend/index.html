@@ -23,12 +23,12 @@
       <p class="wzh_eyebrow" id="wzh_greet">你好</p>
       <h1 class="wzh_page_title" id="wzh_nickname">单词旅人</h1>
     </div>
-    <div class="wzh_streak_chip" title="连续打卡天数">
+    <a class="wzh_streak_chip wzh_clickable" href="checkin.html" title="连续打卡天数 · 查看签到日历">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3.2c.4 3.1-1.8 4.6-3 6.1-1.2 1.5-1.6 3.2-.8 4.8.5 1 1.5 1.7 2.5 1.7 1.4 0 2.2-1 2.2-2.3 0-1-.5-1.7-1-2.4 2.4.6 4.2 2.7 4.2 5.2 0 3-2.4 5-5.1 5-3.3 0-5.8-2.4-5.8-5.7 0-4.5 4.1-6.9 6.8-12.4z"/>
       </svg>
       <span id="wzh_streak_num">0</span> 天
-    </div>
+    </a>
   </header>
 
   <main>
@@ -39,20 +39,20 @@
           <p class="wzh_hero_label">今日进度</p>
           <p class="wzh_hero_sub" id="wzh_hero_sub">新学 0 / 10</p>
         </div>
-        <span class="wzh_pill" id="wzh_hero_review">复习 0</span>
+        <a class="wzh_pill wzh_clickable" id="wzh_hero_review" href="study.html" title="查看待复习单词">复习 0</a>
       </div>
 
       <div class="wzh_hero_body">
-        <div class="wzh_ring" id="wzh_ring" style="--wzh-p:0">
+        <a class="wzh_ring" id="wzh_ring" href="study.html" style="--wzh-p:0" title="去学习">
           <div class="wzh_ring_inner">
             <strong id="wzh_ring_num">0</strong><span id="wzh_ring_total">/10</span>
             <em>今日新词</em>
           </div>
-        </div>
+        </a>
         <div class="wzh_hero_stats">
-          <div class="wzh_mini"><span>待复习</span><b id="wzh_review_due">0</b></div>
-          <div class="wzh_mini"><span>累计已学</span><b id="wzh_learned_total">0</b></div>
-          <div class="wzh_mini"><span>已掌握</span><b id="wzh_mastered_total">0</b></div>
+          <a class="wzh_mini" href="study.html"><span>待复习</span><b id="wzh_review_due">0</b></a>
+          <a class="wzh_mini" href="books.html"><span>累计已学</span><b id="wzh_learned_total">0</b></a>
+          <a class="wzh_mini" href="me.html"><span>已掌握</span><b id="wzh_mastered_total">0</b></a>
         </div>
       </div>
 
@@ -61,12 +61,12 @@
     </section>
 
     <!-- 每日一句 -->
-    <section class="wzh_card wzh_daily">
+    <a class="wzh_card wzh_daily wzh_clickable" href="sentences.html" title="查看全部每日一句">
       <p class="wzh_daily_label">每日一句</p>
       <p class="wzh_daily_en" id="wzh_daily_en">The limits of my language mean the limits of my world.</p>
       <p class="wzh_daily_cn" id="wzh_daily_cn">我语言的边界，就是我世界的边界。</p>
       <p class="wzh_daily_author" id="wzh_daily_author">— Ludwig Wittgenstein</p>
-    </section>
+    </a>
 
     <!-- 今日任务 -->
     <div class="wzh_section_head">
@@ -74,7 +74,7 @@
       <span class="wzh_section_more" id="wzh_task_more">0 / 0 完成</span>
     </div>
     <section class="wzh_card wzh_tasks">
-      <div class="wzh_task_row">
+      <a class="wzh_task_row" href="study.html">
         <div class="wzh_task_icon">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/>
@@ -86,9 +86,9 @@
           <div class="wzh_bar wzh_task_bar"><i id="wzh_task_new_bar"></i></div>
         </div>
         <span class="wzh_task_value" id="wzh_task_new_value">0</span>
-      </div>
+      </a>
 
-      <div class="wzh_task_row">
+      <a class="wzh_task_row" href="study.html">
         <div class="wzh_task_icon wzh_is_yellow">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5V9h4.5"/>
@@ -99,9 +99,9 @@
           <p class="wzh_task_meta" id="wzh_task_review_meta">暂无到期单词</p>
         </div>
         <span class="wzh_task_value" id="wzh_task_review_value">0</span>
-      </div>
+      </a>
 
-      <div class="wzh_task_row">
+      <a class="wzh_task_row" href="me.html">
         <div class="wzh_task_icon">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 18V9"/><path d="M10 18V5"/><path d="M16 18v-6"/><path d="M21 18H3"/>
@@ -112,7 +112,7 @@
           <p class="wzh_task_meta" id="wzh_task_acc_meta">完成测试后统计</p>
         </div>
         <span class="wzh_task_value" id="wzh_task_acc_value">--</span>
-      </div>
+      </a>
     </section>
   </main>
 </div>

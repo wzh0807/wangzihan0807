@@ -33,18 +33,18 @@
         <p class="wzh_profile_name" id="wzh_me_nickname">单词旅人</p>
         <p class="wzh_profile_sub" id="wzh_me_username">@demo</p>
       </div>
-      <div class="wzh_profile_streak">
+      <a class="wzh_profile_streak" href="checkin.html" title="查看签到日历">
         <b id="wzh_me_streak">0</b>
         <span>连续打卡 / 天</span>
-      </div>
+      </a>
     </section>
 
     <!-- 数据概览 -->
     <div class="wzh_stats_grid">
-      <div class="wzh_card"><b id="wzh_me_total_checkin">0</b><span>累计打卡</span></div>
-      <div class="wzh_card"><b id="wzh_me_learned">0</b><span>已学单词</span></div>
-      <div class="wzh_card"><b id="wzh_me_mastered">0</b><span>已掌握</span></div>
-      <div class="wzh_card"><b id="wzh_me_wrong">0</b><span>错题</span></div>
+      <button class="wzh_card wzh_stat_link" type="button" data-wzh-me="checkin"><b id="wzh_me_total_checkin">0</b><span>累计打卡</span></button>
+      <button class="wzh_card wzh_stat_link" type="button" data-wzh-me="learned"><b id="wzh_me_learned">0</b><span>已学单词</span></button>
+      <button class="wzh_card wzh_stat_link" type="button" data-wzh-me="mastered"><b id="wzh_me_mastered">0</b><span>已掌握</span></button>
+      <button class="wzh_card wzh_stat_link" type="button" data-wzh-me="wrong"><b id="wzh_me_wrong">0</b><span>错题</span></button>
     </div>
 
     <section class="wzh_card wzh_accuracy">
@@ -85,8 +85,8 @@
       <h2 class="wzh_section_title">成就徽章</h2>
       <span class="wzh_section_more" id="wzh_me_badge_count">0 / 3 解锁</span>
     </div>
-    <section class="wzh_achieve_grid">
-      <div class="wzh_achieve" id="wzh_me_badge_1">
+    <section class="wzh_achieve_grid" id="wzh_me_badges">
+      <div class="wzh_achieve wzh_clickable" id="wzh_me_badge_1" data-wzh-badge="1" role="button" tabindex="0" title="查看成就说明">
         <div class="wzh_achieve_icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 20v-6"/><path d="M12 14c0-3.4-2.2-5.6-5.5-5.6C6.5 11.8 8.6 14 12 14z"/><path d="M12 14c0-4.2 2.6-6.8 6.5-6.8C18.5 11.2 16 14 12 14z"/>
@@ -95,7 +95,7 @@
         <p class="wzh_achieve_name">启程</p>
         <p class="wzh_achieve_tip" id="wzh_me_badge_1_tip">已学 0 / 1</p>
       </div>
-      <div class="wzh_achieve" id="wzh_me_badge_2">
+      <div class="wzh_achieve wzh_clickable" id="wzh_me_badge_2" data-wzh-badge="2" role="button" tabindex="0" title="查看成就说明">
         <div class="wzh_achieve_icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3.2c.4 3.1-1.8 4.6-3 6.1-1.2 1.5-1.6 3.2-.8 4.8.5 1 1.5 1.7 2.5 1.7 1.4 0 2.2-1 2.2-2.3 0-1-.5-1.7-1-2.4 2.4.6 4.2 2.7 4.2 5.2 0 3-2.4 5-5.1 5-3.3 0-5.8-2.4-5.8-5.7 0-4.5 4.1-6.9 6.8-12.4z"/>
@@ -104,7 +104,7 @@
         <p class="wzh_achieve_name">七日不断</p>
         <p class="wzh_achieve_tip" id="wzh_me_badge_2_tip">连续 0 / 7 天</p>
       </div>
-      <div class="wzh_achieve" id="wzh_me_badge_3">
+      <div class="wzh_achieve wzh_clickable" id="wzh_me_badge_3" data-wzh-badge="3" role="button" tabindex="0" title="查看成就说明">
         <div class="wzh_achieve_icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="9.2" r="5.2"/><path d="M8.6 13.6 7 21l5-2.6L17 21l-1.6-7.4"/>
@@ -220,13 +220,116 @@ function wzh_me_renderCalendar(wzh_month, wzh_days) {
     }
     var wzh_title = wzh_item.date + ' · 新学 ' + Number(wzh_item.newCount || 0) +
       ' · 复习 ' + Number(wzh_item.reviewCount || 0);
-    wzh_html += '<span class="' + wzh_cls + '" title="' + wzh_title + '">' + wzh_dayNum + '</span>';
+    wzh_html += '<span class="' + wzh_cls + '" title="' + wzh_title + '" data-wzh-day="' +
+      wzh_item.date + '" style="cursor:pointer">' + wzh_dayNum + '</span>';
   });
 
   document.getElementById('wzh_me_heat').innerHTML = wzh_html;
   document.getElementById('wzh_me_month').textContent = wzh_year + ' 年 ' + wzh_monthNum + ' 月';
   document.getElementById('wzh_me_month_total').textContent = '本月学习 ' + wzh_activeDays + ' 天';
   document.getElementById('wzh_me_next_month').disabled = String(wzh_month) >= WZH_BB.monthStr();
+}
+
+/**
+ * 功能名称：wzh_me_openDay
+ * 功能简介：点击热力日历格子时请求 /checkin/:date，在弹层中展示当天新学/复习数
+ *           与作答过的单词（可点进单词详情）；没有记录时提示当天未学习。
+ */
+async function wzh_me_openDay(wzh_date) {
+  try {
+    var wzh_res = await WZH_BB.get('/checkin/' + encodeURIComponent(wzh_date));
+    var wzh_data = wzh_res.data || {};
+    var wzh_words = Array.isArray(wzh_data.words) ? wzh_data.words : [];
+    var wzh_html =
+      '<div class="wzh_modal_stat"><span>日期</span><b>' + WZH_BB.escape(wzh_date) + '</b></div>' +
+      '<div class="wzh_modal_stat"><span>新学</span><b>' + Number(wzh_data.newCount || 0) + ' 词</b></div>' +
+      '<div class="wzh_modal_stat"><span>复习</span><b>' + Number(wzh_data.reviewCount || 0) + ' 词</b></div>';
+    if (wzh_words.length) {
+      wzh_html += '<div class="wzh_modal_list">' + wzh_words.map(function (wzh_word) {
+        return '<a class="wzh_modal_word" href="word.html?id=' + encodeURIComponent(wzh_word.id) + '">' +
+          '<b>' + WZH_BB.escape(wzh_word.word) + '</b>' +
+          '<span>' + WZH_BB.escape(wzh_word.meaningShort || '') + ' · 对 ' +
+            Number(wzh_word.correctCount || 0) + ' / 错 ' + Number(wzh_word.wrongCount || 0) + '</span>' +
+        '</a>';
+      }).join('') + '</div>';
+    } else {
+      wzh_html += '<div class="wzh_modal_empty">' +
+        (wzh_data.checked ? '这一天还没有单词作答记录' : '这一天没有学习记录') + '</div>';
+    }
+    wzh_html += '<a class="wzh_modal_link" href="checkin.html">打开完整签到日历</a>';
+    WZH_BB.modal(wzh_date + ' 学习记录', wzh_html);
+  } catch (wzh_err) {
+    console.error('[wzh_me] 日期详情加载失败', wzh_err);
+    WZH_BB.toast(wzh_err.message || '日期详情加载失败', 'error');
+  }
+}
+
+/**
+ * 功能名称：wzh_me_openBooks
+ * 功能简介：点击「已学 / 已掌握」统计卡时请求 /books，弹层按词书列出已学或已掌握
+ *           词数，点击任意词书跳到词书详情。
+ */
+async function wzh_me_openBooks(wzh_mode) {
+  try {
+    var wzh_res = await WZH_BB.get('/books');
+    var wzh_list = (wzh_res.data && wzh_res.data.list) || [];
+    var wzh_isMastered = wzh_mode === 'mastered';
+    if (!wzh_list.length) {
+      WZH_BB.modal(wzh_isMastered ? '已掌握分布' : '已学分布', '<div class="wzh_modal_empty">还没有词书数据</div>');
+      return;
+    }
+    var wzh_html = '<div class="wzh_modal_list">' + wzh_list.map(function (wzh_book) {
+      var wzh_value = wzh_isMastered ? Number(wzh_book.mastered || 0) : Number(wzh_book.learned || 0);
+      return '<a class="wzh_modal_word" href="book.html?id=' + encodeURIComponent(wzh_book.id) + '">' +
+        '<b>' + WZH_BB.escape(wzh_book.name) + '</b>' +
+        '<span>' + wzh_value + ' / ' + Number(wzh_book.totalWords || 0) + (wzh_isMastered ? ' 已掌握' : ' 已学') + '</span>' +
+      '</a>';
+    }).join('') + '</div>';
+    wzh_html += '<a class="wzh_modal_link" href="books.html">去词书墙看看</a>';
+    WZH_BB.modal(wzh_isMastered ? '已掌握单词分布' : '已学单词分布', wzh_html);
+  } catch (wzh_err) {
+    console.error('[wzh_me] 词书分布加载失败', wzh_err);
+    WZH_BB.toast(wzh_err.message || '加载失败', 'error');
+  }
+}
+
+/**
+ * 功能名称：wzh_me_openBadge
+ * 功能简介：点击成就徽章时弹出说明：解锁条件、当前进度与对应行动入口
+ *           （去学习 / 去打卡 / 去测试）。
+ */
+function wzh_me_openBadge(wzh_key) {
+  var wzh_data = wzh_me.stats || {};
+  var wzh_defs = {
+    '1': {
+      name: '启程',
+      desc: '迈出第一步：任意学完 1 个单词即可解锁。',
+      current: '已学 ' + Number(wzh_data.totalLearned || 0) + ' / 1',
+      link: 'study.html',
+      linkText: '去学习'
+    },
+    '2': {
+      name: '七日不断',
+      desc: '连续打卡 7 天，让学习成为习惯。',
+      current: '连续 ' + Number(wzh_data.streak || 0) + ' / 7 天',
+      link: 'checkin.html',
+      linkText: '去签到'
+    },
+    '3': {
+      name: '词汇达人',
+      desc: '掌握 20 个单词（记忆阶段达到 5 级）即可解锁。',
+      current: '已掌握 ' + Number(wzh_data.mastered || 0) + ' / 20',
+      link: 'quiz.html',
+      linkText: '去测试巩固'
+    }
+  };
+  var wzh_def = wzh_defs[String(wzh_key)];
+  if (!wzh_def) return;
+  var wzh_html =
+    '<p style="margin:0 0 12px;">' + WZH_BB.escape(wzh_def.desc) + '</p>' +
+    '<div class="wzh_modal_stat"><span>当前进度</span><b>' + WZH_BB.escape(wzh_def.current) + '</b></div>' +
+    '<a class="wzh_modal_link" href="' + wzh_def.link + '">' + WZH_BB.escape(wzh_def.linkText) + '</a>';
+  WZH_BB.modal('成就 · ' + wzh_def.name, wzh_html);
 }
 
 /**
@@ -313,6 +416,28 @@ function wzh_me_init() {
 
   document.getElementById('wzh_me_checkin').addEventListener('click', wzh_me_checkin);
   document.getElementById('wzh_me_logout').addEventListener('click', wzh_me_logout);
+
+  // 统计卡：打卡/错题直接跳页，已学/已掌握弹层展示词书分布
+  document.querySelector('.wzh_stats_grid').addEventListener('click', function (wzh_event) {
+    var wzh_btn = wzh_event.target.closest('[data-wzh-me]');
+    if (!wzh_btn) return;
+    var wzh_key = wzh_btn.getAttribute('data-wzh-me');
+    if (wzh_key === 'checkin') window.location.href = 'checkin.html';
+    else if (wzh_key === 'wrong') window.location.href = 'wrong.html';
+    else wzh_me_openBooks(wzh_key);
+  });
+
+  // 成就徽章弹层说明
+  document.getElementById('wzh_me_badges').addEventListener('click', function (wzh_event) {
+    var wzh_badge = wzh_event.target.closest('[data-wzh-badge]');
+    if (wzh_badge) wzh_me_openBadge(wzh_badge.getAttribute('data-wzh-badge'));
+  });
+
+  // 热力日历格子：查看当天学习记录
+  document.getElementById('wzh_me_heat').addEventListener('click', function (wzh_event) {
+    var wzh_cell = wzh_event.target.closest('[data-wzh-day]');
+    if (wzh_cell) wzh_me_openDay(wzh_cell.getAttribute('data-wzh-day'));
+  });
 
   document.getElementById('wzh_me_prev_month').addEventListener('click', function () {
     wzh_me.month = WZH_BB.shiftMonth(wzh_me.month, -1);

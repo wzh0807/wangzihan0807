@@ -352,8 +352,9 @@ function wzh_quiz_showResult(wzh_data) {
     wzh_wrongBox.classList.remove('wzh_hidden');
     document.getElementById('wzh_result_wrong_count').textContent = wzh_wrongList.length + ' 词';
     document.getElementById('wzh_result_wrong_list').innerHTML = wzh_wrongList.map(function (wzh_item) {
-      return '<div class="wzh_wrong_mini"><b>' + WZH_BB.escape(wzh_item.word) + '</b>' +
-        '<span>' + WZH_BB.escape(wzh_item.meaning) + '</span></div>';
+      return '<a class="wzh_wrong_mini" href="word.html?id=' + encodeURIComponent(wzh_item.wordId) + '">' +
+        '<b>' + WZH_BB.escape(wzh_item.word) + '</b>' +
+        '<span>' + WZH_BB.escape(wzh_item.meaning) + '</span></a>';
     }).join('');
   } else {
     wzh_wrongBox.classList.add('wzh_hidden');

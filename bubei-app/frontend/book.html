@@ -135,11 +135,11 @@ function wzh_book_render(wzh_data) {
     wzh_rows.innerHTML = '<div class="wzh_empty"><p class="wzh_empty_title">这本词书还没有单词</p></div>';
   } else {
     wzh_rows.innerHTML = wzh_words.map(function (wzh_word) {
-      return '<div class="wzh_word_row">' +
+      return '<a class="wzh_word_row" href="word.html?id=' + encodeURIComponent(wzh_word.id) + '">' +
         '<b>' + WZH_BB.escape(wzh_word.word) + '</b>' +
         '<em>' + WZH_BB.escape(wzh_word.phoneticUs || wzh_word.phoneticUk || '') + '</em>' +
         '<span>' + WZH_BB.escape(wzh_word.meaningShort || wzh_word.meaning || '') + '</span>' +
-      '</div>';
+      '</a>';
     }).join('');
   }
 }
