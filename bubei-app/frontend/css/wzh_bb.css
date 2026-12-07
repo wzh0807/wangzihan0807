@@ -2536,6 +2536,13 @@ body[data-tab="none"] .wzh_app {
   text-decoration: none;
 }
 
+/* 卡片本身作为链接时保持块级排版 */
+a.wzh_card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
 /* 可点击容器：轻微按下反馈 */
 .wzh_clickable {
   cursor: pointer;
