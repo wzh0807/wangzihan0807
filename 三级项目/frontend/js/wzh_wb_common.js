@@ -155,7 +155,7 @@
   var wzh_wb_fav_demo_key = 'wzh_wb_fav_demo';
   var wzh_wb_static_text = 'GitHub Pages 静态预览：数据为演示，完整功能请在本地运行 backend（localhost:8807）';
 
-  /* 内置演示数据：4 个分类、11 本词书、165 个常用词（每本 15 个），字段与真实接口保持一致 */
+  /* 内置演示数据：4 个分类、11 本词书、168 个常用词（每本 15–18 个），字段与真实接口保持一致 */
   var wzh_wb_demo_category_data = [
     { id: 'exam', name: '考试进阶', sort: 0 },
     { id: 'overseas', name: '出国留学', sort: 1 },
@@ -387,6 +387,27 @@
       root: "源自拉丁语 penna，意为“羽毛”", derivatives: ["pens 钢笔（复数）","penholder 笔架"],
       examples: [{"en":"May I borrow your pen?","cn":"我可以借用你的钢笔吗？"}],
       frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2105", word: "abandon", phonetic_uk: "/əˈbændən/", phonetic_us: "/əˈbændən/",
+      pos: ["v"], meaning: "v. 放弃；抛弃；遗弃", meaning_short: "放弃",
+      root: "a-（去）+ band（束缚）+ -on → 解除束缚 → 放弃", derivatives: ["abandonment n. 放弃；遗弃"],
+      examples: [{"en":"He had to abandon the plan because of the storm.","cn":"因为暴风雨，他不得不放弃这个计划。"}],
+      frequency: 95, difficulty: 2, book_id: "cet4"
+    },
+    {
+      id: "w2106", word: "ability", phonetic_uk: "/əˈbɪləti/", phonetic_us: "/əˈbɪləti/",
+      pos: ["n"], meaning: "n. 能力；才能；本领", meaning_short: "能力",
+      root: "abil（能够）+ -ity（名词后缀）→ 能力", derivatives: ["able adj. 能够的","enable v. 使能够"],
+      examples: [{"en":"She has the ability to solve complex problems.","cn":"她有解决复杂问题的能力。"}],
+      frequency: 92, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2107", word: "persist", phonetic_uk: "/pəˈsɪst/", phonetic_us: "/pərˈsɪst/",
+      pos: ["v"], meaning: "v. 坚持；持续；执意", meaning_short: "坚持",
+      root: "per-（贯穿）+ sist（站立）→ 始终站立 → 坚持", derivatives: ["persistence n. 坚持；毅力","persistent adj. 坚持不懈的"],
+      examples: [{"en":"If you persist, you will succeed in the end.","cn":"如果你坚持下去，最终会成功。"}],
+      frequency: 88, difficulty: 2, book_id: "cet4"
     },
     {
       id: "w007", word: "generate", phonetic_uk: "/ˈdʒenəreɪt/", phonetic_us: "/ˈdʒenəreɪt/",
@@ -1707,7 +1728,7 @@
       return wzh_wb_demo_ok(wzh_wb_demo_words_list(wzh_payload));
     }
     if (wzh_p === '/stats' && wzh_m === 'GET') {
-      return wzh_wb_demo_ok({ wordCount: 165, bookCount: 11, userCount: 2, favoriteCount: 4 });
+      return wzh_wb_demo_ok({ wordCount: 168, bookCount: 11, userCount: 2, favoriteCount: 4 });
     }
     if (wzh_p === '/ai/explain' && wzh_m === 'POST') return wzh_wb_demo_ai_explain(wzh_payload);
 

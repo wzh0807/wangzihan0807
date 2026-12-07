@@ -258,5 +258,19 @@ SELECT book_id, COUNT(*) AS wzh_count FROM wzh_wb_word GROUP BY book_id ORDER BY
 SELECT COUNT(*) AS wzh_total FROM wzh_wb_word;
 ```
 
+### 2026-12-07 补充搜索占位示例词
+
+```sql
+SET NAMES utf8mb4;
+USE wzh_fullstack;
+
+INSERT INTO wzh_wb_word
+  (id, book_id, word, phonetic_uk, phonetic_us, pos, meaning, meaning_short, root, derivatives, examples, frequency, difficulty)
+VALUES
+('w2105', 'cet4', 'abandon', '/əˈbændən/', '/əˈbændən/', '["v"]', 'v. 放弃；抛弃；遗弃', '放弃', 'a-（去）+ band（束缚）+ -on → 解除束缚 → 放弃', '["abandonment n. 放弃；遗弃"]', '[{"en":"He had to abandon the plan because of the storm.","cn":"因为暴风雨，他不得不放弃这个计划。"}]', 95, 2),
+('w2106', 'cet4', 'ability', '/əˈbɪləti/', '/əˈbɪləti/', '["n"]', 'n. 能力；才能；本领', '能力', 'abil（能够）+ -ity（名词后缀）→ 能力', '["able adj. 能够的","enable v. 使能够"]', '[{"en":"She has the ability to solve complex problems.","cn":"她有解决复杂问题的能力。"}]', 92, 1),
+('w2107', 'cet4', 'persist', '/pəˈsɪst/', '/pərˈsɪst/', '["v"]', 'v. 坚持；持续；执意', '坚持', 'per-（贯穿）+ sist（站立）→ 始终站立 → 坚持', '["persistence n. 坚持；毅力","persistent adj. 坚持不懈的"]', '[{"en":"If you persist, you will succeed in the end.","cn":"如果你坚持下去，最终会成功。"}]', 88, 2);
+```
+
 
 
