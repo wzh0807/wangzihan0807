@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  作者：王子涵
+  建立时间：2026-12-07
+  使用模型：DeepSeek-V4.1-Flash
+  功能名称：不背单词 · 后台管理
+  功能简介：管理员登录后的数据概览（统计卡 + Canvas 图表）与词书、单词、用户
+            3 个实体的搜索、分页、新增、编辑、删除管理页。
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智学后台 | 不背单词</title>
+<link rel="stylesheet" href="css/wzh_bb_admin.css">
+</head>
+<body class="wzh_ad_body">
+<aside class="wzh_ad_side">
+  <a class="wzh_ad_brand" href="admin.html">
+    <span class="wzh_ad_brand_mark">智</span>
+    <div>
+      <strong>智学后台</strong>
+      <small>不背单词 · 管理端</small>
+    </div>
+  </a>
+  <nav class="wzh_ad_menu">
+    <button class="wzh_ad_menu_item wzh_ad_is_active" data-view="dash" type="button">数据概览</button>
+    <button class="wzh_ad_menu_item" data-view="books" type="button">词书管理</button>
+    <button class="wzh_ad_menu_item" data-view="words" type="button">单词管理</button>
+    <button class="wzh_ad_menu_item" data-view="users" type="button">用户管理</button>
+  </nav>
+  <div class="wzh_ad_side_foot">
+    <a href="index.html">返回前台</a>
+    <button id="wzh_ad_logout" type="button">退出登录</button>
+  </div>
+</aside>
+
+<main class="wzh_ad_main">
+  <header class="wzh_ad_top">
+    <div>
+      <h1 id="wzh_ad_title">数据概览</h1>
+      <p id="wzh_ad_sub">全部数据来自 /api/bb/admin 统计与列表接口</p>
+    </div>
+    <div class="wzh_ad_user" id="wzh_ad_user">校验登录中…</div>
+  </header>
+
+  <!-- 概览 -->
+  <section class="wzh_ad_view" id="wzh_ad_dash">
+    <div class="wzh_ad_stats">
+      <article class="wzh_ad_stat"><small>词书总数</small><strong id="wzh_ad_st_books">-</strong><em>本</em></article>
+      <article class="wzh_ad_stat"><small>单词总数</small><strong id="wzh_ad_st_words">-</strong><em>个</em></article>
+      <article class="wzh_ad_stat"><small>注册用户</small><strong id="wzh_ad_st_users">-</strong><em>人</em></article>
+      <article class="wzh_ad_stat"><small>今日打卡</small><strong id="wzh_ad_st_checkins">-</strong><em>次</em></article>
+    </div>
+    <div class="wzh_ad_charts">
+      <article class="wzh_ad_chart_card">
+        <div class="wzh_ad_chart_head"><strong>各词书单词数量</strong><span>Top 10</span></div>
+        <canvas id="wzh_ad_chart_books"></canvas>
+      </article>
+      <article class="wzh_ad_chart_card">
+        <div class="wzh_ad_chart_head"><strong>近 7 天打卡次数</strong><span>按日统计</span></div>
+        <canvas id="wzh_ad_chart_checkin"></canvas>
+      </article>
+    </div>
+  </section>
+
+  <!-- 词书 -->
+  <section class="wzh_ad_view" id="wzh_ad_books" hidden>
+    <div class="wzh_ad_toolbar">
+      <input class="wzh_ad_input" id="wzh_ad_book_kw" placeholder="搜索词书名称 / 标签 / 难度">
+      <button class="wzh_ad_btn wzh_ad_btn_ghost" id="wzh_ad_book_search" type="button">搜索</button>
+      <button class="wzh_ad_btn wzh_ad_btn_main" id="wzh_ad_book_add" type="button">＋ 新增词书</button>
+    </div>
+    <div class="wzh_ad_table_wrap">
+      <table class="wzh_ad_table">
+        <thead><tr><th>id</th><th>名称</th><th>难度</th><th>标签</th><th>单词数</th><th>排序</th><th>操作</th></tr></thead>
+        <tbody id="wzh_ad_book_body"></tbody>
+      </table>
+    </div>
+    <div class="wzh_ad_pager" id="wzh_ad_book_pager"></div>
+  </section>
+
+  <!-- 单词 -->
+  <section class="wzh_ad_view" id="wzh_ad_words" hidden>
+    <div class="wzh_ad_toolbar">
+      <input class="wzh_ad_input" id="wzh_ad_word_kw" placeholder="搜索单词或释义">
+      <select class="wzh_ad_select" id="wzh_ad_word_book"><option value="">全部词书</option></select>
+      <button class="wzh_ad_btn wzh_ad_btn_ghost" id="wzh_ad_word_search" type="button">搜索</button>
+      <button class="wzh_ad_btn wzh_ad_btn_main" id="wzh_ad_word_add" type="button">＋ 新增单词</button>
+    </div>
+    <div class="wzh_ad_table_wrap">
+      <table class="wzh_ad_table">
+        <thead><tr><th>id</th><th>单词</th><th>音标</th><th>释义</th><th>难度</th><th>词书</th><th>操作</th></tr></thead>
+        <tbody id="wzh_ad_word_body"></tbody>
+      </table>
+    </div>
+    <div class="wzh_ad_pager" id="wzh_ad_word_pager"></div>
+  </section>
+
+  <!-- 用户 -->
+  <section class="wzh_ad_view" id="wzh_ad_users" hidden>
+    <div class="wzh_ad_toolbar">
+      <input class="wzh_ad_input" id="wzh_ad_user_kw" placeholder="搜索用户名或昵称">
+      <button class="wzh_ad_btn wzh_ad_btn_ghost" id="wzh_ad_user_search" type="button">搜索</button>
+    </div>
+    <div class="wzh_ad_table_wrap">
+      <table class="wzh_ad_table">
+        <thead><tr><th>id</th><th>用户名</th><th>昵称</th><th>已学</th><th>错题</th><th>打卡</th><th>注册时间</th><th>操作</th></tr></thead>
+        <tbody id="wzh_ad_user_body"></tbody>
+      </table>
+    </div>
+    <div class="wzh_ad_pager" id="wzh_ad_user_pager"></div>
+  </section>
+</main>
+
+<div class="wzh_ad_modal" id="wzh_ad_modal">
+  <div class="wzh_ad_modal_box">
+    <div class="wzh_ad_modal_head">
+      <strong id="wzh_ad_modal_title">编辑</strong>
+      <button class="wzh_ad_btn wzh_ad_btn_ghost wzh_ad_btn_sm" id="wzh_ad_modal_close" type="button">关闭</button>
+    </div>
+    <div id="wzh_ad_modal_body"></div>
+    <div class="wzh_ad_modal_foot">
+      <button class="wzh_ad_btn wzh_ad_btn_ghost" id="wzh_ad_modal_cancel" type="button">取消</button>
+      <button class="wzh_ad_btn wzh_ad_btn_main" id="wzh_ad_modal_save" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/wzh_bb_api.js"></script>
+<script src="js/wzh_bb_admin.js"></script>
+</body>
+</html>

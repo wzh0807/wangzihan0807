@@ -15,6 +15,9 @@ const wzh_studyCtrl = require('../controllers/wzh_bbStudyController');
 const wzh_quizCtrl = require('../controllers/wzh_bbQuizController');
 const wzh_bookCtrl = require('../controllers/wzh_bbBookController');
 const wzh_meCtrl = require('../controllers/wzh_bbMeController');
+const wzh_adminCtrl = require('../controllers/wzh_bbAdminController');
+const wzh_aiCtrl = require('../controllers/wzh_bbAiController');
+const { wzh_requireAdmin } = require('../middleware/wzh_adminAuth');
 
 var wzh_router = wzh_express.Router();
 
@@ -44,5 +47,22 @@ wzh_router.post('/checkin', wzh_requireAuth, wzh_wrap(wzh_bookCtrl.wzh_checkin))
 wzh_router.get('/me/stats', wzh_requireAuth, wzh_wrap(wzh_meCtrl.wzh_meStats));
 wzh_router.get('/me/calendar', wzh_requireAuth, wzh_wrap(wzh_meCtrl.wzh_calendar));
 wzh_router.get('/daily/sentence', wzh_requireAuth, wzh_wrap(wzh_meCtrl.wzh_dailySentence));
+
+/* ---------------- AI 单词讲解 ---------------- */
+wzh_router.post('/ai/explain', wzh_requireAuth, wzh_wrap(wzh_aiCtrl.wzh_explain));
+
+/* ---------------- 后台管理（需管理员） ---------------- */
+wzh_router.get('/admin/stat/overview', wzh_requireAdmin, wzh_wrap(wzh_adminCtrl.wzh_dashboard));
+wzh_router.get('/admin/books', wzh_requireAdmin, wzh_wrap(wzh_adminCtrl.wzh_adminBookList));
+wzh_router.post('/admin/books', wzh_requireAdmin, wzh_wrap(wzh_adminCtrl.wzh_adminBookSave));
+wzh_router.put('/admin/books/:id', wzh_requireAdmin, wzh_wrap(wzh_adminCtrl.wzh_adminBookSave));
+wzh_router.delete('/admin/books/:id', wzh_requireAdmin, wzh_wrap(wzh_adminCtrl.wzh_adminBookDelete));
+wzh_router.get('/admin/words', wzh_requireAdmin, wzh_wrap(wzh_adminCtrl.wzh_adminWordList));
+wzh_router.post('/admin/words', wzh_requireAdmin, wzh_wrap(wzh_adminCtrl.wzh_adminWordSave));
+wzh_router.put('/admin/words/:id', wzh_requireAdmin, wzh_wrap(wzh_adminCtrl.wzh_adminWordSave));
+wzh_router.delete('/admin/words/:id', wzh_requireAdmin, wzh_wrap(wzh_adminCtrl.wzh_adminWordDelete));
+wzh_router.get('/admin/users', wzh_requireAdmin, wzh_wrap(wzh_adminCtrl.wzh_adminUserList));
+wzh_router.put('/admin/users/:id', wzh_requireAdmin, wzh_wrap(wzh_adminCtrl.wzh_adminUserSave));
+wzh_router.delete('/admin/users/:id', wzh_requireAdmin, wzh_wrap(wzh_adminCtrl.wzh_adminUserDelete));
 
 module.exports = wzh_router;

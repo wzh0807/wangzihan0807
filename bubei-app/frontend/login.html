@@ -74,7 +74,7 @@
  */
 function wzh_login_redirect() {
   var wzh_target = WZH_BB.qs('redirect');
-  if (wzh_target && /^(index|study|quiz|wrong|books|book|me)\.html(\?[^#]*)?$/.test(wzh_target)) {
+  if (wzh_target && /^(index|study|quiz|wrong|books|book|me|checkin|admin)\.html(\?[^#]*)?$/.test(wzh_target)) {
     return wzh_target;
   }
   return 'index.html';

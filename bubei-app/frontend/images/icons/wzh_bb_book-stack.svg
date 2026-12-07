@@ -1,0 +1,9 @@
+<!-- 仿「不背单词」项目图标：词书封面书堆（词书墙卡片，100×100 描边，原页面为白色描边） -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none" stroke="#3ddc97" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 74V30a6 6 0 0 1 6-6h18v50H24a6 6 0 0 1-6-6z"/>
+  <path d="M42 24h16a6 6 0 0 1 6 6v44H42z"/>
+  <path d="M64 34l13 4a5 5 0 0 1 3.4 6.2l-9 30.6-13-4z"/>
+  <path d="M26 36h10"/>
+  <path d="M26 44h10"/>
+  <path d="M48 36h8"/>
+</svg>

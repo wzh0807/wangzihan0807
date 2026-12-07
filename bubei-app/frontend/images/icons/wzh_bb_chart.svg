@@ -1,0 +1,7 @@
+<!-- 仿「不背单词」项目图标：正确率统计柱状图（今日页任务卡，24×24 描边） -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#3ddc97" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 18V9"/>
+  <path d="M10 18V5"/>
+  <path d="M16 18v-6"/>
+  <path d="M21 18H3"/>
+</svg>

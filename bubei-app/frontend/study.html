@@ -218,6 +218,37 @@
     font-size: 13px;
     line-height: 1.65;
   }
+  /* AI 讲解 */
+  .wzh_s2_ai {
+    margin-top: 12px;
+    padding: 7px 14px;
+    border: 1px solid #e0433f;
+    border-radius: 999px;
+    color: #e0433f;
+    background: #fff;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+  }
+  .wzh_s2_ai:hover:not(:disabled) {
+    color: #fff;
+    background: #e0433f;
+  }
+  .wzh_s2_ai:disabled {
+    opacity: .6;
+    cursor: default;
+  }
+  .wzh_s2_ai_text {
+    margin-top: 10px;
+    padding: 11px 12px;
+    border-radius: 8px;
+    background: #fdf3f2;
+    border-left: 3px solid #e0433f;
+    color: #4a3a39 !important;
+    font-size: 12.5px !important;
+    line-height: 1.75 !important;
+    white-space: pre-wrap;
+  }
   /* 空态与小结 */
   .wzh_s2_empty,
   .wzh_s2_summary {
@@ -338,6 +369,8 @@
           <p id="wzh_detail_derivatives">—</p>
           <span class="wzh_s2_detail_label">例句</span>
           <p id="wzh_detail_examples">—</p>
+          <button class="wzh_s2_ai" id="wzh_ai_explain" type="button">AI 讲解</button>
+          <p class="wzh_s2_ai_text wzh_hidden" id="wzh_ai_text"></p>
         </div>
       </div>
     </div>
@@ -571,6 +604,10 @@ function wzh_study_render() {
   document.getElementById('wzh_detail').classList.add('wzh_hidden');
 
   // 答案详情（看答案后展示）
+  document.getElementById('wzh_ai_text').classList.add('wzh_hidden');
+  document.getElementById('wzh_ai_text').textContent = '';
+  document.getElementById('wzh_ai_explain').disabled = false;
+  document.getElementById('wzh_ai_explain').textContent = 'AI 讲解';
   document.getElementById('wzh_detail_root').textContent = wzh_word.root || '暂无词根信息';
   var wzh_deriv = Array.isArray(wzh_word.derivatives) ? wzh_word.derivatives.map(function (wzh_d) {
     return typeof wzh_d === 'string' ? wzh_d : (wzh_d.text || '');
@@ -618,6 +655,34 @@ function wzh_study_reveal() {
   document.getElementById('wzh_reveal').classList.add('wzh_hidden');
   document.getElementById('wzh_judge').classList.remove('wzh_hidden');
   document.getElementById('wzh_detail').classList.remove('wzh_hidden');
+}
+
+/**
+ * 功能名称：wzh_study_ai
+ * 功能简介：请求 /api/bb/ai/explain 生成当前单词的 AI 讲解（词根拆解、记忆技巧、
+ *           搭配与辨析）；未配置模型密钥时后端返回本地模板讲解，按钮状态同步提示。
+ */
+async function wzh_study_ai() {
+  var wzh_word = wzh_study.queue[wzh_study.index];
+  if (!wzh_word || !wzh_word.id) return;
+  var wzh_btn = document.getElementById('wzh_ai_explain');
+  var wzh_box = document.getElementById('wzh_ai_text');
+  wzh_btn.disabled = true;
+  wzh_btn.textContent = 'AI 讲解生成中…';
+  try {
+    var wzh_res = await WZH_BB.post('/ai/explain', { word_id: wzh_word.id });
+    var wzh_data = wzh_res.data || {};
+    wzh_box.textContent = wzh_data.text || '暂无讲解内容';
+    wzh_box.classList.remove('wzh_hidden');
+    if (wzh_data.mode === 'local') {
+      WZH_BB.toast('当前为本地模板讲解，配置 LLM_API_KEY 后由大模型生成');
+    }
+  } catch (wzh_err) {
+    WZH_BB.toast(wzh_err.message || 'AI 讲解失败', 'error');
+  } finally {
+    wzh_btn.disabled = false;
+    wzh_btn.textContent = 'AI 讲解';
+  }
 }
 
 /**
@@ -778,6 +843,7 @@ function wzh_study_init() {
   document.getElementById('wzh_reveal').addEventListener('click', wzh_study_reveal);
   document.getElementById('wzh_act_yes').addEventListener('click', function () { wzh_study_answer(true); });
   document.getElementById('wzh_act_no').addEventListener('click', function () { wzh_study_answer(false); });
+  document.getElementById('wzh_ai_explain').addEventListener('click', wzh_study_ai);
   document.getElementById('wzh_tool_refresh').addEventListener('click', function () { wzh_study_load(); });
   document.getElementById('wzh_tool_star').addEventListener('click', function () { WZH_BB.toast('已收藏当前单词'); });
   document.getElementById('wzh_tool_abc').addEventListener('click', function () {
