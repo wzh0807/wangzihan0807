@@ -42,7 +42,8 @@ node app.js          # http://localhost:8808
 | `/index.html` | 今日学习计划 |
 | `/study.html` | 学习卡片；`?browse=1` 为随手看单词 |
 | `/quiz.html` `/wrong.html` | 测试与错题本 |
-| `/books.html` `/book.html?id=cet4` | 词书墙与词书详情 |
+| `/books.html` `/book.html?id=cet4` `/word.html?id=w001` | 词书墙、词书详情与单词详情 |
+| `/sentences.html` | 每日一句合集（朗读、复制、放大） |
 | `/me.html` `/checkin.html` | 个人统计与签到日历 |
 | `/admin.html` | 后台管理，账号 `admin / 123456` |
 
@@ -53,7 +54,7 @@ bubei-app/
 ├── wzh_bb_schema.sql        建库与 8 张表
 ├── wzh_bb_seed.sql          11 本词书 / 165 词 / 演示账号与示例进度
 ├── database.md              数据库文档（字段、外键、索引）
-├── interface.md             接口文档（30 个接口）
+├── interface.md             接口文档（34 个接口）
 ├── agents.md                本文件
 ├── README.md                项目说明
 ├── backend/
@@ -64,7 +65,7 @@ bubei-app/
 │   ├── controllers/         auth / study / quiz / book / me / admin / ai
 │   └── models/wzh_bbModel.js 数据访问与 SM-2 算法
 └── frontend/
-    ├── *.html               10 个前台页面 + admin.html
+    ├── *.html               12 个前台页面 + admin.html
     ├── css/wzh_bb.css       前台样式
     ├── css/wzh_bb_admin.css 后台样式
     ├── js/wzh_bb_api.js     请求封装、登录态、toast、静态演示模式
