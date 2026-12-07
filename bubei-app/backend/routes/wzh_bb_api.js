@@ -36,17 +36,23 @@ wzh_router.get('/study/progress', wzh_requireAuth, wzh_wrap(wzh_studyCtrl.wzh_pr
 wzh_router.get('/quiz', wzh_requireAuth, wzh_wrap(wzh_quizCtrl.wzh_quiz));
 wzh_router.post('/quiz/submit', wzh_requireAuth, wzh_wrap(wzh_quizCtrl.wzh_quizSubmit));
 wzh_router.get('/wrong', wzh_requireAuth, wzh_wrap(wzh_quizCtrl.wzh_wrongList));
+wzh_router.post('/wrong/:wordId', wzh_requireAuth, wzh_wrap(wzh_bookCtrl.wzh_wordWrongAdd));
 wzh_router.delete('/wrong/:wordId', wzh_requireAuth, wzh_wrap(wzh_quizCtrl.wzh_wrongDelete));
+
+/* ---------------- 单词详情 ---------------- */
+wzh_router.get('/words/:id', wzh_requireAuth, wzh_wrap(wzh_bookCtrl.wzh_wordDetail));
 
 /* ---------------- 词书与打卡 ---------------- */
 wzh_router.get('/books', wzh_requireAuth, wzh_wrap(wzh_bookCtrl.wzh_bookList));
 wzh_router.get('/books/:id', wzh_requireAuth, wzh_wrap(wzh_bookCtrl.wzh_bookDetail));
 wzh_router.post('/checkin', wzh_requireAuth, wzh_wrap(wzh_bookCtrl.wzh_checkin));
+wzh_router.get('/checkin/:date', wzh_requireAuth, wzh_wrap(wzh_bookCtrl.wzh_checkinDay));
 
 /* ---------------- 我的与每日一句 ---------------- */
 wzh_router.get('/me/stats', wzh_requireAuth, wzh_wrap(wzh_meCtrl.wzh_meStats));
 wzh_router.get('/me/calendar', wzh_requireAuth, wzh_wrap(wzh_meCtrl.wzh_calendar));
 wzh_router.get('/daily/sentence', wzh_requireAuth, wzh_wrap(wzh_meCtrl.wzh_dailySentence));
+wzh_router.get('/daily/sentences', wzh_requireAuth, wzh_wrap(wzh_meCtrl.wzh_sentenceList));
 
 /* ---------------- AI 单词讲解 ---------------- */
 wzh_router.post('/ai/explain', wzh_requireAuth, wzh_wrap(wzh_aiCtrl.wzh_explain));

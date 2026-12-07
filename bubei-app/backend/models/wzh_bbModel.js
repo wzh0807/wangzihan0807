@@ -143,6 +143,19 @@ async function wzh_getProgress(wzh_userId, wzh_wordId) {
 }
 
 /**
+ * 功能名称：wzh_findProgressDetail
+ * 功能简介：查询某用户某单词的完整学习进度（阶段、间隔、到期日、状态、对错次数、更新时间），
+ *           没有记录时返回空数组，供单词详情页展示。
+ */
+async function wzh_findProgressDetail(wzh_userId, wzh_wordId) {
+  return wzh_query(
+    'SELECT stage, interval_days, due_date, status, correct_count, wrong_count, last_result, updated_at ' +
+    'FROM wzh_bb_progress WHERE user_id = ? AND word_id = ?',
+    [wzh_userId, wzh_wordId]
+  );
+}
+
+/**
  * 功能名称：wzh_saveProgress
  * 功能简介：写入或更新学习进度（用户+单词唯一）；答对/答错次数按增量累加，
  *           同时刷新 updated_at，供今日统计使用。
@@ -316,6 +329,18 @@ async function wzh_listBookWords(wzh_bookId, wzh_limit) {
   );
 }
 
+/**
+ * 功能名称：wzh_listBookWordsExclude
+ * 功能简介：查询某词书中除指定单词外的前 N 个单词摘要，用于单词详情页的「相关单词」。
+ */
+async function wzh_listBookWordsExclude(wzh_bookId, wzh_excludeId, wzh_limit) {
+  return wzh_query(
+    'SELECT id, word, meaning_short, meaning, phonetic_us, phonetic_uk ' +
+    'FROM wzh_bb_word WHERE book_id = ? AND id <> ? ORDER BY id ASC LIMIT ?',
+    [wzh_bookId, wzh_excludeId, wzh_limit]
+  );
+}
+
 /* ========================= 错题 ========================= */
 
 /**
@@ -350,6 +375,17 @@ async function wzh_listWrong(wzh_userId) {
 async function wzh_deleteWrong(wzh_userId, wzh_wordId) {
   return wzh_query(
     'DELETE FROM wzh_bb_wrong WHERE user_id = ? AND word_id = ?',
+    [wzh_userId, wzh_wordId]
+  );
+}
+
+/**
+ * 功能名称：wzh_findWrongOne
+ * 功能简介：查询某用户某单词的错题记录（错误次数与最近答错时间），没有返回空数组。
+ */
+async function wzh_findWrongOne(wzh_userId, wzh_wordId) {
+  return wzh_query(
+    'SELECT wrong_count, last_wrong_at FROM wzh_bb_wrong WHERE user_id = ? AND word_id = ?',
     [wzh_userId, wzh_wordId]
   );
 }
@@ -403,6 +439,31 @@ async function wzh_checkinCounts(wzh_userId) {
 }
 
 /**
+ * 功能名称：wzh_findCheckinDay
+ * 功能简介：查询某用户指定日期的打卡记录（新学数、复习数），没有记录返回空数组。
+ */
+async function wzh_findCheckinDay(wzh_userId, wzh_date) {
+  return wzh_query(
+    'SELECT checkin_date, new_count, review_count FROM wzh_bb_checkin WHERE user_id = ? AND checkin_date = ?',
+    [wzh_userId, wzh_date]
+  );
+}
+
+/**
+ * 功能名称：wzh_listDayProgress
+ * 功能简介：查询某用户某天有作答记录的单词（联查词表），按更新时间倒序取前 30 条，
+ *           供打卡日详情列表展示与跳转单词详情。
+ */
+async function wzh_listDayProgress(wzh_userId, wzh_date) {
+  return wzh_query(
+    'SELECT p.word_id, p.status, p.correct_count, p.wrong_count, w.word, w.meaning_short, w.meaning ' +
+    'FROM wzh_bb_progress p JOIN wzh_bb_word w ON w.id = p.word_id ' +
+    'WHERE p.user_id = ? AND DATE(p.updated_at) = ? ORDER BY p.updated_at DESC LIMIT 30',
+    [wzh_userId, wzh_date]
+  );
+}
+
+/**
  * 功能名称：wzh_listCheckinRange
  * 功能简介：查询某用户指定日期区间内的打卡记录（日期、新学数、复习数），按日期升序。
  */
@@ -447,11 +508,16 @@ module.exports = {
   wzh_findBook: wzh_findBook,
   wzh_bookStats: wzh_bookStats,
   wzh_listBookWords: wzh_listBookWords,
+  wzh_listBookWordsExclude: wzh_listBookWordsExclude,
+  wzh_findProgressDetail: wzh_findProgressDetail,
   wzh_upsertWrong: wzh_upsertWrong,
   wzh_listWrong: wzh_listWrong,
+  wzh_findWrongOne: wzh_findWrongOne,
   wzh_deleteWrong: wzh_deleteWrong,
   wzh_countWrong: wzh_countWrong,
   wzh_listCheckinDates: wzh_listCheckinDates,
+  wzh_findCheckinDay: wzh_findCheckinDay,
+  wzh_listDayProgress: wzh_listDayProgress,
   wzh_insertCheckin: wzh_insertCheckin,
   wzh_checkinCounts: wzh_checkinCounts,
   wzh_listCheckinRange: wzh_listCheckinRange,

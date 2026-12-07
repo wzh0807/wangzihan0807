@@ -128,8 +128,30 @@ async function wzh_dailySentence(wzh_req, wzh_res) {
   });
 }
 
+/**
+ * 功能名称：wzh_sentenceList
+ * 功能简介：GET /api/bb/daily/sentences。返回全部每日一句（含 id、英文、中文、作者），
+ *           供「每日一句合集」页面展示与朗读。
+ */
+async function wzh_sentenceList(wzh_req, wzh_res) {
+  var wzh_rows = await wzh_model.wzh_listSentences();
+
+  return wzh_ok(wzh_res, {
+    list: wzh_rows.map(function (wzh_row) {
+      return {
+        id: wzh_row.id,
+        en: wzh_row.en,
+        cn: wzh_row.cn,
+        author: wzh_row.author,
+        sort: Number(wzh_row.sort || 0)
+      };
+    })
+  });
+}
+
 module.exports = {
   wzh_meStats: wzh_meStats,
   wzh_calendar: wzh_calendar,
-  wzh_dailySentence: wzh_dailySentence
+  wzh_dailySentence: wzh_dailySentence,
+  wzh_sentenceList: wzh_sentenceList
 };
