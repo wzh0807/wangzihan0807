@@ -28,6 +28,8 @@
 │   ├── review.html           到期复习（1/2/4/7/15/30 天间隔）
 │   ├── test.html             单词测验（英译中 / 中译英 / 拼写）
 │   ├── report.html           学习报告（打卡、7 日柱状图、30 天热力图）
+│   ├── calendar.html         打卡日历（按月查看学习记录）
+│   ├── settings.html         设置（发音口音/语速、夜间主题、提醒、清除记录）
 │   ├── admin-login.html      后台登录
 │   ├── admin.html            后台仪表盘 + 三实体管理
 │   ├── fullstack.html        前期全栈演示首页（保留）
@@ -37,6 +39,7 @@
 │   ├── css/wzh_admin.css     后台样式
 │   ├── js/wzh_wb_*.js        前台脚本
 │   ├── js/wzh_study.js       学习引擎（计划、记录、复习调度、测验、报告）
+│   ├── js/wzh_calendar.js    打卡日历渲染
 │   ├── js/wzh_admin.js       后台脚本
 │   └── images/               本地图片与 SVG 图标
 └── backend/                  Express + MySQL

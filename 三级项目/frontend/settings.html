@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：学习设置页
+  功能简介：配置发音口音与语速、夜间主题、每日提醒、默认每日新词数，
+             并支持清除本机学习记录；设置保存在 localStorage 并对全站生效。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f1e9">
+<title>设置 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+<link rel="stylesheet" href="css/wzh_theme_paper.css">
+<link rel="stylesheet" href="css/wzh_study.css">
+</head>
+<body class="wzh_body">
+
+<div class="wzh_app">
+  <div class="wzh_st_page">
+    <div class="wzh_st_topbar">
+      <a class="wzh_st_close" href="profile.html" aria-label="返回个人中心">×</a>
+      <div class="wzh_st_topbar_title">设置</div>
+    </div>
+
+    <section class="wzh_st_settings_group">
+      <div class="wzh_st_setting_row">
+        <div class="wzh_st_setting_name">发音口音<span>单词与例句的默认朗读口音</span></div>
+        <div class="wzh_st_seg" id="wzh_set_accent">
+          <button type="button" data-wzh-accent="us">美音</button>
+          <button type="button" data-wzh-accent="uk">英音</button>
+        </div>
+      </div>
+      <div class="wzh_st_setting_row">
+        <div class="wzh_st_setting_name">朗读语速<span>语速越快，单位时间复习越多</span></div>
+        <div class="wzh_st_seg" id="wzh_set_rate">
+          <button type="button" data-wzh-rate="0.7">慢</button>
+          <button type="button" data-wzh-rate="0.9">标准</button>
+          <button type="button" data-wzh-rate="1.1">快</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="wzh_st_settings_group">
+      <div class="wzh_st_setting_row">
+        <div class="wzh_st_setting_name">夜间主题<span>深色背景，适合睡前学习</span></div>
+        <button class="wzh_st_switch" id="wzh_set_theme" type="button" aria-label="切换夜间主题"></button>
+      </div>
+      <div class="wzh_st_setting_row">
+        <div class="wzh_st_setting_name">每日学习提醒<span>当天未完成学习时提示一次</span></div>
+        <button class="wzh_st_switch" id="wzh_set_remind" type="button" aria-label="切换每日提醒"></button>
+      </div>
+      <div class="wzh_st_setting_row">
+        <div class="wzh_st_setting_name">默认每日新词<span>新建学习计划时的初始值</span></div>
+        <div class="wzh_st_seg" id="wzh_set_new">
+          <button type="button" data-wzh-new="10">10</button>
+          <button type="button" data-wzh-new="20">20</button>
+          <button type="button" data-wzh-new="30">30</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="wzh_st_settings_group">
+      <a class="wzh_st_setting_row wzh_st_link_row" href="report.html">
+        <div class="wzh_st_setting_name">学习报告<span>打卡日历、词书进度与正确率</span></div>
+        <span class="wzh_menu_arrow">›</span>
+      </a>
+      <a class="wzh_st_setting_row wzh_st_link_row" href="calendar.html">
+        <div class="wzh_st_setting_name">打卡日历<span>按月查看学习记录</span></div>
+        <span class="wzh_menu_arrow">›</span>
+      </a>
+      <button class="wzh_st_setting_row wzh_st_link_row" id="wzh_set_clear" type="button" style="width:100%;text-align:left;color:var(--wzh_red)">
+        <div class="wzh_st_setting_name">清除学习记录<span>删除本机学习进度与打卡，不影响账号</span></div>
+        <span class="wzh_menu_arrow">›</span>
+      </button>
+    </section>
+
+    <div class="wzh_footer_note" style="margin-top:22px">
+      词蓝单词 · 王子涵 0807 · 设置仅保存在本机
+    </div>
+  </div>
+</div>
+
+<script src="js/wzh_wb_common.js?v=20261210d"></script>
+<script src="js/wzh_study.js?v=20261210d"></script>
+<script>
+/**
+ * 功能名称：设置页初始化
+ * 功能简介：读取本地设置并高亮当前选项；点击口音/语速/新词数、开关主题与提醒、
+ *           清除学习记录时立即保存并给出中文反馈。
+ */
+(function () {
+  'use strict';
+
+  var wzh_settings = window.wzh_st_settings_get();
+
+  /**
+   * 功能名称：高亮分段选项
+   * 功能简介：把容器内 data 属性等于当前值的按钮加选中类，其余移除。
+   */
+  function wzh_paint_seg(wzh_id, wzh_attr, wzh_value) {
+    var wzh_box = document.getElementById(wzh_id);
+    if (!wzh_box) return;
+    Array.prototype.forEach.call(wzh_box.children, function (wzh_btn) {
+      var wzh_on = wzh_btn.getAttribute(wzh_attr) === String(wzh_value);
+      wzh_btn.classList.toggle('wzh_st_seg_on', wzh_on);
+    });
+  }
+
+  /**
+   * 功能名称：刷新开关状态
+   * 功能简介：按当前设置给主题、提醒开关加/去开启类。
+   */
+  function wzh_paint_switch() {
+    var wzh_theme = document.getElementById('wzh_set_theme');
+    var wzh_remind = document.getElementById('wzh_set_remind');
+    if (wzh_theme) wzh_theme.classList.toggle('wzh_st_switch_on', wzh_settings.theme === 'night');
+    if (wzh_remind) wzh_remind.classList.toggle('wzh_st_switch_on', wzh_settings.remind);
+  }
+
+  /**
+   * 功能名称：保存并提示
+   * 功能简介：把当前设置写回本地存储并弹出 toast，保证页面状态与存储一致。
+   */
+  function wzh_persist(wzh_message) {
+    wzh_settings = window.wzh_st_settings_save(wzh_settings);
+    wzh_paint_switch();
+    window.wzh_wb_toast(wzh_message || '设置已保存', 'success');
+  }
+
+  wzh_paint_seg('wzh_set_accent', 'data-wzh-accent', wzh_settings.accent);
+  wzh_paint_seg('wzh_set_rate', 'data-wzh-rate', wzh_settings.rate);
+  wzh_paint_seg('wzh_set_new', 'data-wzh-new', wzh_settings.newPerDay);
+  wzh_paint_switch();
+
+  document.getElementById('wzh_set_accent').addEventListener('click', function (wzh_event) {
+    var wzh_btn = wzh_event.target.closest('[data-wzh-accent]');
+    if (!wzh_btn) return;
+    wzh_settings.accent = wzh_btn.getAttribute('data-wzh-accent');
+    wzh_persist('已切换为' + (wzh_settings.accent === 'uk' ? '英音' : '美音'));
+    wzh_paint_seg('wzh_set_accent', 'data-wzh-accent', wzh_settings.accent);
+  });
+
+  document.getElementById('wzh_set_rate').addEventListener('click', function (wzh_event) {
+    var wzh_btn = wzh_event.target.closest('[data-wzh-rate]');
+    if (!wzh_btn) return;
+    wzh_settings.rate = Number(wzh_btn.getAttribute('data-wzh-rate'));
+    wzh_persist('语速已调整');
+    wzh_paint_seg('wzh_set_rate', 'data-wzh-rate', wzh_settings.rate);
+  });
+
+  document.getElementById('wzh_set_new').addEventListener('click', function (wzh_event) {
+    var wzh_btn = wzh_event.target.closest('[data-wzh-new]');
+    if (!wzh_btn) return;
+    wzh_settings.newPerDay = Number(wzh_btn.getAttribute('data-wzh-new'));
+    wzh_persist('默认新词数已改为 ' + wzh_settings.newPerDay);
+    wzh_paint_seg('wzh_set_new', 'data-wzh-new', wzh_settings.newPerDay);
+  });
+
+  document.getElementById('wzh_set_theme').addEventListener('click', function () {
+    wzh_settings.theme = wzh_settings.theme === 'night' ? 'paper' : 'night';
+    wzh_persist(wzh_settings.theme === 'night' ? '已开启夜间主题' : '已切换回纸质主题');
+  });
+
+  document.getElementById('wzh_set_remind').addEventListener('click', function () {
+    wzh_settings.remind = !wzh_settings.remind;
+    wzh_persist(wzh_settings.remind ? '已开启每日提醒' : '已关闭每日提醒');
+  });
+
+  document.getElementById('wzh_set_clear').addEventListener('click', function () {
+    if (!window.confirm('确定清除本机学习记录吗？收藏与账号不受影响。')) return;
+    try {
+      localStorage.removeItem('wzh_study_records');
+      localStorage.removeItem('wzh_study_days');
+      localStorage.removeItem('wzh_study_plan');
+    } catch (wzh_err) {
+      console.error('[settings] 清除失败', wzh_err);
+    }
+    window.wzh_wb_toast('学习记录已清除', 'success');
+  });
+})();
+</script>
+</body>
+</html>

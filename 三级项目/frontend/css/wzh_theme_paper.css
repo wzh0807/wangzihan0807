@@ -215,7 +215,61 @@ body.wzh_body {
 }
 .wzh_detail_speak:active { transform: scale(.92); border-color: var(--wzh_accent); }
 
-/* ---------- 11. 小屏细节 ---------- */
+/* ---------- 11. 夜间阅读主题 ---------- */
+body.wzh_theme_night {
+  --wzh_bg: #14120f;
+  --wzh_bg_soft: #1d1a15;
+  --wzh_card: #221e18;
+  --wzh_ink: #efe8da;
+  --wzh_text: #b9b0a1;
+  --wzh_muted: #857c6d;
+  --wzh_line: #332e25;
+  --wzh_line_strong: #4a4234;
+  --wzh_primary-soft: #2a251d;
+  --wzh_primary_soft: #2a251d;
+  --wzh_primary_ghost: #1b1813;
+  --wzh_accent-soft: #3a241d;
+  --wzh_accent_soft: #3a241d;
+  --wzh_green_soft: #1d2a24;
+  --wzh_red_soft: #33201e;
+  background: radial-gradient(760px 400px at 10% -10%, rgba(194, 89, 60, .10), transparent 62%), var(--wzh_bg);
+  color: var(--wzh_ink);
+}
+body.wzh_theme_night .wzh_page_head,
+body.wzh_theme_night .wzh_page_head.wzh_head_scrolled {
+  background: rgba(20, 18, 15, .92);
+}
+body.wzh_theme_night .wzh_bottom_nav {
+  background: rgba(28, 26, 21, .97);
+}
+body.wzh_theme_night .wzh_daily,
+body.wzh_theme_night .wzh_st_card,
+body.wzh_theme_night .wzh_st_plan,
+body.wzh_theme_night .wzh_st_panel,
+body.wzh_theme_night .wzh_st_question,
+body.wzh_theme_night .wzh_st_finish,
+body.wzh_theme_night .wzh_st_today {
+  border-color: var(--wzh_line);
+}
+body.wzh_theme_night .wzh_st_heat_cell { background: #2a251d; }
+body.wzh_theme_night .wzh_st_choice,
+body.wzh_theme_night .wzh_st_grade,
+body.wzh_theme_night .wzh_st_option {
+  background: var(--wzh_card);
+  border-color: var(--wzh_line);
+  color: var(--wzh_ink);
+}
+body.wzh_theme_night .wzh_input,
+body.wzh_theme_night .wzh_select,
+body.wzh_theme_night .wzh_st_spell {
+  background: var(--wzh_card);
+  color: var(--wzh_ink);
+  border-color: var(--wzh_line);
+}
+body.wzh_theme_night .wzh_btn_primary { background: #efe8da; color: #1b1813; }
+body.wzh_theme_night .wzh_btn_primary .wzh_icon { filter: none; }
+
+/* ---------- 12. 小屏细节 ---------- */
 @media (max-width: 420px) {
   .wzh_section_title { font-size: 16px; }
 }

@@ -613,7 +613,254 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 10. 首页今日任务卡 ---------- */
+/* ---------- 11. 动效：揭示与滑动 ---------- */
+.wzh_st_reveal_anim { animation: wzh_st_fade_in .28s var(--wzh_ease); }
+@keyframes wzh_st_fade_in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.wzh_st_card {
+  transition: transform .2s var(--wzh_ease), opacity .2s var(--wzh_ease);
+  touch-action: pan-y;
+}
+.wzh_st_card.wzh_st_swipe_right { transform: translateX(80px) rotate(2deg); opacity: 0; }
+.wzh_st_card.wzh_st_swipe_left { transform: translateX(-80px) rotate(-2deg); opacity: 0; }
+
+.wzh_st_seq {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--wzh_line);
+  background: var(--wzh_accent_soft);
+  color: var(--wzh_accent);
+  font-size: 11px;
+  letter-spacing: .5px;
+}
+.wzh_st_seq:active { transform: scale(.94); }
+
+/* ---------- 12. 设置页 ---------- */
+.wzh_st_settings_group {
+  margin-top: 16px;
+  background: var(--wzh_card);
+  border: 1px solid var(--wzh_line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.wzh_st_setting_row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--wzh_line);
+}
+.wzh_st_setting_row:last-child { border-bottom: 0; }
+.wzh_st_setting_name { flex: 1; font-size: 14px; }
+.wzh_st_setting_name span { display: block; margin-top: 2px; font-size: 11px; color: var(--wzh_muted); }
+.wzh_st_seg {
+  display: inline-flex;
+  border: 1px solid var(--wzh_line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.wzh_st_seg button {
+  min-width: 46px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--wzh_text);
+}
+.wzh_st_seg button.wzh_st_seg_on {
+  background: var(--wzh_ink);
+  color: var(--wzh_bg);
+}
+.wzh_st_switch {
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--wzh_line_strong);
+  position: relative;
+  transition: background .2s;
+  flex: none;
+}
+.wzh_st_switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fffdf8;
+  transition: transform .2s var(--wzh_ease);
+}
+.wzh_st_switch_on { background: var(--wzh_accent); }
+.wzh_st_switch_on::after { transform: translateX(20px); }
+.wzh_st_link_row { color: var(--wzh_ink); }
+
+/* ---------- 13. 打卡日历 ---------- */
+.wzh_st_cal_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding: 0 2px;
+}
+.wzh_st_cal_month {
+  font-family: var(--wzh_font_serif);
+  font-size: 17px;
+  letter-spacing: .8px;
+}
+.wzh_st_cal_nav {
+  display: flex;
+  gap: 8px;
+}
+.wzh_st_cal_nav button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--wzh_line);
+  background: var(--wzh_card);
+  color: var(--wzh_text);
+}
+.wzh_st_cal_week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--wzh_muted);
+}
+.wzh_st_cal_grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 8px;
+}
+.wzh_st_cal_day {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: var(--wzh_text);
+  background: var(--wzh_bg_soft);
+  border: 1px solid transparent;
+}
+.wzh_st_cal_day_empty { background: transparent; }
+.wzh_st_cal_day_today { border-color: var(--wzh_accent); }
+.wzh_st_cal_day_done {
+  background: var(--wzh_accent_soft);
+  color: var(--wzh_accent);
+  font-weight: 600;
+}
+.wzh_st_cal_day small { font-size: 9px; opacity: .75; }
+
+/* ---------- 14. 词书详情页 ---------- */
+.wzh_st_book_hero {
+  margin-top: 14px;
+  padding: 22px 20px;
+  border-radius: 24px;
+  background: var(--wzh_card);
+  border: 1px solid var(--wzh_line);
+}
+.wzh_st_book_hero h1 {
+  font-family: var(--wzh_font_serif);
+  font-size: 24px;
+  letter-spacing: .5px;
+}
+.wzh_st_book_hero p {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--wzh_text);
+}
+.wzh_st_book_meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.wzh_st_book_meta span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--wzh_muted);
+  background: var(--wzh_bg_soft);
+  border: 1px solid var(--wzh_line);
+}
+.wzh_st_progress_text {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--wzh_muted);
+}
+.wzh_st_progress_bar {
+  margin-top: 6px;
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(42, 39, 35, .08);
+  overflow: hidden;
+}
+.wzh_st_progress_bar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--wzh_accent);
+}
+.wzh_st_book_actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.wzh_st_book_actions .wzh_btn { flex: 1; }
+
+/* ---------- 15. 启动封面 ---------- */
+.wzh_st_splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #f5f1e9;
+  transition: opacity .45s var(--wzh_ease), visibility .45s;
+}
+.wzh_st_splash_logo {
+  width: 82px;
+  height: 82px;
+  border-radius: 26px;
+  background: var(--wzh_gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fffdf8;
+  font-family: var(--wzh_font_serif);
+  font-size: 40px;
+  box-shadow: 0 16px 32px rgba(42, 39, 35, .22);
+  animation: wzh_st_pop .5s var(--wzh_ease);
+}
+.wzh_st_splash_name {
+  font-family: var(--wzh_font_serif);
+  font-size: 20px;
+  letter-spacing: 4px;
+  color: var(--wzh_ink);
+}
+.wzh_st_splash_sub {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--wzh_muted);
+}
+.wzh_st_splash_out { opacity: 0; visibility: hidden; }
+@keyframes wzh_st_pop {
+  0% { transform: scale(.86); opacity: 0; }
+  60% { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); }
+}
 .wzh_st_today {
   margin-top: 16px;
   padding: 20px;

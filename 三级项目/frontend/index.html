@@ -18,6 +18,13 @@
 </head>
 <body class="wzh_body">
 
+<!-- 启动封面：首次进入会话时短暂展示，随后淡出 -->
+<div class="wzh_st_splash" id="wzh_splash" aria-hidden="true">
+  <div class="wzh_st_splash_logo">词</div>
+  <div class="wzh_st_splash_name">词蓝单词</div>
+  <div class="wzh_st_splash_sub">WORD BLUE</div>
+</div>
+
 <div class="wzh_app">
   <canvas id="wzh_canvas" aria-hidden="true"></canvas>
 
@@ -120,6 +127,12 @@
           <a class="wzh_st_today_cell" href="report.html">
             <b>报告</b><span>打卡与词书进度</span>
           </a>
+          <a class="wzh_st_today_cell" href="calendar.html">
+            <b>日历</b><span>按月看打卡</span>
+          </a>
+          <a class="wzh_st_today_cell" href="settings.html">
+            <b>设置</b><span>口音 / 主题 / 提醒</span>
+          </a>
         </div>
       </section>
 
@@ -171,8 +184,33 @@
   </div>
 </div>
 
-<script src="js/wzh_wb_common.js?v=20261210c"></script>
-<script src="js/wzh_study.js?v=20261210c"></script>
+<script src="js/wzh_wb_common.js?v=20261210d"></script>
+<script src="js/wzh_study.js?v=20261210d"></script>
+<script>
+/**
+ * 功能名称：启动封面淡出
+ * 功能简介：同一会话只展示一次启动封面；900ms 后加淡出类并移除节点，
+ *           避免遮挡首页操作。
+ */
+(function () {
+  'use strict';
+  var wzh_splash = document.getElementById('wzh_splash');
+  if (!wzh_splash) return;
+  var wzh_shown = false;
+  try { wzh_shown = sessionStorage.getItem('wzh_splash_shown') === '1'; } catch (wzh_err) { wzh_shown = false; }
+  if (wzh_shown) {
+    wzh_splash.parentNode.removeChild(wzh_splash);
+    return;
+  }
+  try { sessionStorage.setItem('wzh_splash_shown', '1'); } catch (wzh_err) { /* 忽略存储异常 */ }
+  window.setTimeout(function () {
+    wzh_splash.classList.add('wzh_st_splash_out');
+    window.setTimeout(function () {
+      if (wzh_splash.parentNode) wzh_splash.parentNode.removeChild(wzh_splash);
+    }, 500);
+  }, 900);
+})();
+</script>
 <script>
 /**
  * 功能名称：首页今日任务渲染

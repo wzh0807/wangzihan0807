@@ -4206,6 +4206,23 @@
   function wzh_wb_init() {
     wzh_wb_show_static_banner();
     wzh_wb_init_scroll();
+    wzh_wb_apply_theme();
+  }
+
+  /**
+   * 功能名称：应用本地主题
+   * 功能简介：读取 wzh_study_settings 的 theme 字段，为 body 切换夜间主题类，
+   *           让未加载学习引擎的页面（词书、详情、搜索、我的等）也保持主题一致。
+   */
+  function wzh_wb_apply_theme() {
+    try {
+      var wzh_raw = wzh_win.localStorage.getItem('wzh_study_settings');
+      var wzh_settings = wzh_raw ? JSON.parse(wzh_raw) : null;
+      var wzh_night = !!(wzh_settings && wzh_settings.theme === 'night');
+      if (wzh_doc.body) wzh_doc.body.classList.toggle('wzh_theme_night', wzh_night);
+    } catch (wzh_err) {
+      console.error('[wzh_wb] 主题读取失败', wzh_err);
+    }
   }
 
   if (wzh_doc.readyState === 'loading') {

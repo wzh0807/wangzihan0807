@@ -13,6 +13,7 @@
   var wzh_st_KEY_PLAN = 'wzh_study_plan';
   var wzh_st_KEY_RECORDS = 'wzh_study_records';
   var wzh_st_KEY_DAYS = 'wzh_study_days';
+  var wzh_st_KEY_SETTINGS = 'wzh_study_settings';
 
   // 简化的间隔重复阶梯：0/1/2/4/7/15/30 天
   var wzh_st_INTERVALS = [0, 1, 2, 4, 7, 15, 30];
@@ -153,6 +154,51 @@
   }
 
   /**
+   * 功能名称：读取学习设置
+   * 功能简介：返回 { accent, rate, theme, remind, newPerDay }，缺省为美音、0.9 语速、
+   *           纸质主题、每日提醒开启、每日 20 词；未设置时自动补默认值。
+   */
+  function wzh_st_settings_get() {
+    var wzh_saved = wzh_st_read(wzh_st_KEY_SETTINGS, {}) || {};
+    return {
+      accent: wzh_saved.accent === 'uk' ? 'uk' : 'us',
+      rate: Number(wzh_saved.rate) || 0.9,
+      theme: wzh_saved.theme === 'night' ? 'night' : 'paper',
+      remind: wzh_saved.remind !== false,
+      newPerDay: Number(wzh_saved.newPerDay) || 20
+    };
+  }
+
+  /**
+   * 功能名称：保存学习设置
+   * 功能简介：规范化设置并写入 localStorage，同时立即应用夜间主题；
+   *           返回保存后的设置对象。
+   */
+  function wzh_st_settings_save(wzh_settings) {
+    var wzh_safe = {
+      accent: wzh_settings.accent === 'uk' ? 'uk' : 'us',
+      rate: Number(wzh_settings.rate) || 0.9,
+      theme: wzh_settings.theme === 'night' ? 'night' : 'paper',
+      remind: wzh_settings.remind !== false,
+      newPerDay: Number(wzh_settings.newPerDay) || 20
+    };
+    wzh_st_write(wzh_st_KEY_SETTINGS, wzh_safe);
+    wzh_st_apply_theme(wzh_safe);
+    return wzh_safe;
+  }
+
+  /**
+   * 功能名称：应用主题
+   * 功能简介：按设置给 body 加/去 wzh_theme_night 类，实现夜间阅读模式；
+   *           不传参数时读取本地设置。
+   */
+  function wzh_st_apply_theme(wzh_settings) {
+    var wzh_set = wzh_settings || wzh_st_settings_get();
+    if (!wzh_doc.body) return;
+    wzh_doc.body.classList.toggle('wzh_theme_night', wzh_set.theme === 'night');
+  }
+
+  /**
    * 功能名称：读取每日统计
    * 功能简介：返回 { 'YYYY-MM-DD': { new, review, known, quizTotal, quizRight } }。
    */
@@ -260,16 +306,53 @@
       wzh_wb_toast('当前浏览器不支持语音朗读，请换用 Chrome / Edge', 'info');
       return;
     }
+    var wzh_settings = wzh_st_settings_get();
     try {
       wzh_win.speechSynthesis.cancel();
       var wzh_utter = new wzh_win.SpeechSynthesisUtterance(wzh_clean);
-      wzh_utter.lang = wzh_accent === 'uk' ? 'en-GB' : 'en-US';
-      wzh_utter.rate = 0.9;
+      wzh_utter.lang = (wzh_accent || wzh_settings.accent) === 'uk' ? 'en-GB' : 'en-US';
+      wzh_utter.rate = wzh_settings.rate;
       wzh_utter.pitch = 1;
       wzh_win.speechSynthesis.speak(wzh_utter);
     } catch (wzh_err) {
       console.error('[wzh_study] 语音朗读失败', wzh_err);
     }
+  }
+
+  /**
+   * 功能名称：连续朗读
+   * 功能简介：按数组顺序依次朗读多条文本（单词 + 例句），利用 onend 串行衔接，
+   *           中途再次调用会先取消上一条队列，避免声音重叠。
+   */
+  function wzh_st_speak_sequence(wzh_texts) {
+    var wzh_list = (wzh_texts || []).map(function (wzh_item) {
+      return String(wzh_item || '').trim();
+    }).filter(Boolean);
+    if (!wzh_list.length) return;
+    if (!('speechSynthesis' in wzh_win)) {
+      wzh_wb_toast('当前浏览器不支持语音朗读，请换用 Chrome / Edge', 'info');
+      return;
+    }
+    var wzh_settings = wzh_st_settings_get();
+    wzh_win.speechSynthesis.cancel();
+    var wzh_index = 0;
+
+    /**
+     * 功能名称：朗读下一条
+     * 功能简介：播完当前文本后递归播放数组中的下一条，直到结束。
+     */
+    function wzh_next() {
+      if (wzh_index >= wzh_list.length) return;
+      var wzh_utter = new wzh_win.SpeechSynthesisUtterance(wzh_list[wzh_index]);
+      wzh_utter.lang = wzh_settings.accent === 'uk' ? 'en-GB' : 'en-US';
+      wzh_utter.rate = wzh_settings.rate;
+      wzh_utter.onend = function () {
+        wzh_index += 1;
+        wzh_win.setTimeout(wzh_next, 220);
+      };
+      wzh_win.speechSynthesis.speak(wzh_utter);
+    }
+    wzh_next();
   }
 
   /* ---------- 数据加载 ---------- */
@@ -422,7 +505,9 @@
       }).join('') + '</div>' : '') +
       wzh_wb_escape(wzh_word.meaning || '暂无释义') + '</div>' +
       (wzh_example_html ? '<div class="wzh_st_block"><div class="wzh_st_block_title">' +
-        '<img src="images/icons/wb-book.svg" alt="">例句</div>' + wzh_example_html + '</div>' : '') +
+        '<img src="images/icons/wb-book.svg" alt="">例句' +
+        '<button class="wzh_st_seq" type="button" data-wzh-seq="1">连读</button>' +
+        '</div>' + wzh_example_html + '</div>' : '') +
       (wzh_word.root ? '<div class="wzh_st_block"><div class="wzh_st_block_title">' +
         '<img src="images/icons/wb-word.svg" alt="">词根词缀</div>' +
         '<div class="wzh_st_root">' + wzh_wb_escape(wzh_word.root) + '</div></div>' : '') +
@@ -458,7 +543,7 @@
   function wzh_st_render_plan(wzh_books, wzh_plan) {
     var wzh_root = wzh_st_by_id('wzh_st_root');
     if (!wzh_root) return;
-    var wzh_current = wzh_plan || { bookId: (wzh_books[0] && wzh_books[0].id) || '', newPerDay: 20, reviewLimit: 60 };
+    var wzh_current = wzh_plan || { bookId: (wzh_books[0] && wzh_books[0].id) || '', newPerDay: wzh_st_settings_get().newPerDay, reviewLimit: 60 };
     var wzh_book_options = wzh_books.map(function (wzh_book) {
       return '<option value="' + wzh_wb_escape(wzh_book.id) + '"' +
         (String(wzh_book.id) === String(wzh_current.bookId) ? ' selected' : '') + '>' +
@@ -589,6 +674,32 @@
 
     // 用 onclick 赋值而不是 addEventListener，避免多次渲染后重复绑定
     wzh_root.onclick = wzh_st_on_click;
+
+    // 手势：左右滑动切换记忆反馈，滑动前先播放消退动画
+    wzh_root.ontouchstart = function (wzh_event) {
+      var wzh_touch = wzh_event.touches && wzh_event.touches[0];
+      if (!wzh_touch) return;
+      wzh_st_study_state.wzh_start_x = wzh_touch.clientX;
+      wzh_st_study_state.wzh_start_y = wzh_touch.clientY;
+    };
+    wzh_root.ontouchend = function (wzh_event) {
+      var wzh_state = wzh_st_study_state;
+      var wzh_touch = wzh_event.changedTouches && wzh_event.changedTouches[0];
+      if (!wzh_touch || !wzh_state.wzh_revealed) return;
+      var wzh_dx = wzh_touch.clientX - (wzh_state.wzh_start_x || 0);
+      var wzh_dy = wzh_touch.clientY - (wzh_state.wzh_start_y || 0);
+      if (Math.abs(wzh_dx) < 70 || Math.abs(wzh_dx) < Math.abs(wzh_dy) * 1.4) return;
+
+      var wzh_card = wzh_st_by_id('wzh_st_card');
+      var wzh_grade = wzh_dx > 0 ? 'known' : 'forgot';
+      if (wzh_card) {
+        wzh_card.classList.add(wzh_dx > 0 ? 'wzh_st_swipe_right' : 'wzh_st_swipe_left');
+      }
+      wzh_win.setTimeout(function () {
+        if (wzh_card) wzh_card.classList.remove('wzh_st_swipe_right', 'wzh_st_swipe_left');
+        wzh_st_grade_current(wzh_grade);
+      }, 180);
+    };
   }
 
   /**
@@ -617,7 +728,8 @@
       '<div class="wzh_st_pos" style="margin-bottom:14px"><span>' +
       (wzh_item.wzh_mode === 'review' ? '复习' : '新词') + '</span></div>' +
       wzh_st_card_html(wzh_word) +
-      '<div class="wzh_st_reveal_area" id="wzh_st_reveal">' +
+      '<div class="wzh_st_reveal_area' + (wzh_state.wzh_revealed ? ' wzh_st_reveal_anim' : '') +
+      '" id="wzh_st_reveal">' +
       (wzh_state.wzh_revealed ? wzh_st_detail_html(wzh_word) : '') + '</div>';
 
     if (!wzh_state.wzh_revealed) {
@@ -661,14 +773,43 @@
       return;
     }
 
-    var wzh_grade_btn = wzh_event.target.closest('[data-wzh-grade]');
-    if (!wzh_grade_btn) return;
+    // 例句连读：单词 + 全部例句依次朗读
+    var wzh_seq_btn = wzh_event.target.closest('[data-wzh-seq]');
+    if (wzh_seq_btn) {
+      var wzh_current = wzh_st_study_state.wzh_queue[wzh_st_study_state.wzh_index];
+      if (!wzh_current) return;
+      var wzh_texts = [wzh_current.wzh_word.word];
+      wzh_st_array(wzh_current.wzh_word.examples).forEach(function (wzh_item) {
+        if (typeof wzh_item === 'string') wzh_texts.push(wzh_item);
+        else if (wzh_item && wzh_item.en) wzh_texts.push(wzh_item.en);
+      });
+      wzh_st_speak_sequence(wzh_texts);
+      return;
+    }
 
+    var wzh_grade_btn = wzh_event.target.closest('[data-wzh-grade]');
+    if (wzh_grade_btn) {
+      wzh_st_grade_current(wzh_grade_btn.getAttribute('data-wzh-grade'));
+      return;
+    }
+
+    // 点击卡片空白处也可揭示释义，减少对按钮的依赖
+    if (wzh_event.target.closest('.wzh_st_card') && !wzh_st_study_state.wzh_revealed) {
+      wzh_st_study_state.wzh_revealed = true;
+      wzh_st_render_current();
+    }
+  }
+
+  /**
+   * 功能名称：提交当前单词的记忆反馈
+   * 功能简介：写入记录与当天统计、推进队列；选择“不认识”时把单词追加到队尾再练一次，
+   *           队列走完则显示结算面板。
+   */
+  function wzh_st_grade_current(wzh_grade) {
     var wzh_state = wzh_st_study_state;
     var wzh_item = wzh_state.wzh_queue[wzh_state.wzh_index];
-    if (!wzh_item) return;
+    if (!wzh_item || !wzh_grade) return;
 
-    var wzh_grade = wzh_grade_btn.getAttribute('data-wzh-grade');
     var wzh_is_new = wzh_item.wzh_mode === 'new';
     wzh_st_record(wzh_item.wzh_word.id, wzh_grade);
     if (wzh_is_new) wzh_state.wzh_done_new += 1;
@@ -1219,6 +1360,10 @@
   wzh_win.wzh_st_today_stats = wzh_st_today_stats;
   wzh_win.wzh_st_due_count = wzh_st_due_count;
   wzh_win.wzh_st_speak = wzh_st_speak;
+  wzh_win.wzh_st_speak_sequence = wzh_st_speak_sequence;
+  wzh_win.wzh_st_settings_get = wzh_st_settings_get;
+  wzh_win.wzh_st_settings_save = wzh_st_settings_save;
+  wzh_win.wzh_st_apply_theme = wzh_st_apply_theme;
   wzh_win.wzh_st_load_words = wzh_st_load_words;
   wzh_win.wzh_st_load_books = wzh_st_load_books;
   wzh_win.wzh_st_render_today = wzh_st_render_today;
@@ -1226,4 +1371,7 @@
   wzh_win.wzh_st_init_review = wzh_st_init_review;
   wzh_win.wzh_st_init_test = wzh_st_init_test;
   wzh_win.wzh_st_init_report = wzh_st_init_report;
+
+  // 引擎加载时立即应用本地主题，避免刷新时闪一下浅色
+  wzh_st_apply_theme();
 })(document, window);
