@@ -8,7 +8,7 @@
 
 ## 项目概况
 
-移动端背单词网站，前台 8 页 + 后台管理 2 页。词库、分类、用户、收藏、操作统计全部来自 MySQL，通过 RESTful 接口驱动；详情页用 URL 传参按 id 加载，登录态用 token 保持，后台管理需要管理员权限。
+移动端背单词网站，前台 12 页 + 后台管理 2 页，词库共 11 本词书 440 词（每本 40 词）。词库、分类、用户、收藏、操作统计全部来自 MySQL，通过 RESTful 接口驱动；学习页按不背单词的卡片流程实现发音、例句、词根、三档记忆反馈与间隔重复复习，并配套测验与学习报告；详情页用 URL 传参按 id 加载，登录态用 token 保持，后台管理需要管理员权限。
 
 ## 目录结构
 
@@ -24,12 +24,19 @@
 │   ├── profile.html          个人中心（统计、收藏、退出）
 │   ├── about.html            关于
 │   ├── game.html             单词闪电战小游戏（60 秒四选一）
+│   ├── study.html            学习卡片（计划 / 发音 / 例句 / 词根 / 三档反馈）
+│   ├── review.html           到期复习（1/2/4/7/15/30 天间隔）
+│   ├── test.html             单词测验（英译中 / 中译英 / 拼写）
+│   ├── report.html           学习报告（打卡、7 日柱状图、30 天热力图）
 │   ├── admin-login.html      后台登录
 │   ├── admin.html            后台仪表盘 + 三实体管理
 │   ├── fullstack.html        前期全栈演示首页（保留）
-│   ├── css/wangzihan.css     前台样式
+│   ├── css/wangzihan.css     前台基础样式
+│   ├── css/wzh_theme_paper.css  不背单词纸质主题覆盖
+│   ├── css/wzh_study.css     学习 / 复习 / 测验 / 报告样式
 │   ├── css/wzh_admin.css     后台样式
 │   ├── js/wzh_wb_*.js        前台脚本
+│   ├── js/wzh_study.js       学习引擎（计划、记录、复习调度、测验、报告）
 │   ├── js/wzh_admin.js       后台脚本
 │   └── images/               本地图片与 SVG 图标
 └── backend/                  Express + MySQL
@@ -39,15 +46,17 @@
     ├── controllers/          接口逻辑
     ├── routes/               路由
     ├── wzh_wb_schema.sql     建表脚本
-    └── wzh_wb_seed.sql       种子数据
+    ├── wzh_wb_seed.sql       种子数据
+    ├── wzh_wb_seed_extra.sql 第一次扩充（104 词）
+    └── wzh_wb_seed_more.sql  第二次扩充（272 词，每本 40 词）
 ```
 
 ## 本地运行步骤
 
 1. 启动 MySQL（phpstudy 面板启动 MySQL 5.7，端口 3306，账号 root/root）。
 2. 导入数据库（三选一）：
-   - 命令行：`mysql -uroot -proot < backend/wzh_wb_schema.sql`，再依次执行 `mysql -uroot -proot < backend/wzh_wb_seed.sql`、`mysql -uroot -proot < backend/wzh_wb_seed_extra.sql`
-   - 或 phpMyAdmin / Navicat 依次运行三个 sql 文件（目标库 `wzh_fullstack`）：`wzh_wb_schema.sql` → `wzh_wb_seed.sql` → `wzh_wb_seed_extra.sql`
+   - 命令行：`mysql -uroot -proot < backend/wzh_wb_schema.sql`，再依次执行 `mysql -uroot -proot < backend/wzh_wb_seed.sql`、`mysql -uroot -proot < backend/wzh_wb_seed_extra.sql`、`mysql -uroot -proot < backend/wzh_wb_seed_more.sql`
+   - 或 phpMyAdmin / Navicat 依次运行四个 sql 文件（目标库 `wzh_fullstack`）：`wzh_wb_schema.sql` → `wzh_wb_seed.sql` → `wzh_wb_seed_extra.sql` → `wzh_wb_seed_more.sql`
    - 还可在 `backend` 目录执行 `node tools/wzh_gen_more_words.js`，重新调用大模型生成扩充词库（会同步覆盖 `wzh_wb_seed_extra.sql`）
 3. 安装依赖（首次）：`cd backend` 后 `npm install`（已装可跳过）。
 4. 启动后端：`cd backend` → `node app.js`，或双击项目根目录 `start.bat`。

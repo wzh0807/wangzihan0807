@@ -192,7 +192,15 @@ body.wzh_body {
 .wzh_search_box { background: var(--wzh_card); border-color: var(--wzh_line); }
 .wzh_btn_primary .wzh_icon { filter: brightness(0) invert(1); }
 
-/* ---------- 10. 详情页发音按钮 ---------- */
+/* ---------- 10. 详情页发音按钮与主体卡片 ---------- */
+.wzh_detail_hero {
+  background: var(--wzh_gradient_soft);
+  border-color: var(--wzh_line);
+  box-shadow: none;
+}
+.wzh_detail_hero::after {
+  background: radial-gradient(circle, rgba(194, 89, 60, .10), transparent 68%);
+}
 .wzh_detail_speak {
   display: inline-flex;
   align-items: center;

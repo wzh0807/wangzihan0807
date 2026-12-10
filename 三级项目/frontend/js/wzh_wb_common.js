@@ -284,6 +284,181 @@
       frequency: 0, difficulty: 2, book_id: "business"
     },
     {
+      id: "w2108", word: "butter", phonetic_uk: "ˈbʌtə(r)", phonetic_us: "ˈbʌtər",
+      pos: ["n","v"], meaning: "黄油；涂黄油于", meaning_short: "黄油",
+      root: "源自拉丁语 butyrum，来自希腊语。", derivatives: ["butterfly 蝴蝶","buttery 涂黄油的面包"],
+      examples: [{"en":"Spread butter on the toast.","cn":"在吐司上抹黄油。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2119", word: "bed", phonetic_uk: "bed", phonetic_us: "bed",
+      pos: ["n","v"], meaning: "床；河床；安置", meaning_short: "床",
+      root: "古英语 bedd，源自原始日耳曼语。", derivatives: ["bedroom 卧室","bedtime 就寝时间"],
+      examples: [{"en":"I like sleeping in my bed.","cn":"我喜欢在我的床上睡觉。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2130", word: "degree", phonetic_uk: "/dɪˈɡriː/", phonetic_us: "/dɪˈɡriː/",
+      pos: ["n"], meaning: "学位；程度；度数", meaning_short: "学位",
+      root: "源自拉丁语 gradus “步骤”", derivatives: ["graduate n. 毕业生","postgraduate adj. 研究生的"],
+      examples: [{"en":"He earned a bachelor's degree.","cn":"他获得了学士学位。"}],
+      frequency: 0, difficulty: 2, book_id: "business"
+    },
+    {
+      id: "w2141", word: "investment", phonetic_uk: "/ɪnˈvestmənt/", phonetic_us: "/ɪnˈvestmənt/",
+      pos: ["n"], meaning: "投资；投入", meaning_short: "投资",
+      root: "由 invest + -ment", derivatives: ["invest v. 投资","investor n. 投资者"],
+      examples: [{"en":"Education is a good investment.","cn":"教育是良好的投资。"}],
+      frequency: 0, difficulty: 2, book_id: "business"
+    },
+    {
+      id: "w2152", word: "recruit", phonetic_uk: "/rɪˈkruːt/", phonetic_us: "/rɪˈkruːt/",
+      pos: ["v","n"], meaning: "招聘；招募；新成员", meaning_short: "招聘",
+      root: "源自法语 recrute “新兵”", derivatives: ["recruitment n. 招聘","recruiter n. 招聘者"],
+      examples: [{"en":"We need to recruit more engineers.","cn":"我们需要招募更多工程师。"}],
+      frequency: 0, difficulty: 2, book_id: "business"
+    },
+    {
+      id: "w2163", word: "religion", phonetic_uk: "/rɪˈlɪdʒən/", phonetic_us: "/rɪˈlɪdʒən/",
+      pos: ["n"], meaning: "宗教；宗教信仰；教派", meaning_short: "宗教",
+      root: "relig-（约束、崇拜）+ -ion（名词后缀）", derivatives: ["religious 宗教的","religiously 虔诚地"],
+      examples: [{"en":"Freedom of religion is a basic right.","cn":"宗教自由是一项基本权利。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2174", word: "global", phonetic_uk: "/ˈɡləʊbl/", phonetic_us: "/ˈɡloʊbl/",
+      pos: ["adj"], meaning: "全球的；全局的；总体的", meaning_short: "全球的",
+      root: "glob-（球）+ -al（形容词后缀）", derivatives: ["globalize 使全球化","globalization 全球化"],
+      examples: [{"en":"Global warming is a serious issue.","cn":"全球变暖是一个严重问题。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2185", word: "cooperation", phonetic_uk: "/kəʊˌɒpəˈreɪʃn/", phonetic_us: "/koʊˌɑːpəˈreɪʃn/",
+      pos: ["n"], meaning: "合作；协作；配合", meaning_short: "合作、协作",
+      root: "co-（共同）+ oper-（工作）+ -ation（名词后缀）", derivatives: ["cooperate 合作","cooperative 合作的"],
+      examples: [{"en":"International cooperation is vital for climate action.","cn":"国际合作对气候行动至关重要。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2196", word: "forest", phonetic_uk: "/ˈfɒrɪst/", phonetic_us: "/ˈfɔːrɪst/",
+      pos: ["n"], meaning: "森林；林区", meaning_short: "森林",
+      root: "forest-（森林）", derivatives: ["forestry 林业","forester 林务员"],
+      examples: [{"en":"The Amazon forest is vital for the planet.","cn":"亚马逊森林对地球至关重要。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2207", word: "habitat", phonetic_uk: "/ˈhæbɪtæt/", phonetic_us: "/ˈhæbɪtæt/",
+      pos: ["n"], meaning: "栖息地；住处", meaning_short: "栖息地",
+      root: "habit-（居住）+ -at（名词后缀）", derivatives: ["habitation 居住","habitant 居民"],
+      examples: [{"en":"Protecting the habitat is essential for survival.","cn":"保护栖息地对生存至关重要。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2218", word: "medicine", phonetic_uk: "/ˈmedɪsɪn/", phonetic_us: "/ˈmedɪsɪn/",
+      pos: ["n"], meaning: "药；医学", meaning_short: "药；医学",
+      root: "源自拉丁语 medicina，‘治疗的艺术’。", derivatives: ["medical 医学的","medicinal 药用的"],
+      examples: [{"en":"Take this medicine three times a day.","cn":"这个药一天吃三次。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2229", word: "tour", phonetic_uk: "/tʊə/", phonetic_us: "/tʊr/",
+      pos: ["n","v"], meaning: "旅游；观光", meaning_short: "旅游",
+      root: "源自希腊语 tornos‘车床’，后指绕行。", derivatives: ["tourist 游客","tourism 旅游业"],
+      examples: [{"en":"We took a guided tour of the city.","cn":"我们参加了城市导览游。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2240", word: "fever", phonetic_uk: "/ˈfiːvə/", phonetic_us: "/ˈfiːvər/",
+      pos: ["n"], meaning: "发烧；发热", meaning_short: "发烧",
+      root: "源自拉丁语 febris‘热’。", derivatives: ["feverish 发烧的","fever pitch 高度兴奋"],
+      examples: [{"en":"He has a high fever.","cn":"他发高烧。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2251", word: "referee", phonetic_uk: "/ˌrefəˈriː/", phonetic_us: "/ˌrefəˈriː/",
+      pos: ["n","v"], meaning: "裁判；仲裁人", meaning_short: "裁判",
+      root: "refer（参考）+ee，被指定为参考的人。", derivatives: ["refereeing 裁判工作","referee's whistle 裁判哨"],
+      examples: [{"en":"The referee blew the whistle.","cn":"裁判吹响了哨子。"}],
+      frequency: 0, difficulty: 2, book_id: "business"
+    },
+    {
+      id: "w2262", word: "camping", phonetic_uk: "/ˈkæmpɪŋ/", phonetic_us: "/ˈkæmpɪŋ/",
+      pos: ["n"], meaning: "露营；野营", meaning_short: "露营",
+      root: "camp（营地）的动名词形式。", derivatives: ["camper 露营者","campsite 露营地"],
+      examples: [{"en":"We went camping in the mountains.","cn":"我们去山里露营了。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2273", word: "shy", phonetic_uk: "ʃaɪ", phonetic_us: "ʃaɪ",
+      pos: ["adj"], meaning: "害羞的；胆怯的；（动物）易受惊的", meaning_short: "害羞的",
+      root: "来自古英语 sceoh（惊恐的）", derivatives: ["shyness 名词，害羞","shyly 副词，害羞地"],
+      examples: [{"en":"He is too shy to speak in public.","cn":"他太害羞了，不敢在公共场合讲话。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2284", word: "humble", phonetic_uk: "ˈhʌmbl", phonetic_us: "ˈhʌmbl",
+      pos: ["adj"], meaning: "谦逊的；卑微的；简陋的", meaning_short: "谦逊的",
+      root: "来自拉丁语 humilis（低的）", derivatives: ["humility 名词，谦逊","humbly 副词，谦逊地"],
+      examples: [{"en":"He is humble despite his success.","cn":"尽管成功，他依然谦逊。"}],
+      frequency: 0, difficulty: 2, book_id: "business"
+    },
+    {
+      id: "w2295", word: "emotional", phonetic_uk: "ɪˈməʊʃənl", phonetic_us: "ɪˈmoʊʃənl",
+      pos: ["adj"], meaning: "情感的；情绪化的；易动感情的", meaning_short: "情绪化的",
+      root: "emotion（情感）+ -al 形容词后缀", derivatives: ["emotionally 副词，情绪上","emotionality 名词，情绪化"],
+      examples: [{"en":"She got very emotional at the wedding.","cn":"她在婚礼上非常激动。"}],
+      frequency: 0, difficulty: 2, book_id: "business"
+    },
+    {
+      id: "w2306", word: "helpful", phonetic_uk: "ˈhelpfl", phonetic_us: "ˈhelpfl",
+      pos: ["adj"], meaning: "有帮助的；乐于助人的；有益的", meaning_short: "有帮助的",
+      root: "help（帮助）+ -ful 形容词后缀", derivatives: ["helpless 形容词，无助的","helpfully 副词，有帮助地"],
+      examples: [{"en":"Thank you for your helpful advice.","cn":"感谢你提供的有帮助的建议。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2317", word: "sincere", phonetic_uk: "sɪnˈsɪə(r)", phonetic_us: "sɪnˈsɪr",
+      pos: ["adj"], meaning: "真诚的；诚挚的；真心实意的", meaning_short: "真诚的",
+      root: "来自拉丁语 sincerus（纯洁的）", derivatives: ["sincerely 副词，真诚地","sincerity 名词，真诚"],
+      examples: [{"en":"Please accept my sincere apologies.","cn":"请接受我诚挚的道歉。"}],
+      frequency: 0, difficulty: 2, book_id: "business"
+    },
+    {
+      id: "w2328", word: "bad", phonetic_uk: "/bæd/", phonetic_us: "/bæd/",
+      pos: ["adj"], meaning: "坏的；糟糕的；有害的；不适宜的", meaning_short: "坏的",
+      root: "源自中古英语 badde", derivatives: ["badly 糟糕地","worse 更坏的"],
+      examples: [{"en":"The weather is bad today.","cn":"今天天气很糟糕。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2339", word: "easy", phonetic_uk: "/ˈiːzi/", phonetic_us: "/ˈiːzi/",
+      pos: ["adj","adv"], meaning: "容易的；舒适的；容易地", meaning_short: "容易的",
+      root: "源自古法语 aisié", derivatives: ["easily 容易地","easiness 容易"],
+      examples: [{"en":"This question is easy.","cn":"这个问题很容易。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
+      id: "w2350", word: "ugly", phonetic_uk: "/ˈʌɡli/", phonetic_us: "/ˈʌɡli/",
+      pos: ["adj"], meaning: "丑陋的；难看的；令人厌恶的", meaning_short: "丑陋的",
+      root: "源自古诺斯语 uggligr", derivatives: ["ugliness 丑陋","uglier 更丑的"],
+      examples: [{"en":"The building is ugly.","cn":"这座建筑很丑。"}],
+      frequency: 0, difficulty: 2, book_id: "business"
+    },
+    {
+      id: "w2360", word: "dishonest", phonetic_uk: "/dɪsˈɒnɪst/", phonetic_us: "/dɪsˈɑːnɪst/",
+      pos: ["adj"], meaning: "不诚实的；欺诈的", meaning_short: "不诚实的",
+      root: "dis- + honest", derivatives: ["dishonesty 不诚实","dishonestly 不诚实地"],
+      examples: [{"en":"She is dishonest.","cn":"她不诚实。"}],
+      frequency: 0, difficulty: 3, book_id: "business"
+    },
+    {
+      id: "w2370", word: "clean", phonetic_uk: "/kliːn/", phonetic_us: "/kliːn/",
+      pos: ["adj","v","adv"], meaning: "干净的；清洁的；打扫；完全地", meaning_short: "干净的",
+      root: "源自古英语 clǣne", derivatives: ["cleaner 清洁工","cleanly 干净地"],
+      examples: [{"en":"The room is clean.","cn":"房间很干净。"}],
+      frequency: 0, difficulty: 1, book_id: "business"
+    },
+    {
       id: "w003", word: "candidate", phonetic_uk: "/ˈkændɪdət/", phonetic_us: "/ˈkændɪdət/",
       pos: ["n"], meaning: "候选人；应试者", meaning_short: "候选人",
       root: "cand (白，光亮)", derivatives: ["candidacy n. 候选资格"],
@@ -410,6 +585,160 @@
       frequency: 88, difficulty: 2, book_id: "cet4"
     },
     {
+      id: "w2109", word: "cheese", phonetic_uk: "tʃiːz", phonetic_us: "tʃiːz",
+      pos: ["n"], meaning: "奶酪；干酪", meaning_short: "奶酪",
+      root: "源自拉丁语 caseus，经古英语演变。", derivatives: ["cheeseburger 芝士汉堡","cheesy 俗气的；干酪味的"],
+      examples: [{"en":"I like cheese on my pizza.","cn":"我喜欢披萨上的奶酪。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2120", word: "livingroom", phonetic_uk: "ˈlɪvɪŋ ruːm", phonetic_us: "ˈlɪvɪŋ ruːm",
+      pos: ["n"], meaning: "客厅；起居室", meaning_short: "客厅",
+      root: "living 生活 + room 房间。", derivatives: ["living space 居住空间","living area 生活区"],
+      examples: [{"en":"We watch TV in the living room.","cn":"我们在客厅看电视。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2131", word: "develop", phonetic_uk: "/dɪˈveləp/", phonetic_us: "/dɪˈveləp/",
+      pos: ["v"], meaning: "开发；发展；研制；成长", meaning_short: "开发",
+      root: "源自法语 développer “展开”", derivatives: ["development n. 发展","developer n. 开发者"],
+      examples: [{"en":"We need to develop new products.","cn":"我们需要开发新产品。"}],
+      frequency: 0, difficulty: 2, book_id: "cet4"
+    },
+    {
+      id: "w2142", word: "bonus", phonetic_uk: "/ˈbəʊnəs/", phonetic_us: "/ˈboʊnəs/",
+      pos: ["n"], meaning: "奖金；红利；额外津贴", meaning_short: "奖金",
+      root: "源自拉丁语 bonus “好的”", derivatives: ["bonus payment 奖金支付","bonus card 积分卡"],
+      examples: [{"en":"She received a big bonus.","cn":"她得到了一笔大奖金。"}],
+      frequency: 0, difficulty: 2, book_id: "cet4"
+    },
+    {
+      id: "w2153", word: "promote", phonetic_uk: "/prəˈməʊt/", phonetic_us: "/prəˈmoʊt/",
+      pos: ["v"], meaning: "促进；提升；推销", meaning_short: "促进",
+      root: "源自拉丁语 promovere “向前移动”", derivatives: ["promotion n. 晋升；促销","promotional adj. 促销的"],
+      examples: [{"en":"They plan to promote the product.","cn":"他们计划推销这个产品。"}],
+      frequency: 0, difficulty: 2, book_id: "cet4"
+    },
+    {
+      id: "w2164", word: "festival", phonetic_uk: "/ˈfestɪvl/", phonetic_us: "/ˈfestɪvl/",
+      pos: ["n","adj"], meaning: "节日；节庆；喜庆", meaning_short: "节日、节庆",
+      root: "fest-（庆祝）+ -ival（名词后缀）", derivatives: ["festive 节日的","festivity 欢庆"],
+      examples: [{"en":"The Spring Festival is the most important holiday in China.","cn":"春节是中国最重要的节日。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2175", word: "local", phonetic_uk: "/ˈləʊkl/", phonetic_us: "/ˈloʊkl/",
+      pos: ["adj","n"], meaning: "当地的；本地的；局部", meaning_short: "当地的、局部",
+      root: "loc-（地方）+ -al（形容词后缀）", derivatives: ["location 位置","localize 使本地化"],
+      examples: [{"en":"Support local businesses whenever possible.","cn":"尽可能支持本地企业。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2186", word: "social", phonetic_uk: "/ˈsəʊʃl/", phonetic_us: "/ˈsoʊʃl/",
+      pos: ["adj"], meaning: "社会的；社交的；群居的", meaning_short: "社会的、社交",
+      root: "soci-（同伴）+ -al（形容词后缀）", derivatives: ["socialize 社交","society 社会"],
+      examples: [{"en":"Social media connects people worldwide.","cn":"社交媒体连接世界各地的人。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2197", word: "ocean", phonetic_uk: "/ˈəʊʃn/", phonetic_us: "/ˈoʊʃn/",
+      pos: ["n"], meaning: "海洋；大海；大量", meaning_short: "海洋",
+      root: "ocean-（海洋）", derivatives: ["oceanic 海洋的","oceanography 海洋学"],
+      examples: [{"en":"The ocean covers most of Earth's surface.","cn":"海洋覆盖了地球大部分表面。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2208", word: "bus", phonetic_uk: "/bʌs/", phonetic_us: "/bʌs/",
+      pos: ["n"], meaning: "公交车；公共汽车", meaning_short: "公交车",
+      root: "源自拉丁语 omnibus，‘为所有人’。", derivatives: ["bus stop 公交站","busing 用公交车运送"],
+      examples: [{"en":"I take the bus to work every day.","cn":"我每天坐公交车上班。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2219", word: "patient", phonetic_uk: "/ˈpeɪʃnt/", phonetic_us: "/ˈpeɪʃnt/",
+      pos: ["n","adj"], meaning: "病人；耐心的", meaning_short: "病人；耐心",
+      root: "源自拉丁语 pati‘忍受’，指‘忍受病痛的人’。", derivatives: ["patience 耐心","impatient 不耐烦的"],
+      examples: [{"en":"The patient is recovering well.","cn":"病人恢复得很好。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2230", word: "ticket", phonetic_uk: "/ˈtɪkɪt/", phonetic_us: "/ˈtɪkɪt/",
+      pos: ["n","v"], meaning: "票；罚单", meaning_short: "票；罚单",
+      root: "源自法语 étiquette‘标签’，变体。", derivatives: ["ticket office 售票处","ticketing 售票"],
+      examples: [{"en":"I bought a ticket for the concert.","cn":"我买了一张音乐会门票。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2241", word: "headache", phonetic_uk: "/ˈhedeɪk/", phonetic_us: "/ˈhedeɪk/",
+      pos: ["n"], meaning: "头痛", meaning_short: "头痛",
+      root: "head（头）+ache（痛）的组合。", derivatives: ["headachy 头痛的","headache pill 头痛药"],
+      examples: [{"en":"I have a terrible headache.","cn":"我头痛得厉害。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2252", word: "coach", phonetic_uk: "/kəʊtʃ/", phonetic_us: "/koʊtʃ/",
+      pos: ["n","v"], meaning: "教练；长途客车；指导", meaning_short: "教练；客车",
+      root: "源自匈牙利语 kocsi‘马车’，后指运输和训练。", derivatives: ["coaching 辅导","head coach 主教练"],
+      examples: [{"en":"Our coach trained us hard.","cn":"我们的教练训练我们很严格。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2263", word: "hiking", phonetic_uk: "/ˈhaɪkɪŋ/", phonetic_us: "/ˈhaɪkɪŋ/",
+      pos: ["n","v"], meaning: "远足；徒步旅行", meaning_short: "远足",
+      root: "hike（远足）的动名词形式。", derivatives: ["hiker 徒步者","hike trail 徒步小径"],
+      examples: [{"en":"Hiking is a great way to stay fit.","cn":"远足是保持健康的好方式。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2274", word: "kind", phonetic_uk: "kaɪnd", phonetic_us: "kaɪnd",
+      pos: ["adj","n"], meaning: "友善的；亲切的；种类；类似的人或事", meaning_short: "友善的",
+      root: "来自古英语 cynd（出身、种类）", derivatives: ["kindness 名词，善良","kindly 副词/形容词，友善地/亲切的"],
+      examples: [{"en":"She is a kind person who helps everyone.","cn":"她是个友善的人，帮助每个人。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2285", word: "confident", phonetic_uk: "ˈkɒnfɪdənt", phonetic_us: "ˈkɑːnfɪdənt",
+      pos: ["adj"], meaning: "自信的；有把握的；确信的", meaning_short: "自信的",
+      root: "con-（加强）+ fid（相信）+ -ent 形容词后缀", derivatives: ["confidence 名词，自信","confidently 副词，自信地"],
+      examples: [{"en":"She is confident about her future.","cn":"她对未来充满信心。"}],
+      frequency: 0, difficulty: 2, book_id: "cet4"
+    },
+    {
+      id: "w2296", word: "sensitive", phonetic_uk: "ˈsensətɪv", phonetic_us: "ˈsensətɪv",
+      pos: ["adj"], meaning: "敏感的；易受伤害的；灵敏的", meaning_short: "敏感的",
+      root: "sense（感觉）+ -itive 形容词后缀", derivatives: ["sensitivity 名词，敏感","sensitively 副词，敏感地"],
+      examples: [{"en":"Don't be so sensitive to criticism.","cn":"对批评别这么敏感。"}],
+      frequency: 0, difficulty: 2, book_id: "cet4"
+    },
+    {
+      id: "w2307", word: "respectful", phonetic_uk: "rɪˈspektfl", phonetic_us: "rɪˈspektfl",
+      pos: ["adj"], meaning: "尊敬的；有礼貌的；恭敬的", meaning_short: "尊敬的",
+      root: "respect（尊敬）+ -ful 形容词后缀", derivatives: ["respect 名词/动词，尊敬","respectfully 副词，恭敬地"],
+      examples: [{"en":"Be respectful to your elders.","cn":"对长辈要尊敬。"}],
+      frequency: 0, difficulty: 2, book_id: "cet4"
+    },
+    {
+      id: "w2318", word: "modest", phonetic_uk: "ˈmɒdɪst", phonetic_us: "ˈmɑːdɪst",
+      pos: ["adj"], meaning: "谦虚的；朴素的；适度的", meaning_short: "谦虚的",
+      root: "来自拉丁语 modestus（有节制的）", derivatives: ["modesty 名词，谦虚","modestly 副词，谦虚地"],
+      examples: [{"en":"She is modest about her achievements.","cn":"她对自己的成就很谦虚。"}],
+      frequency: 0, difficulty: 2, book_id: "cet4"
+    },
+    {
+      id: "w2329", word: "new", phonetic_uk: "/njuː/", phonetic_us: "/nuː/",
+      pos: ["adj"], meaning: "新的；新鲜的；新近的", meaning_short: "新的",
+      root: "源自古英语 nīwe", derivatives: ["newly 新近地","news 新闻"],
+      examples: [{"en":"I bought a new car.","cn":"我买了一辆新车。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
+      id: "w2340", word: "hard", phonetic_uk: "/hɑːd/", phonetic_us: "/hɑːrd/",
+      pos: ["adj","adv"], meaning: "困难的；硬的；努力的；努力地", meaning_short: "困难的",
+      root: "源自古英语 heard", derivatives: ["hardly 几乎不","harder 更努力的"],
+      examples: [{"en":"The exam was hard.","cn":"考试很难。"}],
+      frequency: 0, difficulty: 1, book_id: "cet4"
+    },
+    {
       id: "w007", word: "generate", phonetic_uk: "/ˈdʒenəreɪt/", phonetic_us: "/ˈdʒenəreɪt/",
       pos: ["v"], meaning: "产生，引起；生成", meaning_short: "产生",
       root: "gen (产生)", derivatives: ["generation n. 一代，产生","generator n. 发电机"],
@@ -512,6 +841,181 @@
       pos: ["n"], meaning: "顾客，客户", meaning_short: "顾客",
       root: "custom（习惯）+ -er，按习惯购买的人", derivatives: ["custom 习俗","customize 定制"],
       examples: [{"en":"The customer is always right.","cn":"顾客总是对的。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2110", word: "chicken", phonetic_uk: "ˈtʃɪkɪn", phonetic_us: "ˈtʃɪkɪn",
+      pos: ["n","adj"], meaning: "鸡；鸡肉；胆小的", meaning_short: "鸡；鸡肉",
+      root: "古英语 cicen，指幼鸟。", derivatives: ["chickenpox 水痘","chickenhearted 胆小的"],
+      examples: [{"en":"We had fried chicken for dinner.","cn":"晚餐我们吃了炸鸡。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2121", word: "window", phonetic_uk: "ˈwɪndəʊ", phonetic_us: "ˈwɪndoʊ",
+      pos: ["n"], meaning: "窗户；窗口", meaning_short: "窗户",
+      root: "古英语 windeage，意为风之眼。", derivatives: ["windowpane 窗玻璃","windowsill 窗台"],
+      examples: [{"en":"Open the window, please.","cn":"请打开窗户。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2132", word: "program", phonetic_uk: "/ˈprəʊɡræm/", phonetic_us: "/ˈproʊɡræm/",
+      pos: ["n","v"], meaning: "程序；项目；节目；编程", meaning_short: "程序；项目",
+      root: "源自希腊语 programma “书写公告”", derivatives: ["programmer n. 程序员","programming n. 编程"],
+      examples: [{"en":"He wrote a computer program.","cn":"他写了一个计算机程序。"}],
+      frequency: 0, difficulty: 2, book_id: "cet6"
+    },
+    {
+      id: "w2143", word: "goal", phonetic_uk: "/ɡəʊl/", phonetic_us: "/ɡoʊl/",
+      pos: ["n"], meaning: "目标；球门；得分", meaning_short: "目标",
+      root: "源自古英语 gol “边界”", derivatives: ["goalie n. 守门员","goal-oriented 目标导向的"],
+      examples: [{"en":"Set realistic goals.","cn":"设定现实的目标。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2154", word: "collaborate", phonetic_uk: "/kəˈlæbəreɪt/", phonetic_us: "/kəˈlæbəreɪt/",
+      pos: ["v"], meaning: "合作；协作", meaning_short: "合作",
+      root: "源自拉丁语 collaborare “共同工作”", derivatives: ["collaboration n. 合作","collaborative adj. 协作的"],
+      examples: [{"en":"The teams will collaborate on the project.","cn":"各团队将合作完成该项目。"}],
+      frequency: 0, difficulty: 2, book_id: "cet6"
+    },
+    {
+      id: "w2165", word: "art", phonetic_uk: "/ɑːt/", phonetic_us: "/ɑːrt/",
+      pos: ["n"], meaning: "艺术；美术；技艺", meaning_short: "艺术、美术",
+      root: "art-（技能、艺术）", derivatives: ["artistic 艺术的","artist 艺术家"],
+      examples: [{"en":"She appreciates modern art.","cn":"她欣赏现代艺术。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2176", word: "urban", phonetic_uk: "/ˈɜːbən/", phonetic_us: "/ˈɜːrbən/",
+      pos: ["adj"], meaning: "城市的；都市的", meaning_short: "城市的",
+      root: "urb-（城市）+ -an（形容词后缀）", derivatives: ["urbanize 城市化","urbanism 都市化"],
+      examples: [{"en":"Urban life can be fast-paced.","cn":"都市生活可能节奏快。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2187", word: "cultural", phonetic_uk: "/ˈkʌltʃərəl/", phonetic_us: "/ˈkʌltʃərəl/",
+      pos: ["adj"], meaning: "文化的；教养的", meaning_short: "文化的",
+      root: "cult-（培养）+ -ural（形容词后缀）", derivatives: ["culturally 文化上","culture 文化"],
+      examples: [{"en":"Cultural exchange promotes understanding.","cn":"文化交流促进理解。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2198", word: "mountain", phonetic_uk: "/ˈmaʊntən/", phonetic_us: "/ˈmaʊntən/",
+      pos: ["n"], meaning: "山；山脉；大量", meaning_short: "山、山脉",
+      root: "mount-（上升）+ -ain（名词后缀）", derivatives: ["mountainous 多山的","mountaineer 登山者"],
+      examples: [{"en":"The mountain is covered with snow.","cn":"这座山被雪覆盖。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2209", word: "car", phonetic_uk: "/kɑː/", phonetic_us: "/kɑːr/",
+      pos: ["n"], meaning: "汽车；小轿车", meaning_short: "汽车",
+      root: "源自拉丁语 carrum，意为‘四轮车’。", derivatives: ["car park 停车场","carwash 洗车"],
+      examples: [{"en":"She bought a new car last week.","cn":"她上周买了辆新车。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2220", word: "surgery", phonetic_uk: "/ˈsɜːdʒəri/", phonetic_us: "/ˈsɜːrdʒəri/",
+      pos: ["n"], meaning: "外科手术；诊所", meaning_short: "手术",
+      root: "源自希腊语 cheirourgia‘手工作’。", derivatives: ["surgeon 外科医生","surgical 外科的"],
+      examples: [{"en":"He underwent surgery on his knee.","cn":"他接受了膝盖手术。"}],
+      frequency: 0, difficulty: 2, book_id: "cet6"
+    },
+    {
+      id: "w2231", word: "passport", phonetic_uk: "/ˈpɑːspɔːt/", phonetic_us: "/ˈpæspɔːrt/",
+      pos: ["n"], meaning: "护照", meaning_short: "护照",
+      root: "pass（通过）+port（港口），通过港口的证件。", derivatives: ["passport control 护照检查","passport holder 护照持有者"],
+      examples: [{"en":"You need a passport to travel abroad.","cn":"出国旅行需要护照。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2242", word: "stomach", phonetic_uk: "/ˈstʌmək/", phonetic_us: "/ˈstʌmək/",
+      pos: ["n"], meaning: "胃；腹部", meaning_short: "胃",
+      root: "源自希腊语 stomakhos‘食道’，后指胃。", derivatives: ["stomachache 胃痛","stomach ulcer 胃溃疡"],
+      examples: [{"en":"My stomach hurts.","cn":"我胃痛。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2253", word: "competition", phonetic_uk: "/ˌkɒmpəˈtɪʃn/", phonetic_us: "/ˌkɑːmpəˈtɪʃn/",
+      pos: ["n"], meaning: "竞赛；竞争", meaning_short: "竞赛",
+      root: "拉丁语 competere‘共同追求’+tion。", derivatives: ["compete 竞争","competitive 竞争的"],
+      examples: [{"en":"She won the swimming competition.","cn":"她赢得了游泳比赛。"}],
+      frequency: 0, difficulty: 2, book_id: "cet6"
+    },
+    {
+      id: "w2264", word: "cycling", phonetic_uk: "/ˈsaɪklɪŋ/", phonetic_us: "/ˈsaɪklɪŋ/",
+      pos: ["n","v"], meaning: "骑自行车；骑行", meaning_short: "骑行",
+      root: "cycle（车辆）的动名词形式。", derivatives: ["cyclist 骑手","cycle lane 自行车道"],
+      examples: [{"en":"Cycling is popular in the city.","cn":"骑行在城市很受欢迎。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2275", word: "friendly", phonetic_uk: "ˈfrendli", phonetic_us: "ˈfrendli",
+      pos: ["adj"], meaning: "友好的；友善的；亲切的", meaning_short: "友好的",
+      root: "friend（朋友）+ -ly 形容词后缀", derivatives: ["friendliness 名词，友好","unfriendly 形容词，不友好的"],
+      examples: [{"en":"The locals are very friendly to tourists.","cn":"当地人对游客很友好。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2286", word: "jealous", phonetic_uk: "ˈdʒeləs", phonetic_us: "ˈdʒeləs",
+      pos: ["adj"], meaning: "嫉妒的；吃醋的；珍惜的", meaning_short: "嫉妒的",
+      root: "来自希腊语 zelos（热情）", derivatives: ["jealousy 名词，嫉妒","jealously 副词，嫉妒地"],
+      examples: [{"en":"He is jealous of his brother's success.","cn":"他嫉妒哥哥的成功。"}],
+      frequency: 0, difficulty: 2, book_id: "cet6"
+    },
+    {
+      id: "w2297", word: "stubborn", phonetic_uk: "ˈstʌbən", phonetic_us: "ˈstʌbərn",
+      pos: ["adj"], meaning: "固执的；顽固的；难对付的", meaning_short: "固执的",
+      root: "来自中古英语 stoburn（顽固）", derivatives: ["stubbornly 副词，固执地","stubbornness 名词，顽固"],
+      examples: [{"en":"He is too stubborn to change his mind.","cn":"他太固执，不肯改变主意。"}],
+      frequency: 0, difficulty: 2, book_id: "cet6"
+    },
+    {
+      id: "w2308", word: "tolerant", phonetic_uk: "ˈtɒlərənt", phonetic_us: "ˈtɑːlərənt",
+      pos: ["adj"], meaning: "宽容的；容忍的；有耐受力的", meaning_short: "宽容的",
+      root: "来自拉丁语 tolerare（忍受），-ant 形容词后缀", derivatives: ["tolerance 名词，宽容","tolerantly 副词，宽容地"],
+      examples: [{"en":"She is tolerant of different opinions.","cn":"她容忍不同意见。"}],
+      frequency: 0, difficulty: 2, book_id: "cet6"
+    },
+    {
+      id: "w2319", word: "arrogant", phonetic_uk: "ˈærəɡənt", phonetic_us: "ˈærəɡənt",
+      pos: ["adj"], meaning: "傲慢的；自大的；目中无人的", meaning_short: "傲慢的",
+      root: "来自拉丁语 arrogare（要求），-ant 形容词后缀", derivatives: ["arrogance 名词，傲慢","arrogantly 副词，傲慢地"],
+      examples: [{"en":"His arrogant attitude annoyed everyone.","cn":"他傲慢的态度惹恼了大家。"}],
+      frequency: 0, difficulty: 2, book_id: "cet6"
+    },
+    {
+      id: "w2330", word: "old", phonetic_uk: "/əʊld/", phonetic_us: "/oʊld/",
+      pos: ["adj"], meaning: "老的；旧的；古老的；年长的", meaning_short: "老的",
+      root: "源自古英语 ald", derivatives: ["older 更老的","elder 年长者"],
+      examples: [{"en":"This is an old book.","cn":"这是一本旧书。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2341", word: "early", phonetic_uk: "/ˈɜːli/", phonetic_us: "/ˈɜːrli/",
+      pos: ["adj","adv"], meaning: "早的；早期的；提早地", meaning_short: "早的",
+      root: "源自古英语 ǣrlīce", derivatives: ["earlier 更早的","earliest 最早的"],
+      examples: [{"en":"She gets up early.","cn":"她起得很早。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2351", word: "busy", phonetic_uk: "/ˈbɪzi/", phonetic_us: "/ˈbɪzi/",
+      pos: ["adj"], meaning: "忙碌的；热闹的；占线的", meaning_short: "忙碌的",
+      root: "源自古英语 bisig", derivatives: ["business 生意","busily 忙碌地"],
+      examples: [{"en":"I am busy now.","cn":"我现在很忙。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2361", word: "smart", phonetic_uk: "/smɑːt/", phonetic_us: "/smɑːrt/",
+      pos: ["adj","v"], meaning: "聪明的；时髦的；刺痛", meaning_short: "聪明的",
+      root: "源自古英语 smeart", derivatives: ["smartly 聪明地","smartness 聪明"],
+      examples: [{"en":"He is a smart student.","cn":"他是个聪明的学生。"}],
+      frequency: 0, difficulty: 1, book_id: "cet6"
+    },
+    {
+      id: "w2371", word: "dirty", phonetic_uk: "/ˈdɜːti/", phonetic_us: "/ˈdɜːrti/",
+      pos: ["adj","v"], meaning: "脏的；下流的；弄脏", meaning_short: "脏的",
+      root: "源自古英语 dritan", derivatives: ["dirt 污垢","dirtiness 肮脏"],
+      examples: [{"en":"His hands are dirty.","cn":"他的手很脏。"}],
       frequency: 0, difficulty: 1, book_id: "cet6"
     },
     {
@@ -620,6 +1124,181 @@
       frequency: 0, difficulty: 2, book_id: "daily"
     },
     {
+      id: "w2111", word: "fish", phonetic_uk: "fɪʃ", phonetic_us: "fɪʃ",
+      pos: ["n","v"], meaning: "鱼；鱼肉；钓鱼", meaning_short: "鱼；钓鱼",
+      root: "古英语 fisc，源自原始日耳曼语。", derivatives: ["fisherman 渔夫","fishing 钓鱼"],
+      examples: [{"en":"They went fishing in the lake.","cn":"他们去湖里钓鱼。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2122", word: "door", phonetic_uk: "dɔː(r)", phonetic_us: "dɔːr",
+      pos: ["n"], meaning: "门；门口；途径", meaning_short: "门",
+      root: "古英语 duru，源自原始日耳曼语。", derivatives: ["doorbell 门铃","doorknob 门把手"],
+      examples: [{"en":"Please close the door.","cn":"请关门。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2133", word: "code", phonetic_uk: "/kəʊd/", phonetic_us: "/koʊd/",
+      pos: ["n","v"], meaning: "代码；密码；编码", meaning_short: "代码",
+      root: "源自拉丁语 codex “书”", derivatives: ["decode v. 解码","encode v. 编码"],
+      examples: [{"en":"The code contains a bug.","cn":"代码中有一个错误。"}],
+      frequency: 0, difficulty: 2, book_id: "daily"
+    },
+    {
+      id: "w2144", word: "task", phonetic_uk: "/tɑːsk/", phonetic_us: "/tæsk/",
+      pos: ["n","v"], meaning: "任务；工作；分派任务", meaning_short: "任务",
+      root: "源自中世纪拉丁语 tasca “税、任务”", derivatives: ["task force 特别工作组","taskmaster n. 监工"],
+      examples: [{"en":"Complete the task on time.","cn":"按时完成任务。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2155", word: "communicate", phonetic_uk: "/kəˈmjuːnɪkeɪt/", phonetic_us: "/kəˈmjuːnɪkeɪt/",
+      pos: ["v"], meaning: "沟通；交流；传达", meaning_short: "沟通",
+      root: "源自拉丁语 communicare “分享”", derivatives: ["communication n. 交流","communicative adj. 健谈的"],
+      examples: [{"en":"Good leaders communicate clearly.","cn":"好的领导者沟通清晰。"}],
+      frequency: 0, difficulty: 2, book_id: "daily"
+    },
+    {
+      id: "w2166", word: "music", phonetic_uk: "/ˈmjuːzɪk/", phonetic_us: "/ˈmjuːzɪk/",
+      pos: ["n"], meaning: "音乐；乐曲；美妙的声音", meaning_short: "音乐",
+      root: "mus-（缪斯）+ -ic（名词后缀）", derivatives: ["musical 音乐的","musician 音乐家"],
+      examples: [{"en":"Music can soothe the soul.","cn":"音乐能抚慰灵魂。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2177", word: "rural", phonetic_uk: "/ˈrʊərəl/", phonetic_us: "/ˈrʊrəl/",
+      pos: ["adj"], meaning: "乡村的；农村的；田园的", meaning_short: "乡村的",
+      root: "rur-（乡村）+ -al（形容词后缀）", derivatives: ["rurality 乡村性","ruralize 农村化"],
+      examples: [{"en":"They moved from the city to a rural area.","cn":"他们从城市搬到了农村地区。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2188", word: "natural", phonetic_uk: "/ˈnætʃrəl/", phonetic_us: "/ˈnætʃərəl/",
+      pos: ["adj"], meaning: "自然的；天然的；天生的", meaning_short: "自然的、天然",
+      root: "nat-（出生）+ -ural（形容词后缀）", derivatives: ["naturally 自然地","naturalize 使入籍"],
+      examples: [{"en":"This is a natural phenomenon.","cn":"这是一种自然现象。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2199", word: "river", phonetic_uk: "/ˈrɪvə(r)/", phonetic_us: "/ˈrɪvər/",
+      pos: ["n"], meaning: "河流；江；水道", meaning_short: "河流",
+      root: "riv-（河岸）+ -er（名词后缀）", derivatives: ["riverine 河边的","riverside 河畔"],
+      examples: [{"en":"The river flows through the city.","cn":"这条河流经城市。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2210", word: "train", phonetic_uk: "/treɪn/", phonetic_us: "/treɪn/",
+      pos: ["n","v"], meaning: "火车；训练", meaning_short: "火车；训练",
+      root: "源自拉丁语 trahere，‘拉、拖’；引申为‘一系列’。", derivatives: ["training 训练","trainer 教练"],
+      examples: [{"en":"The train to London leaves at six.","cn":"去伦敦的火车六点出发。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2221", word: "symptom", phonetic_uk: "/ˈsɪmptəm/", phonetic_us: "/ˈsɪmptəm/",
+      pos: ["n"], meaning: "症状；征兆", meaning_short: "症状",
+      root: "源自希腊语 symptoma‘偶然发生的事’。", derivatives: ["symptomatic 有症状的","asymptomatic 无症状的"],
+      examples: [{"en":"Fever is a common symptom of the flu.","cn":"发烧是流感的常见症状。"}],
+      frequency: 0, difficulty: 2, book_id: "daily"
+    },
+    {
+      id: "w2232", word: "luggage", phonetic_uk: "/ˈlʌɡɪdʒ/", phonetic_us: "/ˈlʌɡɪdʒ/",
+      pos: ["n"], meaning: "行李", meaning_short: "行李",
+      root: "源自 lug（拖拽）+age，拖着的物品。", derivatives: ["luggage rack 行李架","luggage cart 行李车"],
+      examples: [{"en":"Where is my luggage?","cn":"我的行李在哪里？"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2243", word: "dentist", phonetic_uk: "/ˈdentɪst/", phonetic_us: "/ˈdentɪst/",
+      pos: ["n"], meaning: "牙医", meaning_short: "牙医",
+      root: "源自拉丁语 dens‘牙齿’+ist（人）。", derivatives: ["dentistry 牙科","dental 牙齿的"],
+      examples: [{"en":"I need to see a dentist.","cn":"我需要看牙医。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2254", word: "score", phonetic_uk: "/skɔː/", phonetic_us: "/skɔːr/",
+      pos: ["n","v"], meaning: "比分；得分；乐谱", meaning_short: "得分",
+      root: "源自古挪威语 skor‘刻痕’，记录比赛。", derivatives: ["scorer 得分者","scoreboard 记分牌"],
+      examples: [{"en":"What's the score?","cn":"比分是多少？"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2265", word: "happy", phonetic_uk: "ˈhæpi", phonetic_us: "ˈhæpi",
+      pos: ["adj"], meaning: "高兴的；幸福的；幸运的", meaning_short: "高兴的",
+      root: "来自古英语 hap（运气），-y 形容词后缀", derivatives: ["happily 副词，快乐地","happiness 名词，幸福"],
+      examples: [{"en":"She felt happy after hearing the good news.","cn":"听到好消息后她感到很高兴。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2276", word: "polite", phonetic_uk: "pəˈlaɪt", phonetic_us: "pəˈlaɪt",
+      pos: ["adj"], meaning: "有礼貌的；客气的；文雅的", meaning_short: "有礼貌的",
+      root: "来自拉丁语 politus（打磨过的）", derivatives: ["politely 副词，有礼貌地","politeness 名词，礼貌"],
+      examples: [{"en":"It's polite to say thank you.","cn":"说谢谢是礼貌的。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2287", word: "impatient", phonetic_uk: "ɪmˈpeɪʃnt", phonetic_us: "ɪmˈpeɪʃnt",
+      pos: ["adj"], meaning: "不耐烦的；急躁的；渴望的", meaning_short: "不耐烦的",
+      root: "im-（否定）+ patient（耐心的）", derivatives: ["impatience 名词，不耐烦","impatiently 副词，不耐烦地"],
+      examples: [{"en":"He became impatient waiting for the bus.","cn":"等公车时他不耐烦了。"}],
+      frequency: 0, difficulty: 2, book_id: "daily"
+    },
+    {
+      id: "w2298", word: "optimistic", phonetic_uk: "ˌɒptɪˈmɪstɪk", phonetic_us: "ˌɑːptɪˈmɪstɪk",
+      pos: ["adj"], meaning: "乐观的；积极向上的", meaning_short: "乐观的",
+      root: "来自拉丁语 optimus（最好的），-istic 形容词后缀", derivatives: ["optimism 名词，乐观","optimistically 副词，乐观地"],
+      examples: [{"en":"She is optimistic about the future.","cn":"她对未来很乐观。"}],
+      frequency: 0, difficulty: 2, book_id: "daily"
+    },
+    {
+      id: "w2309", word: "grateful", phonetic_uk: "ˈɡreɪtfl", phonetic_us: "ˈɡreɪtfl",
+      pos: ["adj"], meaning: "感激的；感谢的；令人愉快的", meaning_short: "感激的",
+      root: "来自拉丁语 gratus（感激的），-ful 形容词后缀", derivatives: ["gratefully 副词，感激地","gratitude 名词，感激"],
+      examples: [{"en":"I am grateful for your help.","cn":"我很感激你的帮助。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2320", word: "cynical", phonetic_uk: "ˈsɪnɪkl", phonetic_us: "ˈsɪnɪkl",
+      pos: ["adj"], meaning: "愤世嫉俗的；冷嘲热讽的；怀疑的", meaning_short: "愤世嫉俗的",
+      root: "来自希腊语 kynikos（犬儒的）", derivatives: ["cynicism 名词，犬儒主义","cynically 副词，愤世嫉俗地"],
+      examples: [{"en":"He has a cynical view of politics.","cn":"他对政治持愤世嫉俗的观点。"}],
+      frequency: 0, difficulty: 3, book_id: "daily"
+    },
+    {
+      id: "w2331", word: "big", phonetic_uk: "/bɪɡ/", phonetic_us: "/bɪɡ/",
+      pos: ["adj"], meaning: "大的；重大的；重要的", meaning_short: "大的",
+      root: "源自中古英语 bigge", derivatives: ["bigger 更大的","biggest 最大的"],
+      examples: [{"en":"He has a big house.","cn":"他有一栋大房子。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2342", word: "late", phonetic_uk: "/leɪt/", phonetic_us: "/leɪt/",
+      pos: ["adj","adv"], meaning: "迟的；晚的；已故的；迟地", meaning_short: "迟的",
+      root: "源自古英语 læt", derivatives: ["later 更晚的","latest 最新的"],
+      examples: [{"en":"He came late.","cn":"他来晚了。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2352", word: "free", phonetic_uk: "/friː/", phonetic_us: "/friː/",
+      pos: ["adj","adv","v"], meaning: "自由的；免费的；空闲的；自由地；释放", meaning_short: "自由的",
+      root: "源自古英语 frēo", derivatives: ["freedom 自由","freely 自由地"],
+      examples: [{"en":"Are you free tomorrow?","cn":"你明天有空吗？"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
+      id: "w2362", word: "foolish", phonetic_uk: "/ˈfuːlɪʃ/", phonetic_us: "/ˈfuːlɪʃ/",
+      pos: ["adj"], meaning: "愚蠢的；傻的；可笑的", meaning_short: "愚蠢的",
+      root: "fool + -ish", derivatives: ["foolishly 愚蠢地","foolishness 愚蠢"],
+      examples: [{"en":"It was a foolish mistake.","cn":"那是一个愚蠢的错误。"}],
+      frequency: 0, difficulty: 2, book_id: "daily"
+    },
+    {
+      id: "w2372", word: "hot", phonetic_uk: "/hɒt/", phonetic_us: "/hɑːt/",
+      pos: ["adj","v"], meaning: "热的；辣的；热门的；加热", meaning_short: "热的",
+      root: "源自古英语 hāt", derivatives: ["heat 热","hotter 更热的"],
+      examples: [{"en":"The soup is hot.","cn":"汤很烫。"}],
+      frequency: 0, difficulty: 1, book_id: "daily"
+    },
+    {
       id: "gk001", word: "accept", phonetic_uk: "/əkˈsept/", phonetic_us: "/əkˈsept/",
       pos: ["v"], meaning: "接受，同意；承认", meaning_short: "接受",
       root: "cap/cept (拿，取)", derivatives: ["acceptance n. 接受","acceptable adj. 可接受的"],
@@ -722,6 +1401,181 @@
       pos: ["n"], meaning: "训练；培训", meaning_short: "培训",
       root: "train（训练）+ -ing", derivatives: ["train 训练；火车","trainer 教练"],
       examples: [{"en":"The training lasts three days.","cn":"培训持续三天。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2112", word: "meal", phonetic_uk: "miːl", phonetic_us: "miːl",
+      pos: ["n"], meaning: "一餐；膳食；粗粉", meaning_short: "一餐",
+      root: "古英语 mæl，意为用餐时间。", derivatives: ["meal ticket 饭票","mealtime 进餐时间"],
+      examples: [{"en":"We enjoy a big meal on weekends.","cn":"周末我们享用大餐。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2123", word: "garden", phonetic_uk: "ˈɡɑːdn", phonetic_us: "ˈɡɑːrdn",
+      pos: ["n","v"], meaning: "花园；菜园；从事园艺", meaning_short: "花园",
+      root: "源自日耳曼语 gart，意为围篱。", derivatives: ["gardener 园丁","gardening 园艺"],
+      examples: [{"en":"My mother has a rose garden.","cn":"我妈妈有一个玫瑰园。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2134", word: "system", phonetic_uk: "/ˈsɪstəm/", phonetic_us: "/ˈsɪstəm/",
+      pos: ["n"], meaning: "系统；体系；制度", meaning_short: "系统",
+      root: "源自希腊语 systema “组合”", derivatives: ["systematic adj. 系统的","ecosystem n. 生态系统"],
+      examples: [{"en":"The new system is efficient.","cn":"新系统效率很高。"}],
+      frequency: 0, difficulty: 2, book_id: "gaokao"
+    },
+    {
+      id: "w2145", word: "deadline", phonetic_uk: "/ˈdedlaɪn/", phonetic_us: "/ˈdedlaɪn/",
+      pos: ["n"], meaning: "截止日期；最后期限", meaning_short: "截止日期",
+      root: "dead + line，原指囚犯越线即死", derivatives: ["deadline-driven 以截止日期为导向的","miss deadline 错过截止日期"],
+      examples: [{"en":"The deadline is tomorrow.","cn":"截止日期是明天。"}],
+      frequency: 0, difficulty: 2, book_id: "gaokao"
+    },
+    {
+      id: "w2156", word: "nature", phonetic_uk: "/ˈneɪtʃə(r)/", phonetic_us: "/ˈneɪtʃər/",
+      pos: ["n"], meaning: "自然；自然界；天性；本性", meaning_short: "自然、天性",
+      root: "nat-（出生、产生）+ -ure（名词后缀）", derivatives: ["natural 自然的","naturally 自然地"],
+      examples: [{"en":"We should protect nature for future generations.","cn":"我们应该为后代保护自然。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2167", word: "literature", phonetic_uk: "/ˈlɪtrətʃə(r)/", phonetic_us: "/ˈlɪtərətʃər/",
+      pos: ["n"], meaning: "文学；文献；著作", meaning_short: "文学、文献",
+      root: "liter-（字母、文字）+ -ature（名词后缀）", derivatives: ["literary 文学的","literate 有文化的"],
+      examples: [{"en":"He studied English literature at university.","cn":"他在大学学习英国文学。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2178", word: "population", phonetic_uk: "/ˌpɒpjuˈleɪʃn/", phonetic_us: "/ˌpɑːpjuˈleɪʃn/",
+      pos: ["n"], meaning: "人口；种群；全体居民", meaning_short: "人口",
+      root: "popul-（人民）+ -ation（名词后缀）", derivatives: ["populate 居住于","popular 受欢迎的"],
+      examples: [{"en":"The population of the city is growing fast.","cn":"这个城市的人口增长很快。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2189", word: "environmental", phonetic_uk: "/ɪnˌvaɪrənˈmentl/", phonetic_us: "/ɪnˌvaɪrənˈmentl/",
+      pos: ["adj"], meaning: "环境的；有关环境的", meaning_short: "环境的",
+      root: "environ（环绕）+ -mental（形容词后缀）", derivatives: ["environmentally 环境上","environment 环境"],
+      examples: [{"en":"We face serious environmental problems.","cn":"我们面临严重的环境问题。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2200", word: "biodiversity", phonetic_uk: "/ˌbaɪəʊdaɪˈvɜːsəti/", phonetic_us: "/ˌbaɪoʊdaɪˈvɜːrsəti/",
+      pos: ["n"], meaning: "生物多样性", meaning_short: "生物多样性",
+      root: "bio-（生命）+ diversity（多样性）", derivatives: ["biodiverse 生物多样化的","biodiversity-rich 生物多样性丰富的"],
+      examples: [{"en":"Biodiversity is essential for ecosystem health.","cn":"生物多样性对生态系统健康至关重要。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2211", word: "airplane", phonetic_uk: "/ˈeəpleɪn/", phonetic_us: "/ˈerpleɪn/",
+      pos: ["n"], meaning: "飞机", meaning_short: "飞机",
+      root: "air-（空气）+plane（平面，机翼），指飞行器。", derivatives: ["airport 机场","airline 航空公司"],
+      examples: [{"en":"The airplane landed safely.","cn":"飞机安全着陆了。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2222", word: "exercises", phonetic_uk: "/ˈeksəsaɪzɪz/", phonetic_us: "/ˈeksərsaɪzɪz/",
+      pos: ["n","v"], meaning: "运动；练习（exercise的复数/第三人称）", meaning_short: "运动；练习",
+      root: "源自拉丁语 exercitium‘操练’。", derivatives: ["exercise 锻炼","exercising 锻炼（动名词）"],
+      examples: [{"en":"Daily exercises keep you healthy.","cn":"日常锻炼让你健康。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2233", word: "hotel", phonetic_uk: "/həʊˈtel/", phonetic_us: "/hoʊˈtel/",
+      pos: ["n"], meaning: "旅馆；酒店", meaning_short: "酒店",
+      root: "源自古法语 hostel‘招待所’的变体。", derivatives: ["hotelier 旅馆老板","hotel chain 连锁酒店"],
+      examples: [{"en":"We stayed at a five-star hotel.","cn":"我们住在一家五星级酒店。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2244", word: "camera", phonetic_uk: "/ˈkæmərə/", phonetic_us: "/ˈkæmərə/",
+      pos: ["n"], meaning: "照相机；摄像机", meaning_short: "相机",
+      root: "源自拉丁语 camera obscura‘暗室’，转义为相机。", derivatives: ["cameraman 摄影师","camera work 摄影技巧"],
+      examples: [{"en":"She took a photo with her camera.","cn":"她用相机拍了张照片。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2255", word: "win", phonetic_uk: "/wɪn/", phonetic_us: "/wɪn/",
+      pos: ["v","n"], meaning: "赢；胜利", meaning_short: "赢",
+      root: "源自古英语 winnan‘奋斗、征服’。", derivatives: ["winner 获胜者","winning 获胜的"],
+      examples: [{"en":"Our team won the game.","cn":"我们队赢了比赛。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2266", word: "sad", phonetic_uk: "sæd", phonetic_us: "sæd",
+      pos: ["adj"], meaning: "悲伤的；令人难过的；糟糕的", meaning_short: "悲伤的",
+      root: "来自古英语 sæd（满足的），后转义为悲伤", derivatives: ["sadness 名词，悲伤","sadly 副词，悲伤地"],
+      examples: [{"en":"He was sad because his dog died.","cn":"他因为狗死了而悲伤。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2277", word: "honest", phonetic_uk: "ˈɒnɪst", phonetic_us: "ˈɑːnɪst",
+      pos: ["adj"], meaning: "诚实的；正直的；坦率的", meaning_short: "诚实的",
+      root: "来自拉丁语 honestus（荣誉的）", derivatives: ["honesty 名词，诚实","honestly 副词，诚实地"],
+      examples: [{"en":"He is honest and never lies.","cn":"他诚实，从不说谎。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2288", word: "reliable", phonetic_uk: "rɪˈlaɪəbl", phonetic_us: "rɪˈlaɪəbl",
+      pos: ["adj"], meaning: "可靠的；可信赖的；可信的", meaning_short: "可靠的",
+      root: "rely（依赖）+ -able 形容词后缀", derivatives: ["reliability 名词，可靠性","reliably 副词，可靠地"],
+      examples: [{"en":"She is a reliable friend.","cn":"她是个可靠的朋友。"}],
+      frequency: 0, difficulty: 2, book_id: "gaokao"
+    },
+    {
+      id: "w2299", word: "pessimistic", phonetic_uk: "ˌpesɪˈmɪstɪk", phonetic_us: "ˌpesɪˈmɪstɪk",
+      pos: ["adj"], meaning: "悲观的；消极的", meaning_short: "悲观的",
+      root: "来自拉丁语 pessimus（最坏的），-istic 形容词后缀", derivatives: ["pessimism 名词，悲观","pessimistically 副词，悲观地"],
+      examples: [{"en":"Don't be so pessimistic; things will improve.","cn":"别这么悲观，事情会好转的。"}],
+      frequency: 0, difficulty: 2, book_id: "gaokao"
+    },
+    {
+      id: "w2310", word: "trusting", phonetic_uk: "ˈtrʌstɪŋ", phonetic_us: "ˈtrʌstɪŋ",
+      pos: ["adj"], meaning: "信任的；轻信的；不怀疑的", meaning_short: "信任的",
+      root: "trust（信任）+ -ing 形容词后缀", derivatives: ["trust 名词/动词，信任","trustfully 副词，信任地"],
+      examples: [{"en":"She has a trusting nature.","cn":"她天性信任别人。"}],
+      frequency: 0, difficulty: 2, book_id: "gaokao"
+    },
+    {
+      id: "w2321", word: "affectionate", phonetic_uk: "əˈfekʃənət", phonetic_us: "əˈfekʃənət",
+      pos: ["adj"], meaning: "深情的；温柔的；慈爱的", meaning_short: "深情的",
+      root: "affection（感情）+ -ate 形容词后缀", derivatives: ["affection 名词，感情","affectionately 副词，深情地"],
+      examples: [{"en":"She gave her son an affectionate hug.","cn":"她深情地拥抱了儿子。"}],
+      frequency: 0, difficulty: 2, book_id: "gaokao"
+    },
+    {
+      id: "w2332", word: "small", phonetic_uk: "/smɔːl/", phonetic_us: "/smɔːl/",
+      pos: ["adj"], meaning: "小的；少的；小型的", meaning_short: "小的",
+      root: "源自古英语 smæl", derivatives: ["smaller 更小的","smallest 最小的"],
+      examples: [{"en":"She lives in a small town.","cn":"她住在一个小镇上。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2343", word: "near", phonetic_uk: "/nɪə/", phonetic_us: "/nɪr/",
+      pos: ["adj","adv","prep"], meaning: "近的；亲近的；在附近；接近", meaning_short: "近的",
+      root: "源自古英语 nēar", derivatives: ["nearby 附近的","nearly 几乎"],
+      examples: [{"en":"The store is near my house.","cn":"商店在我家附近。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2353", word: "important", phonetic_uk: "/ɪmˈpɔːtnt/", phonetic_us: "/ɪmˈpɔːrtnt/",
+      pos: ["adj"], meaning: "重要的；重大的；有势力的", meaning_short: "重要的",
+      root: "源自拉丁语 importare", derivatives: ["importance 重要性","importantly 重要地"],
+      examples: [{"en":"This is an important meeting.","cn":"这是一个重要的会议。"}],
+      frequency: 0, difficulty: 2, book_id: "gaokao"
+    },
+    {
+      id: "w2363", word: "rich", phonetic_uk: "/rɪtʃ/", phonetic_us: "/rɪtʃ/",
+      pos: ["adj","n"], meaning: "富有的；丰富的；富饶的；富人", meaning_short: "富有的",
+      root: "源自古英语 rīce", derivatives: ["riches 财富","richly 丰富地"],
+      examples: [{"en":"He is very rich.","cn":"他很富有。"}],
+      frequency: 0, difficulty: 1, book_id: "gaokao"
+    },
+    {
+      id: "w2373", word: "cold", phonetic_uk: "/kəʊld/", phonetic_us: "/koʊld/",
+      pos: ["adj","n"], meaning: "冷的；寒冷的；冷淡的；感冒", meaning_short: "冷的",
+      root: "源自古英语 cald", derivatives: ["coldness 寒冷","coldly 冷淡地"],
+      examples: [{"en":"It is cold outside.","cn":"外面很冷。"}],
       frequency: 0, difficulty: 1, book_id: "gaokao"
     },
     {
@@ -830,6 +1684,181 @@
       frequency: 0, difficulty: 1, book_id: "gre"
     },
     {
+      id: "w2113", word: "pizza", phonetic_uk: "ˈpiːtsə", phonetic_us: "ˈpiːtsə",
+      pos: ["n"], meaning: "披萨；比萨饼", meaning_short: "披萨",
+      root: "源自意大利语 pizza，可能来自拉丁语。", derivatives: ["pizza dough 披萨面团","pizza parlor 披萨店"],
+      examples: [{"en":"We ordered a pizza for dinner.","cn":"我们晚餐点了一份披萨。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2124", word: "campus", phonetic_uk: "ˈkæmpəs", phonetic_us: "ˈkæmpəs",
+      pos: ["n"], meaning: "校园；大学校区", meaning_short: "校园",
+      root: "源自拉丁语 campus，意为田野。", derivatives: ["campus life 校园生活","campus tour 校园参观"],
+      examples: [{"en":"The campus is beautiful in autumn.","cn":"秋天的校园很美。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2135", word: "process", phonetic_uk: "/ˈprəʊses/", phonetic_us: "/ˈprɑːses/",
+      pos: ["n","v"], meaning: "过程；流程；处理", meaning_short: "过程",
+      root: "源自拉丁语 processus “前进”", derivatives: ["processing n. 处理","procession n. 行列"],
+      examples: [{"en":"The data is processed daily.","cn":"数据每天处理。"}],
+      frequency: 0, difficulty: 2, book_id: "gre"
+    },
+    {
+      id: "w2146", word: "schedule", phonetic_uk: "/ˈʃedjuːl/", phonetic_us: "/ˈskedʒuːl/",
+      pos: ["n","v"], meaning: "时间表；日程；安排", meaning_short: "日程",
+      root: "源自拉丁语 schedula “小纸片”", derivatives: ["scheduled adj. 预定的","scheduling n. 调度"],
+      examples: [{"en":"Let's check the schedule.","cn":"让我们看看日程安排。"}],
+      frequency: 0, difficulty: 2, book_id: "gre"
+    },
+    {
+      id: "w2157", word: "environment", phonetic_uk: "/ɪnˈvaɪrənmənt/", phonetic_us: "/ɪnˈvaɪrənmənt/",
+      pos: ["n"], meaning: "环境；周围状况；自然环境", meaning_short: "环境",
+      root: "environ（环绕）+ -ment（名词后缀）", derivatives: ["environmental 环境的","environmentally 环境上地"],
+      examples: [{"en":"Pollution is damaging the environment.","cn":"污染正在破坏环境。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2168", word: "climate", phonetic_uk: "/ˈklaɪmət/", phonetic_us: "/ˈklaɪmət/",
+      pos: ["n"], meaning: "气候；风气；潮流", meaning_short: "气候、风气",
+      root: "clim-（倾斜、地区）+ -ate（名词后缀）", derivatives: ["climatic 气候的","climatology 气候学"],
+      examples: [{"en":"Climate change is a global challenge.","cn":"气候变化是一项全球性挑战。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2179", word: "diversity", phonetic_uk: "/daɪˈvɜːsəti/", phonetic_us: "/daɪˈvɜːrsəti/",
+      pos: ["n"], meaning: "多样性；差异；不同", meaning_short: "多样性",
+      root: "di-（分开）+ vers-（转）+ -ity（名词后缀）", derivatives: ["diverse 多样的","diversify 使多样化"],
+      examples: [{"en":"Cultural diversity enriches our society.","cn":"文化多样性丰富了我们的社会。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2190", word: "sustainable", phonetic_uk: "/səˈsteɪnəbl/", phonetic_us: "/səˈsteɪnəbl/",
+      pos: ["adj"], meaning: "可持续的；合理利用的", meaning_short: "可持续的",
+      root: "sustain（维持）+ -able（可……的）", derivatives: ["sustainability 可持续性","sustainably 可持续地"],
+      examples: [{"en":"Sustainable development is a global goal.","cn":"可持续发展是一项全球目标。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2201", word: "ecosystem", phonetic_uk: "/ˈiːkəʊsɪstəm/", phonetic_us: "/ˈiːkoʊsɪstəm/",
+      pos: ["n"], meaning: "生态系统", meaning_short: "生态系统",
+      root: "eco-（生态）+ system（系统）", derivatives: ["ecological 生态的","ecologically 生态上"],
+      examples: [{"en":"Coral reefs are a fragile ecosystem.","cn":"珊瑚礁是一个脆弱的生态系统。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2212", word: "taxi", phonetic_uk: "/ˈtæksi/", phonetic_us: "/ˈtæksi/",
+      pos: ["n"], meaning: "出租车；计程车", meaning_short: "出租车",
+      root: "源于 taximeter（计程表）的简写。", derivatives: ["taxicab 出租汽车","taximeter 计程器"],
+      examples: [{"en":"Let's take a taxi to the hotel.","cn":"我们打车去酒店吧。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2223", word: "sport", phonetic_uk: "/spɔːt/", phonetic_us: "/spɔːrt/",
+      pos: ["n","v"], meaning: "体育运动；炫耀", meaning_short: "体育运动",
+      root: "源自拉丁语 disportare‘消遣’，去掉dis-。", derivatives: ["sportsman 运动员","sporting 有体育精神的"],
+      examples: [{"en":"Football is a popular sport.","cn":"足球是一项受欢迎的运动。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2234", word: "beach", phonetic_uk: "/biːtʃ/", phonetic_us: "/biːtʃ/",
+      pos: ["n","v"], meaning: "海滩；沙滩", meaning_short: "海滩",
+      root: "源自古英语 bece，可能源自凯尔特语。", derivatives: ["beach ball 沙滩球","beachfront 海滨地区"],
+      examples: [{"en":"We spent the day at the beach.","cn":"我们在海滩度过了一天。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2245", word: "map", phonetic_uk: "/mæp/", phonetic_us: "/mæp/",
+      pos: ["n","v"], meaning: "地图；绘制地图", meaning_short: "地图",
+      root: "源自拉丁语 mappa‘布、餐巾’，后指地图。", derivatives: ["mapping 绘制地图","map reader 地图阅读器"],
+      examples: [{"en":"Let's look at the map.","cn":"我们看看地图。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2256", word: "lose", phonetic_uk: "/luːz/", phonetic_us: "/luːz/",
+      pos: ["v"], meaning: "失去；输掉", meaning_short: "输；失去",
+      root: "源自古英语 losian‘丢失’。", derivatives: ["loser 失败者","loss 损失"],
+      examples: [{"en":"Don't lose hope.","cn":"不要失去希望。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2267", word: "angry", phonetic_uk: "ˈæŋɡri", phonetic_us: "ˈæŋɡri",
+      pos: ["adj"], meaning: "生气的；愤怒的；（伤口）发炎的", meaning_short: "生气的",
+      root: "来自 anger（愤怒）+ -y 形容词后缀", derivatives: ["angrily 副词，愤怒地","anger 名词，愤怒"],
+      examples: [{"en":"Don't be angry with me, I didn't mean it.","cn":"别生我的气，我不是故意的。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2278", word: "lazy", phonetic_uk: "ˈleɪzi", phonetic_us: "ˈleɪzi",
+      pos: ["adj"], meaning: "懒惰的；慵懒的；缓慢的", meaning_short: "懒惰的",
+      root: "可能来自低地德语 lasich（懒散的）", derivatives: ["laziness 名词，懒惰","lazily 副词，懒惰地"],
+      examples: [{"en":"She is too lazy to get up early.","cn":"她太懒了，起不来早。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2289", word: "thoughtful", phonetic_uk: "ˈθɔːtfl", phonetic_us: "ˈθɔːtfl",
+      pos: ["adj"], meaning: "体贴的；深思的；周到的", meaning_short: "体贴的",
+      root: "thought（思想）+ -ful 形容词后缀", derivatives: ["thoughtfully 副词，体贴地","thoughtfulness 名词，体贴"],
+      examples: [{"en":"It was thoughtful of you to bring flowers.","cn":"你带花来真是体贴。"}],
+      frequency: 0, difficulty: 2, book_id: "gre"
+    },
+    {
+      id: "w2300", word: "anxious", phonetic_uk: "ˈæŋkʃəs", phonetic_us: "ˈæŋkʃəs",
+      pos: ["adj"], meaning: "焦虑的；担忧的；渴望的", meaning_short: "焦虑的",
+      root: "来自拉丁语 anxius（忧虑的）", derivatives: ["anxiety 名词，焦虑","anxiously 副词，焦虑地"],
+      examples: [{"en":"He was anxious about the exam results.","cn":"他很担心考试成绩。"}],
+      frequency: 0, difficulty: 2, book_id: "gre"
+    },
+    {
+      id: "w2311", word: "spoiled", phonetic_uk: "spɔɪld", phonetic_us: "spɔɪld",
+      pos: ["adj"], meaning: "被宠坏的；被惯坏的；变质了的", meaning_short: "被宠坏的",
+      root: "spoil（溺爱）+ -ed 形容词后缀", derivatives: ["spoil 动词，溺爱","spoiling 名词，溺爱"],
+      examples: [{"en":"That child is spoiled by his parents.","cn":"那孩子被父母宠坏了。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2322", word: "caring", phonetic_uk: "ˈkeərɪŋ", phonetic_us: "ˈkerɪŋ",
+      pos: ["adj"], meaning: "关心的；有爱心的；体贴的", meaning_short: "关心的",
+      root: "care（关心）+ -ing 形容词后缀", derivatives: ["care 动词/名词，关心","caregiver 名词，照护者"],
+      examples: [{"en":"He is a caring husband.","cn":"他是个体贴的丈夫。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2333", word: "long", phonetic_uk: "/lɒŋ/", phonetic_us: "/lɔːŋ/",
+      pos: ["adj","adv"], meaning: "长的；长期的；长久", meaning_short: "长的",
+      root: "源自古英语 lang", derivatives: ["length 长度","longer 更长的"],
+      examples: [{"en":"This is a long road.","cn":"这是一条长路。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2344", word: "far", phonetic_uk: "/fɑː/", phonetic_us: "/fɑːr/",
+      pos: ["adj","adv"], meaning: "远的；遥远的；远地", meaning_short: "远的",
+      root: "源自古英语 feorr", derivatives: ["farther 更远的","farthest 最远的"],
+      examples: [{"en":"The school is far from here.","cn":"学校离这里很远。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2354", word: "possible", phonetic_uk: "/ˈpɒsəbl/", phonetic_us: "/ˈpɑːsəbl/",
+      pos: ["adj"], meaning: "可能的；潜在的；合理的", meaning_short: "可能的",
+      root: "源自拉丁语 possibilis", derivatives: ["possibility 可能性","possibly 可能地"],
+      examples: [{"en":"It is possible to succeed.","cn":"成功是可能的。"}],
+      frequency: 0, difficulty: 2, book_id: "gre"
+    },
+    {
+      id: "w2364", word: "poor", phonetic_uk: "/pɔː/", phonetic_us: "/pʊr/",
+      pos: ["adj"], meaning: "贫穷的；可怜的；贫乏的", meaning_short: "贫穷的",
+      root: "源自古法语 povre", derivatives: ["poverty 贫穷","poorly 贫乏地"],
+      examples: [{"en":"They are poor.","cn":"他们很穷。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
+      id: "w2374", word: "warm", phonetic_uk: "/wɔːm/", phonetic_us: "/wɔːrm/",
+      pos: ["adj","v"], meaning: "温暖的；热情的；使温暖", meaning_short: "温暖的",
+      root: "源自古英语 wearm", derivatives: ["warmth 温暖","warmly 温暖地"],
+      examples: [{"en":"The room is warm.","cn":"房间很暖和。"}],
+      frequency: 0, difficulty: 1, book_id: "gre"
+    },
+    {
       id: "w022", word: "benchmark", phonetic_uk: "/ˈbentʃmɑːk/", phonetic_us: "/ˈbentʃmɑːrk/",
       pos: ["n","v"], meaning: "基准，标杆；以...为基准", meaning_short: "基准",
       root: "bench + mark", derivatives: [],
@@ -932,6 +1961,181 @@
       pos: ["n","v"], meaning: "报告；报道；汇报", meaning_short: "报告",
       root: "拉丁语reportare，‘带回’", derivatives: ["reporter 记者","reportedly 据报道"],
       examples: [{"en":"Please write a report on sales.","cn":"请写一份销售报告。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2114", word: "sandwich", phonetic_uk: "ˈsænwɪtʃ", phonetic_us: "ˈsænwɪtʃ",
+      pos: ["n","v"], meaning: "三明治；夹在其中", meaning_short: "三明治",
+      root: "以 Sandwich 伯爵命名。", derivatives: ["sandwich bar 三明治店","sandwiched 夹在中间的"],
+      examples: [{"en":"He made a ham sandwich.","cn":"他做了一个火腿三明治。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2125", word: "leader", phonetic_uk: "/ˈliːdə/", phonetic_us: "/ˈliːdər/",
+      pos: ["n"], meaning: "领导者；领袖；首领", meaning_short: "领导者",
+      root: "由 lead + -er 构成", derivatives: ["lead v. 领导","leadership n. 领导力"],
+      examples: [{"en":"She is a natural leader.","cn":"她天生是个领导者。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2136", word: "management", phonetic_uk: "/ˈmænɪdʒmənt/", phonetic_us: "/ˈmænɪdʒmənt/",
+      pos: ["n"], meaning: "管理；经营；管理层", meaning_short: "管理",
+      root: "由 manage + -ment", derivatives: ["manage v. 管理","manager n. 经理"],
+      examples: [{"en":"Good management is vital.","cn":"良好的管理至关重要。"}],
+      frequency: 0, difficulty: 2, book_id: "ielts"
+    },
+    {
+      id: "w2147", word: "efficient", phonetic_uk: "/ɪˈfɪʃnt/", phonetic_us: "/ɪˈfɪʃnt/",
+      pos: ["adj"], meaning: "高效的；有效率的", meaning_short: "高效",
+      root: "源自拉丁语 efficere “完成”", derivatives: ["efficiency n. 效率","inefficient adj. 低效的"],
+      examples: [{"en":"This method is efficient.","cn":"这个方法很高效。"}],
+      frequency: 0, difficulty: 2, book_id: "ielts"
+    },
+    {
+      id: "w2158", word: "community", phonetic_uk: "/kəˈmjuːnəti/", phonetic_us: "/kəˈmjuːnəti/",
+      pos: ["n"], meaning: "社区；社会；团体；共同体", meaning_short: "社区、团体",
+      root: "commun-（共同的）+ -ity（名词后缀）", derivatives: ["communal 公共的","community-based 以社区为基础的"],
+      examples: [{"en":"The community came together to clean the park.","cn":"社区居民一起清理公园。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2169", word: "pollution", phonetic_uk: "/pəˈluːʃn/", phonetic_us: "/pəˈluːʃn/",
+      pos: ["n"], meaning: "污染；污染物；玷污", meaning_short: "污染",
+      root: "pollut-（弄脏）+ -ion（名词后缀）", derivatives: ["pollute 污染","pollutant 污染物"],
+      examples: [{"en":"Air pollution harms our health.","cn":"空气污染危害我们的健康。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2180", word: "equality", phonetic_uk: "/iˈkwɒləti/", phonetic_us: "/iˈkwɑːləti/",
+      pos: ["n"], meaning: "平等；相等；均等", meaning_short: "平等",
+      root: "equ-（相等）+ -ality（名词后缀）", derivatives: ["equal 平等的","egalitarian 平等主义"],
+      examples: [{"en":"Equality of opportunity is important.","cn":"机会平等很重要。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2191", word: "renewable", phonetic_uk: "/rɪˈnjuːəbl/", phonetic_us: "/rɪˈnuːəbl/",
+      pos: ["adj"], meaning: "可再生的；可更新的", meaning_short: "可再生的",
+      root: "re-（重新）+ new（新的）+ -able（可）", derivatives: ["renew 更新","renewably 可再生地"],
+      examples: [{"en":"Renewable energy includes solar and wind power.","cn":"可再生能源包括太阳能和风能。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2202", word: "carbon", phonetic_uk: "/ˈkɑːbən/", phonetic_us: "/ˈkɑːrbən/",
+      pos: ["n"], meaning: "碳；炭；复写纸", meaning_short: "碳",
+      root: "carbon-（碳）", derivatives: ["carbonate 碳酸盐","carboniferous 含碳的"],
+      examples: [{"en":"We need to cut carbon emissions.","cn":"我们需要减少碳排放。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2213", word: "subway", phonetic_uk: "/ˈsʌbweɪ/", phonetic_us: "/ˈsʌbweɪ/",
+      pos: ["n"], meaning: "地铁；地下通道", meaning_short: "地铁",
+      root: "sub-（下）+way（路），地下之路。", derivatives: ["subway station 地铁站","subway line 地铁线路"],
+      examples: [{"en":"The subway is crowded during rush hour.","cn":"高峰时段地铁很拥挤。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2224", word: "gym", phonetic_uk: "/dʒɪm/", phonetic_us: "/dʒɪm/",
+      pos: ["n"], meaning: "健身房；体育馆", meaning_short: "健身房",
+      root: "源自 gymnasium 的缩写，希腊语‘锻炼的地方’。", derivatives: ["gymnastics 体操","gymnasium 体育馆"],
+      examples: [{"en":"I go to the gym every morning.","cn":"我每天早上去健身房。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2235", word: "traffic", phonetic_uk: "/ˈtræfɪk/", phonetic_us: "/ˈtræfɪk/",
+      pos: ["n"], meaning: "交通；流动的车辆", meaning_short: "交通",
+      root: "源自法语 trafique‘贸易’，后指道路使用。", derivatives: ["traffic jam 交通堵塞","traffic light 红绿灯"],
+      examples: [{"en":"There is heavy traffic on the highway.","cn":"高速公路上交通拥堵。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2246", word: "guidance", phonetic_uk: "/ˈɡaɪdns/", phonetic_us: "/ˈɡaɪdns/",
+      pos: ["n"], meaning: "指导；引导", meaning_short: "指导",
+      root: "guide（指导）+ance，名词后缀。", derivatives: ["guide 向导","guideline 指导方针"],
+      examples: [{"en":"You need some guidance for this task.","cn":"你完成这个任务需要一些指导。"}],
+      frequency: 0, difficulty: 2, book_id: "ielts"
+    },
+    {
+      id: "w2257", word: "health", phonetic_uk: "/helθ/", phonetic_us: "/helθ/",
+      pos: ["n"], meaning: "健康；卫生", meaning_short: "健康",
+      root: "源自古英语 hælth，与 whole（完整）相关。", derivatives: ["healthy 健康的","healthcare 医疗保健"],
+      examples: [{"en":"Health is more important than money.","cn":"健康比金钱重要。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2268", word: "afraid", phonetic_uk: "əˈfreɪd", phonetic_us: "əˈfreɪd",
+      pos: ["adj"], meaning: "害怕的；担心的；恐怕", meaning_short: "害怕的",
+      root: "来自古法语 esfreer（使害怕），前缀 a-", derivatives: ["fear 名词/动词，恐惧","fearful 形容词，害怕的"],
+      examples: [{"en":"I am afraid of spiders.","cn":"我害怕蜘蛛。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2279", word: "brave", phonetic_uk: "breɪv", phonetic_us: "breɪv",
+      pos: ["adj","v"], meaning: "勇敢的；无畏的；勇敢面对", meaning_short: "勇敢的",
+      root: "来自意大利语 bravo（勇敢的）", derivatives: ["bravery 名词，勇敢","bravely 副词，勇敢地"],
+      examples: [{"en":"The brave firefighter saved the child.","cn":"勇敢的消防员救出了孩子。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2290", word: "rude", phonetic_uk: "ruːd", phonetic_us: "ruːd",
+      pos: ["adj"], meaning: "粗鲁的；无礼的；简陋的", meaning_short: "粗鲁的",
+      root: "来自拉丁语 rudis（未加工的）", derivatives: ["rudely 副词，粗鲁地","rudeness 名词，粗鲁"],
+      examples: [{"en":"It's rude to interrupt others.","cn":"打断别人是不礼貌的。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2301", word: "depressed", phonetic_uk: "dɪˈprest", phonetic_us: "dɪˈprest",
+      pos: ["adj"], meaning: "沮丧的；抑郁的；萧条的", meaning_short: "沮丧的",
+      root: "de-（向下）+ press（压）+ -ed 形容词后缀", derivatives: ["depression 名词，抑郁","depress 动词，使沮丧"],
+      examples: [{"en":"She felt depressed after losing her job.","cn":"失业后她感到沮丧。"}],
+      frequency: 0, difficulty: 2, book_id: "ielts"
+    },
+    {
+      id: "w2312", word: "competitive", phonetic_uk: "kəmˈpetətɪv", phonetic_us: "kəmˈpetətɪv",
+      pos: ["adj"], meaning: "竞争的；好竞争的；有竞争力的", meaning_short: "好竞争的",
+      root: "compete（竞争）+ -itive 形容词后缀", derivatives: ["competition 名词，竞争","competitively 副词，竞争地"],
+      examples: [{"en":"He is very competitive in sports.","cn":"他在运动方面非常好胜。"}],
+      frequency: 0, difficulty: 2, book_id: "ielts"
+    },
+    {
+      id: "w2323", word: "selfless", phonetic_uk: "ˈselfləs", phonetic_us: "ˈselfləs",
+      pos: ["adj"], meaning: "无私的；忘我的；只顾他人的", meaning_short: "无私的",
+      root: "self（自己）+ -less 否定后缀", derivatives: ["selflessly 副词，无私地","selflessness 名词，无私"],
+      examples: [{"en":"Her selfless act saved the child.","cn":"她无私的行为救了孩子。"}],
+      frequency: 0, difficulty: 2, book_id: "ielts"
+    },
+    {
+      id: "w2334", word: "short", phonetic_uk: "/ʃɔːt/", phonetic_us: "/ʃɔːrt/",
+      pos: ["adj","adv"], meaning: "短的；矮的；不足的；短暂地", meaning_short: "短的",
+      root: "源自古英语 sceort", derivatives: ["shortness 短小","shortly 不久"],
+      examples: [{"en":"He is short.","cn":"他个子矮。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2345", word: "right", phonetic_uk: "/raɪt/", phonetic_us: "/raɪt/",
+      pos: ["adj","adv","n"], meaning: "正确的；右边的；权利；正确地", meaning_short: "正确的",
+      root: "源自古英语 riht", derivatives: ["rightly 正确地","rightness 正义"],
+      examples: [{"en":"You are right.","cn":"你是对的。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2355", word: "impossible", phonetic_uk: "/ɪmˈpɒsəbl/", phonetic_us: "/ɪmˈpɑːsəbl/",
+      pos: ["adj"], meaning: "不可能的；难以忍受的", meaning_short: "不可能的",
+      root: "im-（不）+ possible", derivatives: ["impossibility 不可能","impossibly 不可能地"],
+      examples: [{"en":"That seems impossible.","cn":"那似乎不可能。"}],
+      frequency: 0, difficulty: 2, book_id: "ielts"
+    },
+    {
+      id: "w2365", word: "strong", phonetic_uk: "/strɒŋ/", phonetic_us: "/strɔːŋ/",
+      pos: ["adj"], meaning: "强壮的；强大的；坚强的", meaning_short: "强壮的",
+      root: "源自古英语 strang", derivatives: ["strength 力量","strongly 强烈地"],
+      examples: [{"en":"He is strong.","cn":"他很强壮。"}],
+      frequency: 0, difficulty: 1, book_id: "ielts"
+    },
+    {
+      id: "w2375", word: "cool", phonetic_uk: "/kuːl/", phonetic_us: "/kuːl/",
+      pos: ["adj","v","adv"], meaning: "凉爽的；酷的；冷静的；使变凉", meaning_short: "凉爽的",
+      root: "源自古英语 cōl", derivatives: ["coolness 凉爽","cooler 更凉爽的"],
+      examples: [{"en":"It's cool today.","cn":"今天很凉爽。"}],
       frequency: 0, difficulty: 1, book_id: "ielts"
     },
     {
@@ -1040,6 +2244,181 @@
       frequency: 0, difficulty: 1, book_id: "kaoyan"
     },
     {
+      id: "w2115", word: "homework", phonetic_uk: "ˈhəʊmwɜːk", phonetic_us: "ˈhoʊmwɜːrk",
+      pos: ["n"], meaning: "家庭作业", meaning_short: "作业",
+      root: "home 家 + work 工作。", derivatives: ["homework help 作业帮助","homework assignment 作业任务"],
+      examples: [{"en":"I do my homework after dinner.","cn":"晚饭后我做作业。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2126", word: "employee", phonetic_uk: "/ɪmˈplɔɪiː/", phonetic_us: "/ɪmˈplɔɪiː/",
+      pos: ["n"], meaning: "雇员；员工", meaning_short: "员工",
+      root: "由 employ + -ee 构成", derivatives: ["employ v. 雇用","employer n. 雇主"],
+      examples: [{"en":"The company has 500 employees.","cn":"这家公司有500名员工。"}],
+      frequency: 0, difficulty: 2, book_id: "kaoyan"
+    },
+    {
+      id: "w2137", word: "strategy", phonetic_uk: "/ˈstrætədʒi/", phonetic_us: "/ˈstrætədʒi/",
+      pos: ["n"], meaning: "战略；策略；计谋", meaning_short: "策略",
+      root: "源自希腊语 strategia “将军之艺”", derivatives: ["strategic adj. 战略的","strategist n. 战略家"],
+      examples: [{"en":"They developed a marketing strategy.","cn":"他们制定了一项营销策略。"}],
+      frequency: 0, difficulty: 2, book_id: "kaoyan"
+    },
+    {
+      id: "w2148", word: "productive", phonetic_uk: "/prəˈdʌktɪv/", phonetic_us: "/prəˈdʌktɪv/",
+      pos: ["adj"], meaning: "多产的；富有成效的", meaning_short: "多产",
+      root: "源自拉丁语 productivus", derivatives: ["productivity n. 生产力","unproductive adj. 非生产性的"],
+      examples: [{"en":"The meeting was productive.","cn":"会议富有成效。"}],
+      frequency: 0, difficulty: 2, book_id: "kaoyan"
+    },
+    {
+      id: "w2159", word: "modern", phonetic_uk: "/ˈmɒdn/", phonetic_us: "/ˈmɑːdərn/",
+      pos: ["adj"], meaning: "现代的；近代的；新式的", meaning_short: "现代的、新式",
+      root: "mod-（方式、模式）+ -ern（形容词后缀）", derivatives: ["modernize 使现代化","modernity 现代性"],
+      examples: [{"en":"Modern technology has changed our lives.","cn":"现代技术改变了我们的生活。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2170", word: "protect", phonetic_uk: "/prəˈtekt/", phonetic_us: "/prəˈtekt/",
+      pos: ["v"], meaning: "保护；防护；维护", meaning_short: "保护",
+      root: "pro-（在前）+ tect-（遮盖）", derivatives: ["protection 保护","protective 保护的"],
+      examples: [{"en":"We must protect endangered species.","cn":"我们必须保护濒危物种。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2181", word: "justice", phonetic_uk: "/ˈdʒʌstɪs/", phonetic_us: "/ˈdʒʌstɪs/",
+      pos: ["n"], meaning: "正义；公正；司法", meaning_short: "正义、公正",
+      root: "just-（正义）+ -ice（名词后缀）", derivatives: ["just 公正的","justify 证明正当"],
+      examples: [{"en":"The court seeks to deliver justice.","cn":"法院力求伸张正义。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2192", word: "waste", phonetic_uk: "/weɪst/", phonetic_us: "/weɪst/",
+      pos: ["n","v","adj"], meaning: "浪费；废物；废弃的", meaning_short: "浪费、废物",
+      root: "wast-（浪费）", derivatives: ["wasteful 浪费的","wastage 浪费量"],
+      examples: [{"en":"We should reduce household waste.","cn":"我们应该减少家庭垃圾。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2203", word: "emission", phonetic_uk: "/ɪˈmɪʃn/", phonetic_us: "/ɪˈmɪʃn/",
+      pos: ["n"], meaning: "排放；排放物；发射", meaning_short: "排放、排放物",
+      root: "e-（出）+ miss-（发送）+ -ion（名词后缀）", derivatives: ["emit 排放","emissive 发射的"],
+      examples: [{"en":"Carbon emissions contribute to global warming.","cn":"碳排放导致全球变暖。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2214", word: "bicycle", phonetic_uk: "/ˈbaɪsɪkl/", phonetic_us: "/ˈbaɪsɪkl/",
+      pos: ["n"], meaning: "自行车；脚踏车", meaning_short: "自行车",
+      root: "bi-（二）+cycle（轮子），两个轮子的车。", derivatives: ["cyclist 骑自行车的人","bike path 自行车道"],
+      examples: [{"en":"He rides his bicycle to school.","cn":"他骑自行车上学。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2225", word: "swimming", phonetic_uk: "/ˈswɪmɪŋ/", phonetic_us: "/ˈswɪmɪŋ/",
+      pos: ["n","v"], meaning: "游泳；游泳运动", meaning_short: "游泳",
+      root: "swim 的动名词形式。", derivatives: ["swimmer 游泳者","swimsuit 泳衣"],
+      examples: [{"en":"Swimming is good for your back.","cn":"游泳对背部有好处。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2236", word: "ambulance", phonetic_uk: "/ˈæmbjələns/", phonetic_us: "/ˈæmbjələns/",
+      pos: ["n"], meaning: "救护车", meaning_short: "救护车",
+      root: "源自拉丁语 ambulare‘行走’，原指野战医院。", derivatives: ["ambulance driver 救护车司机","ambulance service 救护服务"],
+      examples: [{"en":"The ambulance arrived quickly.","cn":"救护车很快到达。"}],
+      frequency: 0, difficulty: 2, book_id: "kaoyan"
+    },
+    {
+      id: "w2247", word: "journey", phonetic_uk: "/ˈdʒɜːni/", phonetic_us: "/ˈdʒɜːrni/",
+      pos: ["n","v"], meaning: "旅行；旅程", meaning_short: "旅程",
+      root: "源自古法语 journee‘一天的路程’，从 jour（天）来。", derivatives: ["journeyer 旅行者","journeying 旅行（现在分词）"],
+      examples: [{"en":"The journey took six hours.","cn":"旅程花了六个小时。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2258", word: "accident", phonetic_uk: "/ˈæksɪdənt/", phonetic_us: "/ˈæksɪdənt/",
+      pos: ["n"], meaning: "事故；意外", meaning_short: "事故",
+      root: "源自拉丁语 accidere‘发生’+ent。", derivatives: ["accidental 意外的","accidentally 意外地"],
+      examples: [{"en":"There was a car accident on the road.","cn":"路上发生了一起车祸。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2269", word: "excited", phonetic_uk: "ɪkˈsaɪtɪd", phonetic_us: "ɪkˈsaɪtɪd",
+      pos: ["adj"], meaning: "兴奋的；激动的；活跃的", meaning_short: "兴奋的",
+      root: "excite（使兴奋）+ -ed 形容词后缀", derivatives: ["exciting 形容词，令人兴奋的","excitement 名词，兴奋"],
+      examples: [{"en":"The children were excited about the trip.","cn":"孩子们对这次旅行很兴奋。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2280", word: "careful", phonetic_uk: "ˈkeəfl", phonetic_us: "ˈkerfl",
+      pos: ["adj"], meaning: "小心的；仔细的；细致的", meaning_short: "小心的",
+      root: "care（小心）+ -ful 形容词后缀", derivatives: ["carefully 副词，小心地","carefulness 名词，仔细"],
+      examples: [{"en":"Be careful when crossing the road.","cn":"过马路时要小心。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2291", word: "sympathetic", phonetic_uk: "ˌsɪmpəˈθetɪk", phonetic_us: "ˌsɪmpəˈθetɪk",
+      pos: ["adj"], meaning: "同情的；赞同的；让人有好感的", meaning_short: "同情的",
+      root: "sym-（共同）+ path（感情）+ -etic 形容词后缀", derivatives: ["sympathetically 副词，同情地","sympathy 名词，同情"],
+      examples: [{"en":"She was sympathetic to his problems.","cn":"她对她的问题表示同情。"}],
+      frequency: 0, difficulty: 3, book_id: "kaoyan"
+    },
+    {
+      id: "w2302", word: "lonely", phonetic_uk: "ˈləʊnli", phonetic_us: "ˈloʊnli",
+      pos: ["adj"], meaning: "孤独的；寂寞的；偏僻的", meaning_short: "孤独的",
+      root: "lone（孤独）+ -ly 形容词后缀", derivatives: ["loneliness 名词，孤独","loner 名词，不合群的人"],
+      examples: [{"en":"He felt lonely in the big city.","cn":"在大城市里他感到孤独。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2313", word: "cooperative", phonetic_uk: "kəʊˈɒpərətɪv", phonetic_us: "koʊˈɑːpərətɪv",
+      pos: ["adj"], meaning: "合作的；配合的；协作的", meaning_short: "合作的",
+      root: "co-（共同）+ operate（操作）+ -ive 形容词后缀", derivatives: ["cooperate 动词，合作","cooperation 名词，合作"],
+      examples: [{"en":"The team was cooperative and finished early.","cn":"团队合作良好，提前完成了。"}],
+      frequency: 0, difficulty: 2, book_id: "kaoyan"
+    },
+    {
+      id: "w2324", word: "independent", phonetic_uk: "ˌɪndɪˈpendənt", phonetic_us: "ˌɪndɪˈpendənt",
+      pos: ["adj"], meaning: "独立的；自主的；不受约束的", meaning_short: "独立的",
+      root: "in-（否定）+ depend（依赖）+ -ent 形容词后缀", derivatives: ["independence 名词，独立","independently 副词，独立地"],
+      examples: [{"en":"She is an independent woman.","cn":"她是个独立的女性。"}],
+      frequency: 0, difficulty: 2, book_id: "kaoyan"
+    },
+    {
+      id: "w2335", word: "high", phonetic_uk: "/haɪ/", phonetic_us: "/haɪ/",
+      pos: ["adj","adv","n"], meaning: "高的；高度的；高处；高高地", meaning_short: "高的",
+      root: "源自古英语 hēah", derivatives: ["height 高度","higher 更高的"],
+      examples: [{"en":"The mountain is very high.","cn":"这座山非常高。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2346", word: "wrong", phonetic_uk: "/rɒŋ/", phonetic_us: "/rɔːŋ/",
+      pos: ["adj","adv","n"], meaning: "错误的；不适当的；错事；错误地", meaning_short: "错误的",
+      root: "源自古诺斯语 rangr", derivatives: ["wrongly 错误地","wrongness 错误"],
+      examples: [{"en":"He gave a wrong answer.","cn":"他给出了错误的答案。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2356", word: "interesting", phonetic_uk: "/ˈɪntrəstɪŋ/", phonetic_us: "/ˈɪntrəstɪŋ/",
+      pos: ["adj"], meaning: "有趣的；引起兴趣的", meaning_short: "有趣的",
+      root: "interest + -ing", derivatives: ["interest 兴趣","interested 感兴趣的"],
+      examples: [{"en":"This book is interesting.","cn":"这本书很有趣。"}],
+      frequency: 0, difficulty: 2, book_id: "kaoyan"
+    },
+    {
+      id: "w2366", word: "weak", phonetic_uk: "/wiːk/", phonetic_us: "/wiːk/",
+      pos: ["adj"], meaning: "虚弱的；无力的；薄弱的", meaning_short: "虚弱的",
+      root: "源自古诺斯语 veikr", derivatives: ["weakness 弱点","weakly 虚弱地"],
+      examples: [{"en":"She felt weak.","cn":"她感到虚弱。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
+      id: "w2376", word: "bright", phonetic_uk: "/braɪt/", phonetic_us: "/braɪt/",
+      pos: ["adj","adv"], meaning: "明亮的；聪明的；鲜艳的；明亮地", meaning_short: "明亮的",
+      root: "源自古英语 beorht", derivatives: ["brightness 明亮","brightly 明亮地"],
+      examples: [{"en":"The sun is bright.","cn":"太阳很明亮。"}],
+      frequency: 0, difficulty: 1, book_id: "kaoyan"
+    },
+    {
       id: "t4003", word: "candidate", phonetic_uk: "/ˈkændɪdət/", phonetic_us: "/ˈkændɪdət/",
       pos: ["n"], meaning: "候选人；应试者", meaning_short: "候选人",
       root: "cand (白，光亮)", derivatives: ["candidacy n. 候选资格"],
@@ -1142,6 +2521,181 @@
       pos: ["n"], meaning: "科学；学科", meaning_short: "科学",
       root: "拉丁语scientia，‘知识’", derivatives: ["scientist 科学家","scientific 科学的"],
       examples: [{"en":"Science is changing the world.","cn":"科学正在改变世界。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2116", word: "ruler", phonetic_uk: "ˈruːlə(r)", phonetic_us: "ˈruːlər",
+      pos: ["n"], meaning: "尺子；统治者", meaning_short: "尺子",
+      root: "rule 统治/测量 + -er。", derivatives: ["ruler of state 国家统治者","ruler measurement 尺子量度"],
+      examples: [{"en":"Use a ruler to draw a line.","cn":"用尺子画直线。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2127", word: "software", phonetic_uk: "/ˈsɒftweə/", phonetic_us: "/ˈsɔːftwer/",
+      pos: ["n"], meaning: "软件", meaning_short: "软件",
+      root: "soft + ware，与 hardware 相对", derivatives: ["hardware n. 硬件","software engineer 软件工程师"],
+      examples: [{"en":"We need to install new software.","cn":"我们需要安装新软件。"}],
+      frequency: 0, difficulty: 2, book_id: "tem4"
+    },
+    {
+      id: "w2138", word: "client", phonetic_uk: "/ˈklaɪənt/", phonetic_us: "/ˈklaɪənt/",
+      pos: ["n"], meaning: "客户；委托人；当事人", meaning_short: "客户",
+      root: "源自拉丁语 cliens “追随者”", derivatives: ["clientele n. 客户群","client-server 客户端-服务器"],
+      examples: [{"en":"Our client approved the proposal.","cn":"我们的客户批准了提案。"}],
+      frequency: 0, difficulty: 2, book_id: "tem4"
+    },
+    {
+      id: "w2149", word: "intelligence", phonetic_uk: "/ɪnˈtelɪdʒəns/", phonetic_us: "/ɪnˈtelɪdʒəns/",
+      pos: ["n"], meaning: "智力；情报；智能", meaning_short: "智力",
+      root: "源自拉丁语 intellegentia “理解”", derivatives: ["intelligent adj. 聪明的","artificial intelligence 人工智能"],
+      examples: [{"en":"Artificial intelligence is advancing.","cn":"人工智能正在进步。"}],
+      frequency: 0, difficulty: 2, book_id: "tem4"
+    },
+    {
+      id: "w2160", word: "ancient", phonetic_uk: "/ˈeɪnʃənt/", phonetic_us: "/ˈeɪnʃənt/",
+      pos: ["adj","n"], meaning: "古代的；古老的；年老的", meaning_short: "古代的、古老",
+      root: "anci-（古老）+ -ent（形容词后缀）", derivatives: ["anciently 在古代","ancientry 古风"],
+      examples: [{"en":"There are many ancient ruins in this country.","cn":"这个国家有许多古代遗迹。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2171", word: "resource", phonetic_uk: "/rɪˈsɔːs/", phonetic_us: "/ˈriːsɔːrs/",
+      pos: ["n"], meaning: "资源；财力；办法", meaning_short: "资源、办法",
+      root: "re-（再）+ source（来源）", derivatives: ["resourceful 足智多谋的","resource-based 基于资源的"],
+      examples: [{"en":"Water is a precious natural resource.","cn":"水是宝贵的自然资源。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2182", word: "freedom", phonetic_uk: "/ˈfriːdəm/", phonetic_us: "/ˈfriːdəm/",
+      pos: ["n"], meaning: "自由；自主；免除", meaning_short: "自由",
+      root: "free（自由）+ -dom（名词后缀）", derivatives: ["free 自由的","freely 自由地"],
+      examples: [{"en":"Freedom of speech is a fundamental right.","cn":"言论自由是一项基本权利。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2193", word: "recycle", phonetic_uk: "/ˌriːˈsaɪkl/", phonetic_us: "/ˌriːˈsaɪkl/",
+      pos: ["v"], meaning: "回收利用；再循环", meaning_short: "回收利用",
+      root: "re-（再次）+ cycle（循环）", derivatives: ["recycling 回收利用","recyclable 可回收的"],
+      examples: [{"en":"Please recycle your plastic bottles.","cn":"请回收利用你的塑料瓶。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2204", word: "greenhouse", phonetic_uk: "/ˈɡriːnhaʊs/", phonetic_us: "/ˈɡriːnhaʊs/",
+      pos: ["n"], meaning: "温室；暖房", meaning_short: "温室",
+      root: "green（绿色）+ house（房子）", derivatives: ["greenhouse effect 温室效应","greenhousing 温室栽培"],
+      examples: [{"en":"The greenhouse effect is caused by gases.","cn":"温室效应由气体引起。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2215", word: "hospital", phonetic_uk: "/ˈhɒspɪtl/", phonetic_us: "/ˈhɑːspɪtl/",
+      pos: ["n"], meaning: "医院", meaning_short: "医院",
+      root: "源自拉丁语 hospes‘客人’；原指接待旅人的场所。", derivatives: ["hospitalize 送医","hospitality 好客"],
+      examples: [{"en":"She works at the city hospital.","cn":"她在市医院工作。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2226", word: "running", phonetic_uk: "/ˈrʌnɪŋ/", phonetic_us: "/ˈrʌnɪŋ/",
+      pos: ["n","v"], meaning: "跑步；奔跑", meaning_short: "跑步",
+      root: "run 的动名词形式。", derivatives: ["runner 跑步者","runway 跑道"],
+      examples: [{"en":"Running in the park is relaxing.","cn":"在公园跑步很放松。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2237", word: "injury", phonetic_uk: "/ˈɪndʒəri/", phonetic_us: "/ˈɪndʒəri/",
+      pos: ["n"], meaning: "伤害；损伤", meaning_short: "伤害",
+      root: "源自拉丁语 injuria‘不公正’，后指身体伤害。", derivatives: ["injured 受伤的","injure 伤害"],
+      examples: [{"en":"He suffered a serious injury.","cn":"他受了重伤。"}],
+      frequency: 0, difficulty: 2, book_id: "tem4"
+    },
+    {
+      id: "w2248", word: "vehicle", phonetic_uk: "/ˈviːɪkl/", phonetic_us: "/ˈviːhɪkl/",
+      pos: ["n"], meaning: "车辆；交通工具", meaning_short: "车辆",
+      root: "源自拉丁语 vehiculum‘运载工具’。", derivatives: ["vehicular 车辆的","electric vehicle 电动车"],
+      examples: [{"en":"This road is for vehicles only.","cn":"这条路只供车辆通行。"}],
+      frequency: 0, difficulty: 2, book_id: "tem4"
+    },
+    {
+      id: "w2259", word: "emergency", phonetic_uk: "/ɪˈmɜːdʒənsi/", phonetic_us: "/ɪˈmɜːrdʒənsi/",
+      pos: ["n"], meaning: "紧急情况；突发事件", meaning_short: "紧急情况",
+      root: "源自拉丁语 emergere‘浮出’+ency。", derivatives: ["emergent 紧急的","emergency room 急诊室"],
+      examples: [{"en":"Call the police in an emergency.","cn":"紧急情况下报警。"}],
+      frequency: 0, difficulty: 2, book_id: "tem4"
+    },
+    {
+      id: "w2270", word: "calm", phonetic_uk: "kɑːm", phonetic_us: "kɑːm",
+      pos: ["adj","v","n"], meaning: "平静的；镇静的；使平静；平静", meaning_short: "平静的",
+      root: "来自希腊语 kauma（热），后转义为宁静", derivatives: ["calmly 副词，平静地","calmness 名词，平静"],
+      examples: [{"en":"Try to stay calm in an emergency.","cn":"紧急情况下尽量保持镇静。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2281", word: "careless", phonetic_uk: "ˈkeələs", phonetic_us: "ˈkerləs",
+      pos: ["adj"], meaning: "粗心的；疏忽的；不关心的", meaning_short: "粗心的",
+      root: "care（小心）+ -less 否定后缀", derivatives: ["carelessly 副词，粗心地","carelessness 名词，粗心"],
+      examples: [{"en":"His careless mistake caused a big accident.","cn":"他的粗心错误导致了大事故。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2292", word: "trustworthy", phonetic_uk: "ˈtrʌstwɜːði", phonetic_us: "ˈtrʌstwɜːrði",
+      pos: ["adj"], meaning: "值得信赖的；可靠的", meaning_short: "可信赖的",
+      root: "trust（信任）+ worthy（值得的）", derivatives: ["trustworthiness 名词，可信赖","trustworthily 副词，可信赖地"],
+      examples: [{"en":"He is a trustworthy leader.","cn":"他是位值得信赖的领导。"}],
+      frequency: 0, difficulty: 2, book_id: "tem4"
+    },
+    {
+      id: "w2303", word: "weird", phonetic_uk: "wɪəd", phonetic_us: "wɪrd",
+      pos: ["adj"], meaning: "奇怪的；古怪的；怪异的", meaning_short: "奇怪的",
+      root: "来自古英语 wyrd（命运），后转义为怪异", derivatives: ["weirdly 副词，奇怪地","weirdness 名词，怪异"],
+      examples: [{"en":"That's a weird sound.","cn":"那是个奇怪的声音。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2314", word: "dependable", phonetic_uk: "dɪˈpendəbl", phonetic_us: "dɪˈpendəbl",
+      pos: ["adj"], meaning: "可靠的；可信赖的；可依赖的", meaning_short: "可靠的",
+      root: "depend（依赖）+ -able 形容词后缀", derivatives: ["dependability 名词，可靠性","dependably 副词，可靠地"],
+      examples: [{"en":"He is a dependable worker.","cn":"他是个可靠的工人。"}],
+      frequency: 0, difficulty: 2, book_id: "tem4"
+    },
+    {
+      id: "w2325", word: "bossy", phonetic_uk: "ˈbɒsi", phonetic_us: "ˈbɔːsi",
+      pos: ["adj"], meaning: "专横的；爱指挥人的；霸道的", meaning_short: "专横的",
+      root: "boss（老板）+ -y 形容词后缀", derivatives: ["bossiness 名词，专横","boss 名词，老板"],
+      examples: [{"en":"She is a bit bossy at work.","cn":"她工作时有点专横。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2336", word: "low", phonetic_uk: "/ləʊ/", phonetic_us: "/loʊ/",
+      pos: ["adj","adv"], meaning: "低的；矮的；低落的；低地", meaning_short: "低的",
+      root: "源自古诺斯语 lágr", derivatives: ["lower 更低的","lowest 最低的"],
+      examples: [{"en":"The price is low.","cn":"价格很低。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2347", word: "true", phonetic_uk: "/truː/", phonetic_us: "/truː/",
+      pos: ["adj","adv"], meaning: "真实的；正确的；忠诚的；真实地", meaning_short: "真实的",
+      root: "源自古英语 trēowe", derivatives: ["truth 真相","truly 真正地"],
+      examples: [{"en":"That is a true story.","cn":"那是一个真实的故事。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2357", word: "boring", phonetic_uk: "/ˈbɔːrɪŋ/", phonetic_us: "/ˈbɔːrɪŋ/",
+      pos: ["adj"], meaning: "无聊的；令人厌烦的", meaning_short: "无聊的",
+      root: "bore + -ing", derivatives: ["bored 感到无聊的","boredom 无聊"],
+      examples: [{"en":"The movie was boring.","cn":"这部电影很无聊。"}],
+      frequency: 0, difficulty: 2, book_id: "tem4"
+    },
+    {
+      id: "w2367", word: "healthy", phonetic_uk: "/ˈhelθi/", phonetic_us: "/ˈhelθi/",
+      pos: ["adj"], meaning: "健康的；有益健康的", meaning_short: "健康的",
+      root: "health + -y", derivatives: ["health 健康","healthily 健康地"],
+      examples: [{"en":"Eating vegetables is healthy.","cn":"吃蔬菜有益健康。"}],
+      frequency: 0, difficulty: 1, book_id: "tem4"
+    },
+    {
+      id: "w2377", word: "dark", phonetic_uk: "/dɑːk/", phonetic_us: "/dɑːrk/",
+      pos: ["adj","n"], meaning: "黑暗的；深色的；暗处", meaning_short: "黑暗的",
+      root: "源自古英语 deorc", derivatives: ["darkness 黑暗","darkly 黑暗地"],
+      examples: [{"en":"The room is dark.","cn":"房间很暗。"}],
       frequency: 0, difficulty: 1, book_id: "tem4"
     },
     {
@@ -1250,6 +2804,181 @@
       frequency: 0, difficulty: 2, book_id: "toefl"
     },
     {
+      id: "w2117", word: "bag", phonetic_uk: "bæɡ", phonetic_us: "bæɡ",
+      pos: ["n","v"], meaning: "包；袋子；捕捉", meaning_short: "包",
+      root: "古英语 bæg，可能源自斯堪的纳维亚语。", derivatives: ["handbag 手提包","schoolbag 书包"],
+      examples: [{"en":"I carry my bag to school.","cn":"我背着书包去上学。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2128", word: "hardware", phonetic_uk: "/ˈhɑːdweə/", phonetic_us: "/ˈhɑːrdwer/",
+      pos: ["n"], meaning: "硬件；五金器具", meaning_short: "硬件",
+      root: "hard + ware", derivatives: ["software n. 软件","hardware store 五金店"],
+      examples: [{"en":"The hardware is outdated.","cn":"硬件过时了。"}],
+      frequency: 0, difficulty: 2, book_id: "toefl"
+    },
+    {
+      id: "w2139", word: "economic", phonetic_uk: "/ˌiːkəˈnɒmɪk/", phonetic_us: "/ˌiːkəˈnɑːmɪk/",
+      pos: ["adj"], meaning: "经济的；经济学的；合算的", meaning_short: "经济的",
+      root: "源自希腊语 oikonomia “家庭管理”", derivatives: ["economy n. 经济","economist n. 经济学家"],
+      examples: [{"en":"Economic growth is slowing.","cn":"经济增长正在放缓。"}],
+      frequency: 0, difficulty: 2, book_id: "toefl"
+    },
+    {
+      id: "w2150", word: "innovation", phonetic_uk: "/ˌɪnəˈveɪʃn/", phonetic_us: "/ˌɪnəˈveɪʃn/",
+      pos: ["n"], meaning: "创新；革新；新方法", meaning_short: "创新",
+      root: "源自拉丁语 innovatio “更新”", derivatives: ["innovate v. 创新","innovative adj. 创新的"],
+      examples: [{"en":"Innovation drives growth.","cn":"创新推动增长。"}],
+      frequency: 0, difficulty: 2, book_id: "toefl"
+    },
+    {
+      id: "w2161", word: "government", phonetic_uk: "/ˈɡʌvənmənt/", phonetic_us: "/ˈɡʌvərnmənt/",
+      pos: ["n"], meaning: "政府；政体；治理", meaning_short: "政府、治理",
+      root: "govern（统治）+ -ment（名词后缀）", derivatives: ["governmental 政府的","govern 统治"],
+      examples: [{"en":"The government is implementing new policies.","cn":"政府正在实施新政策。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2172", word: "energy", phonetic_uk: "/ˈenədʒi/", phonetic_us: "/ˈenərdʒi/",
+      pos: ["n"], meaning: "能量；能源；活力", meaning_short: "能量、活力",
+      root: "en-（在内）+ erg-（工作）+ -y（名词后缀）", derivatives: ["energetic 精力充沛的","energy-efficient 节能的"],
+      examples: [{"en":"Solar energy is clean and renewable.","cn":"太阳能是清洁且可再生的。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2183", word: "peace", phonetic_uk: "/piːs/", phonetic_us: "/piːs/",
+      pos: ["n"], meaning: "和平；安宁；平静", meaning_short: "和平、安宁",
+      root: "pac-（和平）+ -e（词尾）", derivatives: ["peaceful 和平的","peaceably 和平地"],
+      examples: [{"en":"We all long for peace in the world.","cn":"我们都渴望世界和平。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2194", word: "conservation", phonetic_uk: "/ˌkɒnsəˈveɪʃn/", phonetic_us: "/ˌkɑːnsərˈveɪʃn/",
+      pos: ["n"], meaning: "保护；保存；节约", meaning_short: "保护、节约",
+      root: "con-（完全）+ serv-（保持）+ -ation（名词后缀）", derivatives: ["conserve 保护","conservationist 环保主义者"],
+      examples: [{"en":"Wildlife conservation is crucial.","cn":"野生动物保护至关重要。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2205", word: "fossil", phonetic_uk: "/ˈfɒsl/", phonetic_us: "/ˈfɑːsl/",
+      pos: ["n","adj"], meaning: "化石；僵化的；化石的", meaning_short: "化石",
+      root: "foss-（挖掘）+ -il（名词后缀）", derivatives: ["fossilize 使成化石","fossil-fuel 化石燃料"],
+      examples: [{"en":"Burning fossil fuels releases carbon dioxide.","cn":"燃烧化石燃料释放二氧化碳。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2216", word: "doctor", phonetic_uk: "/ˈdɒktə/", phonetic_us: "/ˈdɑːktər/",
+      pos: ["n","v"], meaning: "医生；博士；医治", meaning_short: "医生",
+      root: "源自拉丁语 docere‘教学’，指‘有学问的人’。", derivatives: ["doctorate 博士学位","doctoring 行医"],
+      examples: [{"en":"You should see a doctor.","cn":"你应该去看医生。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2227", word: "travel", phonetic_uk: "/ˈtrævl/", phonetic_us: "/ˈtrævl/",
+      pos: ["v","n"], meaning: "旅行；行进", meaning_short: "旅行",
+      root: "源自法语 travailler‘劳动’，旧时旅行辛苦。", derivatives: ["traveler 旅行者","traveling 旅行（现在分词）"],
+      examples: [{"en":"They plan to travel around the world.","cn":"他们计划环游世界。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2238", word: "vaccine", phonetic_uk: "/ˈvæksiːn/", phonetic_us: "/vækˈsiːn/",
+      pos: ["n"], meaning: "疫苗", meaning_short: "疫苗",
+      root: "源自拉丁语 vacca‘奶牛’，最初用牛痘疫苗。", derivatives: ["vaccination 接种疫苗","vaccinate 给…接种疫苗"],
+      examples: [{"en":"The new vaccine is effective.","cn":"新疫苗很有效。"}],
+      frequency: 0, difficulty: 2, book_id: "toefl"
+    },
+    {
+      id: "w2249", word: "fuel", phonetic_uk: "/ˈfjuːəl/", phonetic_us: "/ˈfjuːəl/",
+      pos: ["n","v"], meaning: "燃料；加油", meaning_short: "燃料",
+      root: "源自古法语 feuaille‘柴火’，与法语 feu（火）相关。", derivatives: ["fuel tank 燃料箱","refuel 补充燃料"],
+      examples: [{"en":"The car needs more fuel.","cn":"这辆车需要更多燃料。"}],
+      frequency: 0, difficulty: 2, book_id: "toefl"
+    },
+    {
+      id: "w2260", word: "volunteer", phonetic_uk: "/ˌvɒlənˈtɪə/", phonetic_us: "/ˌvɑːlənˈtɪr/",
+      pos: ["n","v"], meaning: "志愿者；自愿做", meaning_short: "志愿者",
+      root: "源自拉丁语 voluntas‘意志’，自愿者。", derivatives: ["voluntary 自愿的","volunteering 志愿服务"],
+      examples: [{"en":"He volunteered to help the sick.","cn":"他自愿帮助病人。"}],
+      frequency: 0, difficulty: 2, book_id: "toefl"
+    },
+    {
+      id: "w2271", word: "nervous", phonetic_uk: "ˈnɜːvəs", phonetic_us: "ˈnɜːrvəs",
+      pos: ["adj"], meaning: "紧张的；神经质的；焦虑的", meaning_short: "紧张的",
+      root: "来自拉丁语 nervus（神经），-ous 形容词后缀", derivatives: ["nervously 副词，紧张地","nervousness 名词，紧张"],
+      examples: [{"en":"She felt nervous before the interview.","cn":"面试前她感到紧张。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2282", word: "generous", phonetic_uk: "ˈdʒenərəs", phonetic_us: "ˈdʒenərəs",
+      pos: ["adj"], meaning: "慷慨的；大方的；丰富的", meaning_short: "慷慨的",
+      root: "来自拉丁语 generosus（出身高贵的）", derivatives: ["generosity 名词，慷慨","generously 副词，慷慨地"],
+      examples: [{"en":"He is generous with his money.","cn":"他花钱很大方。"}],
+      frequency: 0, difficulty: 2, book_id: "toefl"
+    },
+    {
+      id: "w2293", word: "outgoing", phonetic_uk: "ˌaʊtˈɡəʊɪŋ", phonetic_us: "ˌaʊtˈɡoʊɪŋ",
+      pos: ["adj"], meaning: "外向的；开朗的；即将离任的", meaning_short: "外向的",
+      root: "out（向外）+ going（去）", derivatives: ["outgoingness 名词，外向","outgo 动词，超出"],
+      examples: [{"en":"Her outgoing personality makes her popular.","cn":"她外向的性格使她受欢迎。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2304", word: "funny", phonetic_uk: "ˈfʌni", phonetic_us: "ˈfʌni",
+      pos: ["adj"], meaning: "有趣的；滑稽的；爱开玩笑的", meaning_short: "有趣的",
+      root: "fun（乐趣）+ -ny 形容词后缀", derivatives: ["funnily 副词，滑稽地","funniness 名词，滑稽"],
+      examples: [{"en":"He told a funny joke.","cn":"他讲了个有趣的笑话。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2315", word: "considerate", phonetic_uk: "kənˈsɪdərət", phonetic_us: "kənˈsɪdərət",
+      pos: ["adj"], meaning: "体贴的；考虑周到的；为他人着想的", meaning_short: "体贴的",
+      root: "consider（考虑）+ -ate 形容词后缀", derivatives: ["considerately 副词，体贴地","consideration 名词，考虑"],
+      examples: [{"en":"It was very considerate of you to call.","cn":"你打电话来真是考虑周到。"}],
+      frequency: 0, difficulty: 2, book_id: "toefl"
+    },
+    {
+      id: "w2326", word: "charming", phonetic_uk: "ˈtʃɑːmɪŋ", phonetic_us: "ˈtʃɑːrmɪŋ",
+      pos: ["adj"], meaning: "迷人的；有魅力的；令人喜欢的", meaning_short: "迷人的",
+      root: "charm（魅力）+ -ing 形容词后缀", derivatives: ["charm 名词/动词，魅力/迷住","charmingly 副词，迷人地"],
+      examples: [{"en":"He gave her a charming smile.","cn":"他给了她一个迷人的微笑。"}],
+      frequency: 0, difficulty: 2, book_id: "toefl"
+    },
+    {
+      id: "w2337", word: "fast", phonetic_uk: "/fɑːst/", phonetic_us: "/fæst/",
+      pos: ["adj","adv"], meaning: "快的；迅速的；牢固的；快速地", meaning_short: "快的",
+      root: "源自古英语 fæst", derivatives: ["faster 更快的","fastest 最快的"],
+      examples: [{"en":"He runs fast.","cn":"他跑得很快。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2348", word: "false", phonetic_uk: "/fɔːls/", phonetic_us: "/fɔːls/",
+      pos: ["adj"], meaning: "虚假的；错误的；伪造的", meaning_short: "虚假的",
+      root: "源自拉丁语 falsus", derivatives: ["falsely 虚假地","falsehood 谎言"],
+      examples: [{"en":"He gave a false name.","cn":"他报了一个假名字。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2358", word: "easygoing", phonetic_uk: "/ˌiːziˈɡəʊɪŋ/", phonetic_us: "/ˌiːziˈɡoʊɪŋ/",
+      pos: ["adj"], meaning: "随和的；悠闲的；不慌不忙的", meaning_short: "随和的",
+      root: "easy + going", derivatives: ["easygoingness 随和","easy goers 随和的人"],
+      examples: [{"en":"He is an easygoing person.","cn":"他是一个随和的人。"}],
+      frequency: 0, difficulty: 3, book_id: "toefl"
+    },
+    {
+      id: "w2368", word: "sick", phonetic_uk: "/sɪk/", phonetic_us: "/sɪk/",
+      pos: ["adj","n"], meaning: "生病的；恶心的；厌倦的", meaning_short: "生病的",
+      root: "源自古英语 sēoc", derivatives: ["sickness 疾病","sickly 多病的"],
+      examples: [{"en":"I am sick today.","cn":"我今天病了。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
+      id: "w2378", word: "trade", phonetic_uk: "treɪd", phonetic_us: "treɪd",
+      pos: ["n","v"], meaning: "贸易；交易；行业；进行交易", meaning_short: "贸易",
+      root: "源自古英语 trad（道路）", derivatives: ["trader 商人","trading 贸易"],
+      examples: [{"en":"International trade has increased.","cn":"国际贸易增加了。"}],
+      frequency: 0, difficulty: 1, book_id: "toefl"
+    },
+    {
       id: "w2011", word: "orange", phonetic_uk: "ˈɒrɪndʒ", phonetic_us: "ˈɔːrɪndʒ",
       pos: ["n","adj"], meaning: "橙子；橙色的", meaning_short: "橙子",
       root: "源自梵语 naranga", derivatives: ["oranges 橙子（复数）","orangeade 橙汁饮料"],
@@ -1317,6 +3046,181 @@
       pos: ["n"], meaning: "历史；历史学；来历", meaning_short: "历史",
       root: "希腊语historia，‘探究、故事’", derivatives: ["historical 历史的","historian 历史学家"],
       examples: [{"en":"We study history at school.","cn":"我们在学校学习历史。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2118", word: "friend", phonetic_uk: "frend", phonetic_us: "frend",
+      pos: ["n","v"], meaning: "朋友；友人", meaning_short: "朋友",
+      root: "古英语 freond，意为爱者。", derivatives: ["friendly 友好的","friendship 友谊"],
+      examples: [{"en":"She is my best friend.","cn":"她是我最好的朋友。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2129", word: "internet", phonetic_uk: "/ˈɪntənet/", phonetic_us: "/ˈɪntərnet/",
+      pos: ["n"], meaning: "互联网；因特网", meaning_short: "互联网",
+      root: "international network 的缩写", derivatives: ["intranet n. 内网","internet access 互联网接入"],
+      examples: [{"en":"The internet connects people worldwide.","cn":"互联网连接了世界各地的人们。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2140", word: "budget", phonetic_uk: "/ˈbʌdʒɪt/", phonetic_us: "/ˈbʌdʒɪt/",
+      pos: ["n","v"], meaning: "预算；安排预算", meaning_short: "预算",
+      root: "源自法语 bougette “小袋子”", derivatives: ["budgetary adj. 预算的","budgeting n. 编制预算"],
+      examples: [{"en":"We have a limited budget.","cn":"我们预算有限。"}],
+      frequency: 0, difficulty: 2, book_id: "zhongkao"
+    },
+    {
+      id: "w2151", word: "startup", phonetic_uk: "/ˈstɑːtʌp/", phonetic_us: "/ˈstɑːrtʌp/",
+      pos: ["n"], meaning: "初创公司；启动", meaning_short: "初创公司",
+      root: "由 start + up 构成", derivatives: ["startup culture 创业文化","startup company 创业公司"],
+      examples: [{"en":"The startup raised millions.","cn":"这家初创公司筹集了数百万。"}],
+      frequency: 0, difficulty: 2, book_id: "zhongkao"
+    },
+    {
+      id: "w2162", word: "politics", phonetic_uk: "/ˈpɒlətɪks/", phonetic_us: "/ˈpɑːlətɪks/",
+      pos: ["n"], meaning: "政治；政治学；政见", meaning_short: "政治、政见",
+      root: "polit-（城市、公民）+ -ics（学科后缀）", derivatives: ["political 政治的","politician 政治家"],
+      examples: [{"en":"She is interested in international politics.","cn":"她对国际政治感兴趣。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2173", word: "sustain", phonetic_uk: "/səˈsteɪn/", phonetic_us: "/səˈsteɪn/",
+      pos: ["v"], meaning: "维持；支撑；供养", meaning_short: "维持、支撑",
+      root: "sus-（在下）+ tain-（保持）", derivatives: ["sustainable 可持续的","sustainability 可持续性"],
+      examples: [{"en":"We need to sustain the environment for future generations.","cn":"我们需要为子孙后代维持环境。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2184", word: "conflict", phonetic_uk: "/ˈkɒnflɪkt/", phonetic_us: "/ˈkɑːnflɪkt/",
+      pos: ["n","v"], meaning: "冲突；矛盾；斗争", meaning_short: "冲突、矛盾",
+      root: "con-（一起）+ flict-（打击）", derivatives: ["conflicting 矛盾的","conflictual 冲突的"],
+      examples: [{"en":"The conflict between the two nations lasted decades.","cn":"两国之间的冲突持续了数十年。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2195", word: "wildlife", phonetic_uk: "/ˈwaɪldlaɪf/", phonetic_us: "/ˈwaɪldlaɪf/",
+      pos: ["n"], meaning: "野生动物；野生动植物", meaning_short: "野生动物",
+      root: "wild（野生的）+ life（生命）", derivatives: ["wild 野生的","lifespan 寿命"],
+      examples: [{"en":"The national park protects wildlife.","cn":"国家公园保护野生动物。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2206", word: "species", phonetic_uk: "/ˈspiːʃiːz/", phonetic_us: "/ˈspiːʃiːz/",
+      pos: ["n"], meaning: "物种；种类", meaning_short: "物种",
+      root: "speci-（种类）+ -es（复数后缀）", derivatives: ["speciate 物种形成","speciation 物种形成"],
+      examples: [{"en":"Many species are threatened by habitat loss.","cn":"许多物种受到栖息地丧失的威胁。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2217", word: "nurse", phonetic_uk: "/nɜːs/", phonetic_us: "/nɜːrs/",
+      pos: ["n","v"], meaning: "护士；看护", meaning_short: "护士",
+      root: "源自拉丁语 nutricius‘喂养’，原指照料婴儿的人。", derivatives: ["nursing 护理","nursery 托儿所"],
+      examples: [{"en":"The nurse checked my temperature.","cn":"护士量了我的体温。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2228", word: "trip", phonetic_uk: "/trɪp/", phonetic_us: "/trɪp/",
+      pos: ["n","v"], meaning: "旅行；绊倒", meaning_short: "旅行；绊倒",
+      root: "源自古荷兰语 trippen‘踏、跳’。", derivatives: ["tripper 远足者","tripping 绊倒的"],
+      examples: [{"en":"We had a wonderful trip to France.","cn":"我们去法国旅行很愉快。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2239", word: "cough", phonetic_uk: "/kɒf/", phonetic_us: "/kɔːf/",
+      pos: ["n","v"], meaning: "咳嗽", meaning_short: "咳嗽",
+      root: "拟声词，模仿咳嗽声音。", derivatives: ["coughing 咳嗽声","cough syrup 止咳糖浆"],
+      examples: [{"en":"She has a bad cough.","cn":"她咳嗽得厉害。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2250", word: "helmet", phonetic_uk: "/ˈhelmɪt/", phonetic_us: "/ˈhelmɪt/",
+      pos: ["n"], meaning: "头盔", meaning_short: "头盔",
+      root: "源自古法语 heaume，源自日耳曼语‘保护’。", derivatives: ["helmeted 戴头盔的","safety helmet 安全帽"],
+      examples: [{"en":"Wear a helmet when riding a bike.","cn":"骑自行车时戴头盔。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2261", word: "paddling", phonetic_uk: "/ˈpædlɪŋ/", phonetic_us: "/ˈpædlɪŋ/",
+      pos: ["n","v"], meaning: "划桨；涉水", meaning_short: "划桨",
+      root: "paddle（桨）的动名词形式。", derivatives: ["paddle 桨","canoe paddle 独木舟桨"],
+      examples: [{"en":"Paddling in the lake is fun.","cn":"在湖上划桨很有趣。"}],
+      frequency: 0, difficulty: 2, book_id: "zhongkao"
+    },
+    {
+      id: "w2272", word: "proud", phonetic_uk: "praʊd", phonetic_us: "praʊd",
+      pos: ["adj"], meaning: "自豪的；骄傲的；自尊的", meaning_short: "自豪的",
+      root: "来自古英语 prud（勇敢的）", derivatives: ["pride 名词，骄傲","proudly 副词，自豪地"],
+      examples: [{"en":"Her parents were proud of her success.","cn":"她的父母为她的成功感到自豪。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2283", word: "selfish", phonetic_uk: "ˈselfɪʃ", phonetic_us: "ˈselfɪʃ",
+      pos: ["adj"], meaning: "自私的；利己的", meaning_short: "自私的",
+      root: "self（自己）+ -ish 形容词后缀", derivatives: ["selfishly 副词，自私地","selfishness 名词，自私"],
+      examples: [{"en":"Don't be selfish; share your toys.","cn":"别自私，分享你的玩具。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2294", word: "introverted", phonetic_uk: "ˈɪntrəvɜːtɪd", phonetic_us: "ˈɪntrəvɜːrtɪd",
+      pos: ["adj"], meaning: "内向的；不喜欢社交的", meaning_short: "内向的",
+      root: "intro（向内）+ vert（转）+ -ed 形容词后缀", derivatives: ["introvert 名词，内向的人","introversion 名词，内向性"],
+      examples: [{"en":"He is introverted and prefers to be alone.","cn":"他很内向，喜欢独自待着。"}],
+      frequency: 0, difficulty: 2, book_id: "zhongkao"
+    },
+    {
+      id: "w2305", word: "serious", phonetic_uk: "ˈsɪəriəs", phonetic_us: "ˈsɪriəs",
+      pos: ["adj"], meaning: "严肃的；认真的；严重的", meaning_short: "严肃的",
+      root: "来自拉丁语 serius（严肃的）", derivatives: ["seriously 副词，严肃地","seriousness 名词，严肃"],
+      examples: [{"en":"This is a serious problem.","cn":"这是个严重的问题。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2316", word: "diplomatic", phonetic_uk: "ˌdɪpləˈmætɪk", phonetic_us: "ˌdɪpləˈmætɪk",
+      pos: ["adj"], meaning: "外交的；有策略的；圆滑的", meaning_short: "圆滑的",
+      root: "来自拉丁语 diploma（公文），-tic 形容词后缀", derivatives: ["diplomacy 名词，外交","diplomat 名词，外交官"],
+      examples: [{"en":"She gave a diplomatic answer to avoid conflict.","cn":"她给了个圆滑的答复以避免冲突。"}],
+      frequency: 0, difficulty: 3, book_id: "zhongkao"
+    },
+    {
+      id: "w2327", word: "good", phonetic_uk: "/ɡʊd/", phonetic_us: "/ɡʊd/",
+      pos: ["adj","n"], meaning: "好的；优质的；擅长的；好处", meaning_short: "好的",
+      root: "源自古英语 gōd", derivatives: ["goodness 善良；美德","better 更好的"],
+      examples: [{"en":"She is a good teacher.","cn":"她是一位好老师。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2338", word: "slow", phonetic_uk: "/sləʊ/", phonetic_us: "/sloʊ/",
+      pos: ["adj","adv","v"], meaning: "慢的；迟钝的；缓慢地；放慢", meaning_short: "慢的",
+      root: "源自古英语 slāw", derivatives: ["slowly 缓慢地","slower 更慢的"],
+      examples: [{"en":"The train is slow.","cn":"火车很慢。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2349", word: "beautiful", phonetic_uk: "/ˈbjuːtɪfl/", phonetic_us: "/ˈbjuːtɪfl/",
+      pos: ["adj"], meaning: "美丽的；漂亮的；出色的", meaning_short: "美丽的",
+      root: "由 beauty + -ful 构成", derivatives: ["beauty 美","beautifully 美丽地"],
+      examples: [{"en":"She has a beautiful smile.","cn":"她有一个美丽的微笑。"}],
+      frequency: 0, difficulty: 2, book_id: "zhongkao"
+    },
+    {
+      id: "w2359", word: "cruel", phonetic_uk: "/ˈkruːəl/", phonetic_us: "/ˈkruːəl/",
+      pos: ["adj"], meaning: "残酷的；残忍的；无情的", meaning_short: "残酷的",
+      root: "源自拉丁语 crudelis", derivatives: ["cruelty 残酷","cruelly 残酷地"],
+      examples: [{"en":"The king was cruel.","cn":"国王很残暴。"}],
+      frequency: 0, difficulty: 2, book_id: "zhongkao"
+    },
+    {
+      id: "w2369", word: "tired", phonetic_uk: "/ˈtaɪəd/", phonetic_us: "/ˈtaɪərd/",
+      pos: ["adj"], meaning: "疲倦的；厌倦的", meaning_short: "疲倦的",
+      root: "tire + -ed", derivatives: ["tire 使疲倦","tiring 令人疲倦的"],
+      examples: [{"en":"He is tired after work.","cn":"他下班后很累。"}],
+      frequency: 0, difficulty: 1, book_id: "zhongkao"
+    },
+    {
+      id: "w2379", word: "tax", phonetic_uk: "tæks", phonetic_us: "tæks",
+      pos: ["n","v"], meaning: "税；税额；对…征税", meaning_short: "税",
+      root: "源自拉丁语 taxare（评估）", derivatives: ["taxation 征税","taxpayer 纳税人"],
+      examples: [{"en":"The government increased taxes.","cn":"政府增加了税收。"}],
       frequency: 0, difficulty: 1, book_id: "zhongkao"
     },
     {

@@ -274,3 +274,12 @@ VALUES
 
 
 
+
+### 2026-12-10 扩充词库至每本词书 40 词
+
+本次由 `backend/tools/wzh_gen_more_words.js` 调用大模型生成并写入 272 个单词，
+使 11 本词书各达到 40 词、库内单词总数达到 440 个。
+
+- 完整 SQL 见 `backend/wzh_wb_seed_more.sql`（含 14 条多行 INSERT 与验收查询）；
+- 新机器重建顺序：`wzh_wb_schema.sql` → `wzh_wb_seed.sql` → `wzh_wb_seed_extra.sql` → `wzh_wb_seed_more.sql`；
+- 本次未新增表或修改表结构。
