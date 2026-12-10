@@ -8,10 +8,40 @@
 (function (wzh_win, wzh_doc) {
   'use strict';
 
+  /* 接口不可用（未启动 backend / 无数据库）时的兜底词书与单词，保证词书页始终有内容 */
+  var wzh_ap_backup_book = {
+    id: 'cet4',
+    name: '刘晓艳 英语四级你还在背单词吗',
+    total_words: 2637
+  };
+  var wzh_ap_backup_words = [
+    'unify', 'bargain', 'universal', 'universe', 'barrier', 'domestic',
+    'event', 'margin', 'frontier', 'embassy', 'bare', 'embarrassment',
+    'abandon', 'absolute', 'academic', 'access', 'account', 'accurate',
+    'achieve', 'adapt', 'adequate', 'adjust', 'admire', 'adopt'
+  ].map(function (wzh_word, wzh_index) {
+    return {
+      id: 'backup-' + (wzh_index + 1),
+      word: wzh_word,
+      book_id: wzh_ap_backup_book.id,
+      meaning_short: ''
+    };
+  });
+
+  /**
+   * 功能名称：兜底词书数据
+   * 功能简介：返回内置的演示词书与单词，并带 demo 标记，
+   *           供接口为空或请求失败时继续渲染列表。
+   */
+  function wzh_ap_backup() {
+    return { book: wzh_ap_backup_book, words: wzh_ap_backup_words, all: wzh_ap_backup_words, demo: true };
+  }
+
   /**
    * 功能名称：读取当前词书
    * 功能简介：并行读取词书与单词，优先取学习计划里的词书，
-   *           返回 { book, words }，words 只保留该书单词。
+   *           返回 { book, words }，words 只保留该书单词；
+   *           接口为空或失败时退回内置演示数据。
    */
   function wzh_ap_current_book() {
     return Promise.all([wzh_win.wzh_st_load_books(), wzh_win.wzh_st_load_words()]).then(function (wzh_res) {
@@ -23,10 +53,15 @@
         if (wzh_plan && String(wzh_item.id) === String(wzh_plan.bookId)) wzh_book = wzh_item;
       });
       if (!wzh_book && wzh_books.length) wzh_book = wzh_books[0];
+      if (!wzh_book) return wzh_ap_backup();
       var wzh_words = wzh_all.filter(function (wzh_word) {
-        return !wzh_book || String(wzh_word.book_id) === String(wzh_book.id);
+        return String(wzh_word.book_id) === String(wzh_book.id);
       });
-      return { book: wzh_book, words: wzh_words, all: wzh_all };
+      if (!wzh_words.length) return wzh_ap_backup();
+      return { book: wzh_book, words: wzh_words, all: wzh_all, demo: false };
+    }, function (wzh_err) {
+      console.error('[词书] 接口读取失败，使用内置演示词书', wzh_err);
+      return wzh_ap_backup();
     });
   }
 
@@ -116,10 +151,8 @@
     wzh_ap_current_book().then(function (wzh_res) {
       wzh_data = wzh_res;
       var wzh_book = wzh_res.book;
-      if (wzh_book) {
-        wzh_doc.getElementById('wzh_book_name').textContent = wzh_book.name || '词书';
-        wzh_count.textContent = (Number(wzh_book.total_words) || wzh_res.words.length) + '词';
-      }
+      wzh_doc.getElementById('wzh_book_name').textContent = wzh_book.name || '词书';
+      wzh_count.textContent = (Number(wzh_book.total_words) || wzh_res.words.length) + '词';
       wzh_unit.textContent = '第一单元 ' + wzh_res.words.length + '词';
       wzh_paint();
     }).catch(function (wzh_err) {
@@ -140,7 +173,13 @@
 
     wzh_rows.addEventListener('click', function (wzh_event) {
       var wzh_btn = wzh_event.target.closest('[data-wzh-id]');
-      if (wzh_btn) location.href = 'detail.html?id=' + encodeURIComponent(wzh_btn.getAttribute('data-wzh-id'));
+      if (!wzh_btn) return;
+      // 内置演示单词没有详情接口，点击只给出说明，避免跳到报错页
+      if (wzh_data && wzh_data.demo) {
+        wzh_win.wzh_wb_toast('演示单词，启动 backend 后可查看详情', 'info');
+        return;
+      }
+      location.href = 'detail.html?id=' + encodeURIComponent(wzh_btn.getAttribute('data-wzh-id'));
     });
 
     wzh_bind_sheets();
