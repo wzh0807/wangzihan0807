@@ -13,7 +13,7 @@
 <title>不背学堂 · 词蓝单词</title>
 <link rel="icon" href="images/icons/wb-book.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210i">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210k">
 </head>
 <body class="wzh_body wzh_xuetang_screen">
 
@@ -69,27 +69,27 @@
     <a class="wzh_xt_card" href="cet6.html">
       <b>六级听力 阶梯训练</b>
       <span>轻松练真题</span>
-      <i class="wzh_xt_badge wzh_xt_badge_lilac"><b class="wzh_xt_badge_num">6</b></i>
+      <img class="wzh_xt_thumb" src="images/media/study-headphones.jpg" alt="">
     </a>
     <a class="wzh_xt_card" href="#" data-wzh-soon="四级听力 阶梯训练">
       <b>四级听力 阶梯训练</b>
       <span>轻松练真题</span>
-      <i class="wzh_xt_badge wzh_xt_badge_green"><b class="wzh_xt_badge_num">4</b></i>
+      <img class="wzh_xt_thumb" src="images/media/study-books.jpg" alt="">
     </a>
     <a class="wzh_xt_card" href="#" data-wzh-soon="考研写作炼句">
       <b>考研写作炼句</b>
       <span>快速炼制高分金句</span>
-      <i class="wzh_xt_badge"><svg viewBox="0 0 24 24" fill="none" stroke="#b4793d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19 2-5 9-9 3 3-9 9z"/><path d="m14 6 3 3"/></svg></i>
+      <img class="wzh_xt_thumb" src="images/media/study-writing.jpg" alt="">
     </a>
     <a class="wzh_xt_card" href="#" data-wzh-soon="小野解词">
       <b>小野解词</b>
       <span>词根词缀，图记单词</span>
-      <i class="wzh_xt_badge wzh_xt_badge_green"><svg viewBox="0 0 24 24" fill="none" stroke="#3f8f57" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="3.4"/><path d="M5.5 19c1-3.2 3.5-4.6 6.5-4.6s5.5 1.4 6.5 4.6"/></svg></i>
+      <img class="wzh_xt_thumb" src="images/media/study-library.jpg" alt="">
     </a>
     <a class="wzh_xt_card" href="#" data-wzh-soon="口语达人">
       <b>口语达人</b>
       <span>地道口语特训课</span>
-      <i class="wzh_xt_badge"><svg viewBox="0 0 24 24" fill="none" stroke="#b4793d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="4" width="6" height="10" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg></i>
+      <img class="wzh_xt_thumb" src="images/media/study-mic.jpg" alt="">
     </a>
   </div>
 
@@ -107,6 +107,25 @@
   <div class="wzh_xt_section">
     <h2>玩转不背</h2>
   </div>
+
+  <!-- 玩转不背：一段自制短视频 + 两张免费配图，均可点击或播放 -->
+  <div class="wzh_xt_play">
+    <div class="wzh_xt_media">
+      <video class="wzh_xt_video" id="wzh_xt_video" src="videos/wzh-xuetang.mp4"
+             poster="images/media/study-books.jpg" muted loop playsinline preload="metadata"></video>
+      <button class="wzh_xt_playbtn" id="wzh_xt_playbtn" type="button" aria-label="播放或暂停视频"></button>
+      <span class="wzh_xt_vtime">00:09</span>
+      <b>不背的一天</b>
+    </div>
+    <a class="wzh_xt_media" href="about.html">
+      <img src="images/media/study-desk.jpg" alt="">
+      <b>碎片时间怎么学</b>
+    </a>
+    <a class="wzh_xt_media" href="about.html">
+      <img src="images/media/study-headphones.jpg" alt="">
+      <b>耳机里的磨耳朵</b>
+    </a>
+  </div>
 </div>
 
 <script src="js/wzh_wb_common.js?v=20261210f"></script>
@@ -122,6 +141,29 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-wzh-soon]'), funct
     window.wzh_wb_toast(wzh_link.getAttribute('data-wzh-soon') + ' 课程详情暂未开放', 'info');
   });
 });
+
+/**
+ * 功能名称：玩转不背视频播放
+ * 功能简介：点击播放按钮或视频本身切换播放/暂停，并同步按钮的播放态样式。
+ */
+(function () {
+  var wzh_video = document.getElementById('wzh_xt_video');
+  var wzh_btn = document.getElementById('wzh_xt_playbtn');
+  if (!wzh_video || !wzh_btn) return;
+
+  function wzh_toggle() {
+    if (wzh_video.paused) {
+      wzh_video.play();
+      wzh_btn.classList.add('wzh_xt_playing');
+    } else {
+      wzh_video.pause();
+      wzh_btn.classList.remove('wzh_xt_playing');
+    }
+  }
+
+  wzh_btn.addEventListener('click', wzh_toggle);
+  wzh_video.addEventListener('click', wzh_toggle);
+})();
 </script>
 </body>
 </html>

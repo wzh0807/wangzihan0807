@@ -66,6 +66,30 @@ body.wzh_home_screen {
     #cfc8e6 72%, #b9c4e8 88%, #a9bae4 100%);
   overflow: hidden;
 }
+/* 背景照片：Unsplash 免费素材，模糊后作为氛围层，前面仍是自制摩天轮线稿 */
+.wzh_home_photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .65;
+  filter: blur(1.5px) saturate(.98) brightness(1.06);
+  transform: scale(1.06);
+}
+.wzh_home_scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg,
+    rgba(240, 196, 210, .46) 0%, rgba(238, 195, 211, .33) 40%,
+    rgba(207, 200, 230, .36) 72%, rgba(169, 186, 228, .42) 100%);
+}
+.wzh_home_photo { z-index: 0; }
+.wzh_home_ferris { z-index: 2; }
+.wzh_home_haze { z-index: 3; }
+.wzh_home_flake { z-index: 4; }
 /* 摩天轮插画：由脚本绘制，只做几何线稿 */
 .wzh_home_ferris {
   position: absolute;
@@ -2089,4 +2113,155 @@ body.wzh_cet_screen {
   font-size: 16px;
   font-weight: 500;
   letter-spacing: .5px;
+}
+
+/* ---------- 6. 图片与视频素材 ----------
+   图片来自 Unsplash（Unsplash License，可免费使用），
+   课程短视频由本地图片用 ffmpeg 合成，均为自制/免费素材。 */
+.wzh_xt_thumb {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, .85);
+  filter: brightness(1.05);
+  box-shadow: 0 2px 8px rgba(70, 50, 60, .12);
+}
+.wzh_xt_play {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 14px 6px;
+  scrollbar-width: none;
+}
+.wzh_xt_play::-webkit-scrollbar { display: none; }
+.wzh_xt_media {
+  position: relative;
+  flex: 0 0 190px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(60, 50, 70, .06);
+}
+.wzh_xt_media video,
+.wzh_xt_media img {
+  display: block;
+  width: 100%;
+  height: 104px;
+  object-fit: cover;
+  background: #eee;
+}
+.wzh_xt_media b {
+  display: block;
+  padding: 7px 9px 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #3a343a;
+}
+.wzh_xt_playbtn {
+  position: absolute;
+  left: 50%;
+  top: 52px;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, .88);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+  transition: opacity .2s;
+}
+.wzh_xt_playbtn::after {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  margin: 0 auto;
+  border-left: 11px solid #4a3f46;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  transform: translateX(2px);
+}
+.wzh_xt_playbtn.wzh_xt_playing { opacity: 0; pointer-events: none; }
+.wzh_xt_vtime {
+  position: absolute;
+  right: 7px;
+  bottom: 37px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .34);
+  color: #fff;
+  font-size: 9.5px;
+}
+/* 快速上手三卡改为图片封面 */
+.wzh_xt_quick_card { color: #fff; background-size: cover; background-position: center; text-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.wzh_xt_quick_card:nth-child(1) {
+  background-image: linear-gradient(180deg, rgba(24, 28, 46, .10), rgba(24, 28, 46, .52)), url('../images/media/study-writing.jpg');
+}
+.wzh_xt_quick_card:nth-child(2) {
+  background-image: linear-gradient(180deg, rgba(46, 24, 34, .10), rgba(46, 24, 34, .52)), url('../images/media/study-desk.jpg');
+}
+.wzh_xt_quick_card:nth-child(3) {
+  background-image: linear-gradient(180deg, rgba(40, 30, 20, .10), rgba(40, 30, 20, .52)), url('../images/media/study-library.jpg');
+}
+
+/* 详情页与词书页配图 */
+.wzh_promo_photo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 100%;
+  height: 360px;
+  object-fit: cover;
+  opacity: .18;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+.wzh_promo_hero, .wzh_promo_panel, .wzh_promo_marks { position: relative; z-index: 1; }
+.wzh_cet_photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .22;
+  pointer-events: none;
+}
+.wzh_cet_art > span { position: relative; z-index: 1; }
+.wzh_book_banner {
+  position: relative;
+  margin: 2px 14px 8px;
+  height: 92px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.wzh_book_banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wzh_book_banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 20, 30, 0) 35%, rgba(20, 20, 30, .55) 100%);
+}
+.wzh_book_banner span {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  z-index: 1;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
 }
