@@ -12,6 +12,8 @@
   var wzh_mem_K_MASTERED = 'wzh_study_mastered';
   var wzh_mem_K_NOTES = 'wzh_study_notes';
   var wzh_mem_K_BOOKS = 'wzh_study_custom_books';
+  var wzh_mem_K_SENTENCES = 'wzh_study_sentences';
+  var wzh_mem_K_SEED = 'wzh_study_demo_seed';
 
   /**
    * 功能名称：读取本地 JSON
@@ -157,6 +159,17 @@
     return wzh_item ? wzh_item.text : '';
   }
 
+  /* ---------- 句库 ---------- */
+
+  /**
+   * 功能名称：读取句库
+   * 功能简介：返回 [{ word, en, cn, at }]，没有数据时返回空数组。
+   */
+  function wzh_mem_sentences_get() {
+    var wzh_list = wzh_mem_read(wzh_mem_K_SENTENCES, []);
+    return Array.isArray(wzh_list) ? wzh_list : [];
+  }
+
   /* ---------- 自定义词书 ---------- */
 
   /**
@@ -262,6 +275,94 @@
     return wzh_result;
   }
 
+  /**
+   * 功能名称：写入演示记忆数据
+   * 功能简介：首次打开且生词本、单词本、笔记、句库均为空时写入一组演示数据，
+   *           避免「我的内容」出现 0；只执行一次，之后增删不受影响。
+   */
+  function wzh_mem_seed_demo() {
+    if (wzh_mem_read(wzh_mem_K_SEED, false)) return;
+
+    /**
+     * 功能名称：偏移日期
+     * 功能简介：返回今天往前 n 天的 YYYY-MM-DD，用于演示笔记与句子的分组。
+     */
+    function wzh_mem_day(wzh_offset) {
+      var wzh_date = new Date();
+      wzh_date.setDate(wzh_date.getDate() - wzh_offset);
+      return wzh_date.getFullYear() + '-' +
+        (wzh_date.getMonth() + 1 < 10 ? '0' : '') + (wzh_date.getMonth() + 1) + '-' +
+        (wzh_date.getDate() < 10 ? '0' : '') + wzh_date.getDate();
+    }
+
+    var wzh_today = wzh_mem_day(0);
+
+    // 生词本：6 个演示单词
+    if (!Object.keys(wzh_mem_wordbook_get()).length) {
+      wzh_mem_write(wzh_mem_K_WORDBOOK, {
+        'backup-1': { word: 'unify', meaning: '统一', at: wzh_today },
+        'backup-2': { word: 'bargain', meaning: '便宜货', at: wzh_today },
+        'backup-3': { word: 'universal', meaning: '普遍的', at: wzh_today },
+        'backup-5': { word: 'barrier', meaning: '障碍', at: wzh_mem_day(1) },
+        'backup-12': { word: 'abandon', meaning: '放弃', at: wzh_mem_day(2) },
+        'backup-19': { word: 'adapt', meaning: '适应', at: wzh_mem_day(2) }
+      });
+    }
+
+    // 自建单词本：1 本，内置 8 个单词
+    if (!wzh_mem_books_get().length) {
+      wzh_mem_write(wzh_mem_K_BOOKS, [{
+        id: 'custom_demo_1',
+        name: '四级高频词',
+        createdAt: wzh_today,
+        words: [
+          { id: 'backup-1', word: 'unify', meaning: '统一' },
+          { id: 'backup-2', word: 'bargain', meaning: '便宜货' },
+          { id: 'backup-3', word: 'universal', meaning: '普遍的' },
+          { id: 'backup-4', word: 'universe', meaning: '宇宙' },
+          { id: 'backup-5', word: 'barrier', meaning: '障碍' },
+          { id: 'backup-6', word: 'domestic', meaning: '国内的' },
+          { id: 'backup-7', word: 'event', meaning: '事件' },
+          { id: 'backup-8', word: 'margin', meaning: '边缘' }
+        ]
+      }]);
+    }
+
+    // 笔记：3 条，分三天展示
+    if (!Object.keys(wzh_mem_notes_get()).length) {
+      wzh_mem_write(wzh_mem_K_NOTES, {
+        'backup-2': {
+          word: 'bargain',
+          text: 'n. 便宜货；协议；讨价还价\n例：This coat is a real bargain. 这件外套真是便宜货。',
+          at: wzh_today
+        },
+        'backup-1': {
+          word: 'unify',
+          text: 'v. 统一；使成一体\n词根：uni（一）+ -fy（使…）→ 使成为一体',
+          at: wzh_mem_day(1)
+        },
+        'backup-5': {
+          word: 'barrier',
+          text: 'n. 障碍；屏障\n搭配：language barrier 语言障碍',
+          at: wzh_mem_day(2)
+        }
+      });
+    }
+
+    // 句库：3 条例句
+    if (!wzh_mem_sentences_get().length) {
+      wzh_mem_write(wzh_mem_K_SENTENCES, [
+        { word: 'bargain', en: 'This coat is a real bargain.', cn: '这件外套真是便宜货。', at: wzh_today },
+        { word: 'unify', en: 'The new leader promised to unify the party.', cn: '新领袖承诺统一全党。', at: wzh_mem_day(1) },
+        { word: 'barrier', en: 'Language can be a barrier to communication.', cn: '语言可能成为沟通障碍。', at: wzh_mem_day(2) }
+      ]);
+    }
+
+    wzh_mem_write(wzh_mem_K_SEED, true);
+  }
+
+  wzh_mem_seed_demo();
+
   wzh_win.wzh_mem_wordbook_get = wzh_mem_wordbook_get;
   wzh_win.wzh_mem_wordbook_add = wzh_mem_wordbook_add;
   wzh_win.wzh_mem_wordbook_remove = wzh_mem_wordbook_remove;
@@ -272,6 +373,7 @@
   wzh_win.wzh_mem_notes_get = wzh_mem_notes_get;
   wzh_win.wzh_mem_notes_save = wzh_mem_notes_save;
   wzh_win.wzh_mem_note_get = wzh_mem_note_get;
+  wzh_win.wzh_mem_sentences_get = wzh_mem_sentences_get;
   wzh_win.wzh_mem_books_get = wzh_mem_books_get;
   wzh_win.wzh_mem_book_create = wzh_mem_book_create;
   wzh_win.wzh_mem_book_remove = wzh_mem_book_remove;

@@ -13,7 +13,7 @@
 <title>我的内容 · 词蓝单词</title>
 <link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210h">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210i">
 </head>
 <body class="wzh_body wzh_content_screen">
 
@@ -98,7 +98,7 @@
     <button class="wzh_group_row" id="wzh_content_sentences" type="button" style="width:100%">
       <span class="wzh_group_icon wzh_icon_blue"><img src="images/icons/wb-stack.svg" alt=""></span>
       <span class="wzh_group_text">句库</span>
-      <span class="wzh_group_value">0 句</span>
+      <span class="wzh_group_value" id="wzh_content_sentences_count">0 句</span>
       <span class="wzh_group_arrow">›</span>
     </button>
     <button class="wzh_group_row" id="wzh_content_notes_row" type="button" style="width:100%">
@@ -117,7 +117,7 @@
       <button class="wzh_notes_btn" id="wzh_notes_close" type="button" aria-label="返回我的内容">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg>
       </button>
-      <div class="wzh_notes_title"><span>我的内容</span>笔记</div>
+      <div class="wzh_notes_title"><span>我的内容</span><b id="wzh_notes_title_text">笔记</b></div>
       <button class="wzh_notes_btn" type="button" aria-label="搜索">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.2"/><path d="m15.8 15.8 4 4"/></svg>
       </button>
@@ -130,9 +130,9 @@
 </div>
 
 <script src="js/wzh_wb_common.js?v=20261210f"></script>
-<script src="js/wzh_word_memory.js?v=20261210f"></script>
+<script src="js/wzh_word_memory.js?v=20261210i"></script>
 <script src="js/wzh_study.js?v=20261210i"></script>
-<script src="js/wzh_app_pages.js?v=20261210h"></script>
+<script src="js/wzh_app_pages.js?v=20261210i"></script>
 <script>
 /**
  * 功能名称：我的内容数量渲染
@@ -182,13 +182,8 @@
     console.error('[我的内容] 词书读取失败', wzh_err);
   });
 
-  // 句库暂未接入数据，点击时提示
-  var wzh_sentence_btn = document.getElementById('wzh_content_sentences');
-  if (wzh_sentence_btn) {
-    wzh_sentence_btn.addEventListener('click', function () {
-      window.wzh_wb_toast('句库暂无内容', 'info');
-    });
-  }
+  // 句库数量来自本地句库数据
+  wzh_fill('wzh_content_sentences_count', window.wzh_mem_sentences_get().length + ' 句');
 })();
 </script>
 </body>

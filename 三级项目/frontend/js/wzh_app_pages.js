@@ -474,50 +474,87 @@
   }
 
   /* ============================================================
-     五、我的内容 · 笔记滑层
+     五、我的内容 · 笔记 / 句库滑层
      ============================================================ */
   /**
-   * 功能名称：笔记滑层初始化
-   * 功能简介：点击「笔记」行时滑出白卡，按日期分组展示本地笔记；
+   * 功能名称：笔记与句库滑层初始化
+   * 功能简介：点击「笔记」「句库」行时滑出白卡，按日期分组展示本地内容；
    *           关闭按钮或点击遮罩返回我的内容。
    */
   function wzh_ap_init_notes() {
     var wzh_mask = wzh_doc.getElementById('wzh_notes_mask');
-    var wzh_row = wzh_doc.getElementById('wzh_content_notes_row');
+    var wzh_notes_row = wzh_doc.getElementById('wzh_content_notes_row');
+    var wzh_sentence_row = wzh_doc.getElementById('wzh_content_sentences');
     var wzh_body = wzh_doc.getElementById('wzh_notes_body');
-    if (!wzh_mask || !wzh_row || !wzh_body) return;
+    var wzh_title = wzh_doc.getElementById('wzh_notes_title_text');
+    if (!wzh_mask || !wzh_notes_row || !wzh_body) return;
 
     /**
-     * 功能名称：渲染笔记
-     * 功能简介：把笔记按日期倒序分组，输出日期标题与单词、内容。
+     * 功能名称：按日期分组渲染
+     * 功能简介：把条目按 at 倒序分组，输出「M月D日 N条」标题与条目 HTML，
+     *           条目 HTML 由传入的 mapper 生成。
      */
-    function wzh_paint() {
-      var wzh_notes = wzh_win.wzh_mem_notes_get();
-      var wzh_ids = Object.keys(wzh_notes);
-      if (!wzh_ids.length) {
-        wzh_body.innerHTML = '<div class="wzh_notes_empty">暂无笔记</div>';
-        return;
-      }
+    function wzh_render(wzh_items, wzh_unit, wzh_mapper) {
       var wzh_groups = {};
-      wzh_ids.forEach(function (wzh_id) {
-        var wzh_item = wzh_notes[wzh_id];
+      wzh_items.forEach(function (wzh_item) {
         var wzh_day = String(wzh_item.at || '');
         if (!wzh_groups[wzh_day]) wzh_groups[wzh_day] = [];
         wzh_groups[wzh_day].push(wzh_item);
       });
-      wzh_body.innerHTML = Object.keys(wzh_groups).sort().reverse().map(function (wzh_day) {
-        var wzh_items = wzh_groups[wzh_day].map(function (wzh_item) {
-          return '<div class="wzh_notes_item"><b>' + wzh_ap_esc(wzh_item.word) + '</b>' +
-            '<p>' + wzh_ap_esc(wzh_item.text) + '</p></div>';
-        }).join('');
-        return '<div class="wzh_notes_date">' + wzh_ap_date_text(wzh_day) + ' ' + wzh_groups[wzh_day].length + '条</div>' + wzh_items;
+      var wzh_days = Object.keys(wzh_groups).sort().reverse();
+      if (!wzh_days.length) {
+        wzh_body.innerHTML = '<div class="wzh_notes_empty">暂无内容</div>';
+        return;
+      }
+      wzh_body.innerHTML = wzh_days.map(function (wzh_day) {
+        var wzh_html = wzh_groups[wzh_day].map(wzh_mapper).join('');
+        return '<div class="wzh_notes_date">' + wzh_ap_date_text(wzh_day) + ' ' +
+          wzh_groups[wzh_day].length + wzh_unit + '</div>' + wzh_html;
       }).join('');
     }
 
-    wzh_row.addEventListener('click', function () {
-      wzh_paint();
+    /**
+     * 功能名称：渲染笔记
+     * 功能简介：读取本地笔记并按日期分组展示单词与笔记正文。
+     */
+    function wzh_paint_notes() {
+      var wzh_notes = wzh_win.wzh_mem_notes_get();
+      var wzh_items = Object.keys(wzh_notes).map(function (wzh_id) {
+        return wzh_notes[wzh_id];
+      });
+      wzh_render(wzh_items, '条', function (wzh_item) {
+        return '<div class="wzh_notes_item"><b>' + wzh_ap_esc(wzh_item.word) + '</b>' +
+          '<p>' + wzh_ap_esc(wzh_item.text) + '</p></div>';
+      });
+    }
+
+    /**
+     * 功能名称：渲染句库
+     * 功能简介：读取本地句库并按日期分组展示英文例句与中文翻译。
+     */
+    function wzh_paint_sentences() {
+      var wzh_items = wzh_win.wzh_mem_sentences_get();
+      wzh_render(wzh_items, '句', function (wzh_item) {
+        return '<div class="wzh_notes_item"><b>' + wzh_ap_esc(wzh_item.word) + '</b>' +
+          '<p>' + wzh_ap_esc(wzh_item.en) + '<br>' + wzh_ap_esc(wzh_item.cn) + '</p></div>';
+      });
+    }
+
+    /**
+     * 功能名称：打开滑层
+     * 功能简介：按 mode 切换标题与内容，并移除隐藏类。
+     */
+    function wzh_open(wzh_mode) {
+      if (wzh_title) wzh_title.textContent = wzh_mode === 'sentence' ? '句库' : '笔记';
+      if (wzh_mode === 'sentence') wzh_paint_sentences();
+      else wzh_paint_notes();
       wzh_mask.classList.remove('wzh_st_hidden');
-    });
+    }
+
+    wzh_notes_row.addEventListener('click', function () { wzh_open('note'); });
+    if (wzh_sentence_row) {
+      wzh_sentence_row.addEventListener('click', function () { wzh_open('sentence'); });
+    }
 
     wzh_mask.addEventListener('click', function (wzh_event) {
       if (wzh_event.target === wzh_mask || wzh_event.target.closest('#wzh_notes_close')) {

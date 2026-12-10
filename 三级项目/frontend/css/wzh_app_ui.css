@@ -1782,6 +1782,7 @@ body.wzh_today_screen { background: #f4f3f6; }
 .wzh_notes_btn svg { width: 20px; height: 20px; }
 .wzh_notes_title { text-align: center; font-size: 15px; font-weight: 500; color: #2b2430; }
 .wzh_notes_title span { font-size: 12px; font-weight: 400; color: #b3adb4; margin-right: 8px; }
+.wzh_notes_title b { font-weight: 500; }
 .wzh_notes_body { flex: 1; overflow-y: auto; padding: 4px 18px 30px; }
 .wzh_notes_date { font-size: 11.5px; color: #a8a29c; margin: 16px 0 10px; }
 .wzh_notes_item { margin-bottom: 18px; }
