@@ -182,6 +182,8 @@
       '<div class="wzh_detail_actions">' +
       '<button id="wzh_detail_fav" class="wzh_btn wzh_btn_soft" type="button">' +
       '<img class="wzh_icon" src="images/icons/wb-star.svg" alt="">收藏</button>' +
+      '<button id="wzh_detail_wordbook" class="wzh_btn wzh_btn_ghost" type="button">加入生词本</button>' +
+      '<button id="wzh_detail_mastered" class="wzh_btn wzh_btn_ghost" type="button">标记已掌握</button>' +
       '<button id="wzh_detail_ai" class="wzh_btn wzh_btn_primary" type="button">' +
       '<img class="wzh_icon" src="images/icons/wb-word.svg" alt="">AI 讲解</button>' +
       '</div>' +
@@ -208,6 +210,15 @@
       '<section class="wzh_info_card wzh_reveal wzh_reveal_d3">' +
       '<div class="wzh_info_head"><img class="wzh_icon" src="images/icons/wb-search.svg" alt="">例句</div>' +
       wzh_example_html +
+      '</section>' +
+
+      '<section class="wzh_info_card wzh_reveal">' +
+      '<div class="wzh_info_head"><img class="wzh_icon" src="images/icons/wb-word.svg" alt="">我的笔记</div>' +
+      '<textarea id="wzh_detail_note" class="wzh_input" rows="3" placeholder="记录记忆法、易错点、搭配用法…" style="width:100%;resize:vertical"></textarea>' +
+      '<div class="wzh_note_foot">' +
+      '<span id="wzh_detail_note_tip" class="wzh_info_text">笔记只保存在本机</span>' +
+      '<button id="wzh_detail_note_save" class="wzh_btn wzh_btn_soft wzh_btn_sm" type="button">保存笔记</button>' +
+      '</div>' +
       '</section>' +
 
       '<section class="wzh_info_card wzh_reveal">' +
@@ -361,6 +372,15 @@
     if (wzh_fav) wzh_fav.addEventListener('click', wzh_toggle_favorite);
     if (wzh_ai) wzh_ai.addEventListener('click', wzh_ai_explain);
 
+    // 生词本 / 已掌握 / 本地笔记
+    var wzh_wordbook_btn = wzh_by_id('wzh_detail_wordbook');
+    var wzh_mastered_btn = wzh_by_id('wzh_detail_mastered');
+    var wzh_note_btn = wzh_by_id('wzh_detail_note_save');
+    if (wzh_wordbook_btn) wzh_wordbook_btn.addEventListener('click', wzh_toggle_wordbook);
+    if (wzh_mastered_btn) wzh_mastered_btn.addEventListener('click', wzh_toggle_mastered);
+    if (wzh_note_btn) wzh_note_btn.addEventListener('click', wzh_save_note);
+    wzh_paint_memory();
+
     // 音标旁的发音按钮：按 data-wzh-speak 选择英音或美音
     Array.prototype.forEach.call(wzh_doc.querySelectorAll('[data-wzh-speak]'), function (wzh_btn) {
       wzh_btn.addEventListener('click', function () {
@@ -368,6 +388,75 @@
         wzh_wb_speak(wzh_state.wzh_word.word, wzh_btn.getAttribute('data-wzh-speak'));
       });
     });
+  }
+
+  /**
+   * 功能名称：切换生词本
+   * 功能简介：当前单词未在生词本时加入，已在则移出，并刷新按钮文字与提示。
+   */
+  function wzh_toggle_wordbook() {
+    if (!wzh_state.wzh_word) return;
+    var wzh_id = wzh_state.wzh_word.id;
+    if (wzh_mem_wordbook_has(wzh_id)) {
+      wzh_mem_wordbook_remove(wzh_id);
+      wzh_wb_toast('已移出生词本', 'info');
+    } else {
+      wzh_mem_wordbook_add(wzh_state.wzh_word);
+      wzh_wb_toast('已加入生词本，可在「我的 → 生词本」查看', 'success');
+    }
+    wzh_paint_memory();
+  }
+
+  /**
+   * 功能名称：切换已掌握
+   * 功能简介：标记后该单词不再出现在学习与复习队列；再次点击取消标记。
+   */
+  function wzh_toggle_mastered() {
+    if (!wzh_state.wzh_word) return;
+    var wzh_on = wzh_mem_mastered_toggle(wzh_state.wzh_word.id);
+    wzh_wb_toast(wzh_on ? '已标记为掌握，不再安排复习' : '已取消掌握标记', wzh_on ? 'success' : 'info');
+    wzh_paint_memory();
+  }
+
+  /**
+   * 功能名称：保存单词笔记
+   * 功能简介：把文本框内容写入本地笔记；内容为空时删除该词笔记，并提示结果。
+   */
+  function wzh_save_note() {
+    if (!wzh_state.wzh_word) return;
+    var wzh_area = wzh_by_id('wzh_detail_note');
+    wzh_mem_notes_save(wzh_state.wzh_word.id, wzh_state.wzh_word.word, wzh_area ? wzh_area.value : '');
+    var wzh_tip = wzh_by_id('wzh_detail_note_tip');
+    if (wzh_tip) wzh_tip.textContent = '笔记已保存 · ' + new Date().toISOString().slice(0, 10);
+    wzh_wb_toast('笔记已保存', 'success');
+  }
+
+  /**
+   * 功能名称：刷新记忆状态
+   * 功能简介：根据生词本、已掌握与笔记数据更新按钮文字、配色和笔记输入框内容。
+   */
+  function wzh_paint_memory() {
+    var wzh_word = wzh_state.wzh_word;
+    if (!wzh_word) return;
+    var wzh_wordbook_btn = wzh_by_id('wzh_detail_wordbook');
+    var wzh_mastered_btn = wzh_by_id('wzh_detail_mastered');
+    var wzh_note = wzh_by_id('wzh_detail_note');
+    var wzh_in_book = wzh_mem_wordbook_has(wzh_word.id);
+    var wzh_mastered = wzh_mem_mastered_is(wzh_word.id);
+
+    if (wzh_wordbook_btn) {
+      wzh_wordbook_btn.textContent = wzh_in_book ? '已在生词本' : '加入生词本';
+      wzh_wordbook_btn.classList.toggle('wzh_btn_soft', wzh_in_book);
+      wzh_wordbook_btn.classList.toggle('wzh_btn_ghost', !wzh_in_book);
+    }
+    if (wzh_mastered_btn) {
+      wzh_mastered_btn.textContent = wzh_mastered ? '已掌握' : '标记已掌握';
+      wzh_mastered_btn.classList.toggle('wzh_btn_soft', wzh_mastered);
+      wzh_mastered_btn.classList.toggle('wzh_btn_ghost', !wzh_mastered);
+    }
+    if (wzh_note) {
+      wzh_note.value = wzh_mem_note_get(wzh_word.id);
+    }
   }
 
   /**

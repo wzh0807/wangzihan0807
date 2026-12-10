@@ -367,7 +367,10 @@
   function wzh_st_load_words() {
     if (wzh_st_ALL_WORDS) return Promise.resolve(wzh_st_ALL_WORDS);
     return wzh_wb_get('/words/study', {}).then(function (wzh_data) {
-      wzh_st_ALL_WORDS = Array.isArray(wzh_data) ? wzh_data : ((wzh_data && wzh_data.list) || []);
+      var wzh_api_words = Array.isArray(wzh_data) ? wzh_data : ((wzh_data && wzh_data.list) || []);
+      // 合并用户自建词书里的单词，让自定义词书也能进入学习队列
+      var wzh_custom = typeof wzh_win.wzh_mem_custom_words === 'function' ? wzh_win.wzh_mem_custom_words() : [];
+      wzh_st_ALL_WORDS = wzh_api_words.concat(wzh_custom);
       return wzh_st_ALL_WORDS;
     });
   }
@@ -379,7 +382,18 @@
   function wzh_st_load_books() {
     if (wzh_st_ALL_BOOKS) return Promise.resolve(wzh_st_ALL_BOOKS);
     return wzh_wb_get('/books', {}).then(function (wzh_data) {
-      wzh_st_ALL_BOOKS = Array.isArray(wzh_data) ? wzh_data : [];
+      var wzh_api_books = Array.isArray(wzh_data) ? wzh_data : [];
+      // 追加本地自建词书，便于在学习计划里直接选择
+      var wzh_custom = typeof wzh_win.wzh_mem_books_get === 'function' ? wzh_win.wzh_mem_books_get() : [];
+      wzh_custom.forEach(function (wzh_book) {
+        wzh_api_books.push({
+          id: wzh_book.id,
+          name: wzh_book.name,
+          description: '我的自定义词书',
+          total_words: (wzh_book.words || []).length
+        });
+      });
+      wzh_st_ALL_BOOKS = wzh_api_books;
       return wzh_st_ALL_BOOKS;
     });
   }
@@ -391,6 +405,7 @@
    */
   function wzh_st_build_queue(wzh_words, wzh_plan) {
     var wzh_records = wzh_st_records_get();
+    var wzh_mastered = wzh_win.wzh_mem_mastered_get ? wzh_win.wzh_mem_mastered_get() : {};
     var wzh_by_id = {};
     wzh_words.forEach(function (wzh_word) { wzh_by_id[String(wzh_word.id)] = wzh_word; });
 
@@ -398,6 +413,8 @@
     var wzh_due = [];
     Object.keys(wzh_records).forEach(function (wzh_id) {
       var wzh_rec = wzh_records[wzh_id];
+      // 已掌握的单词不再进入复习队列
+      if (wzh_mastered[wzh_id]) return;
       if (String(wzh_rec.due || '') <= wzh_today && wzh_by_id[wzh_id]) {
         wzh_due.push(wzh_by_id[wzh_id]);
       }
@@ -407,7 +424,8 @@
     var wzh_stats = wzh_st_today_stats();
     var wzh_remain = Math.max(0, wzh_plan.newPerDay - wzh_stats.new);
     var wzh_new = wzh_words.filter(function (wzh_word) {
-      return String(wzh_word.book_id) === String(wzh_plan.bookId) && !wzh_records[String(wzh_word.id)];
+      return String(wzh_word.book_id) === String(wzh_plan.bookId) &&
+        !wzh_records[String(wzh_word.id)] && !wzh_mastered[String(wzh_word.id)];
     }).slice(0, wzh_remain);
 
     var wzh_list = wzh_due.map(function (wzh_word) {
@@ -911,12 +929,14 @@
       var wzh_books = wzh_res[1] || [];
       var wzh_plan = wzh_st_plan_get() || { bookId: '', newPerDay: 20, reviewLimit: 60 };
       var wzh_records = wzh_st_records_get();
+      var wzh_mastered = wzh_win.wzh_mem_mastered_get ? wzh_win.wzh_mem_mastered_get() : {};
       var wzh_today = wzh_st_today();
       var wzh_by_id = {};
       wzh_words.forEach(function (wzh_word) { wzh_by_id[String(wzh_word.id)] = wzh_word; });
 
       var wzh_due = [];
       Object.keys(wzh_records).forEach(function (wzh_id) {
+        if (wzh_mastered[wzh_id]) return;
         if (String(wzh_records[wzh_id].due || '') <= wzh_today && wzh_by_id[wzh_id]) {
           wzh_due.push({ wzh_word: wzh_by_id[wzh_id], wzh_mode: 'review' });
         }
@@ -988,20 +1008,20 @@
       wzh_shuffled[wzh_j] = wzh_tmp;
     }
     var wzh_picked = wzh_shuffled.slice(0, 10);
-    var wzh_types = ['en2cn', 'cn2en', 'spell', 'listen'];
+    var wzh_types = ['en2cn', 'cn2en', 'spell', 'listen', 'listen2cn'];
 
     return wzh_picked.map(function (wzh_word, wzh_idx) {
       var wzh_type = wzh_types[wzh_idx % wzh_types.length];
       var wzh_options = [];
-      if (wzh_type === 'en2cn' || wzh_type === 'cn2en') {
-        wzh_options = [wzh_type === 'en2cn' ? wzh_word.meaning_short : wzh_word.word];
+      if (wzh_type === 'en2cn' || wzh_type === 'cn2en' || wzh_type === 'listen2cn') {
+        wzh_options = [wzh_type === 'cn2en' ? wzh_word.word : wzh_word.meaning_short];
         var wzh_others = wzh_words.filter(function (wzh_item) {
           return String(wzh_item.id) !== String(wzh_word.id) && wzh_item.meaning_short;
         });
         for (var wzh_k = 0; wzh_k < 3; wzh_k++) {
           var wzh_rand = wzh_others[Math.floor(Math.random() * wzh_others.length)];
           if (!wzh_rand) break;
-          var wzh_text = wzh_type === 'en2cn' ? wzh_rand.meaning_short : wzh_rand.word;
+          var wzh_text = wzh_type === 'cn2en' ? wzh_rand.word : wzh_rand.meaning_short;
           if (wzh_options.indexOf(wzh_text) === -1) wzh_options.push(wzh_text);
         }
         for (var wzh_m = wzh_options.length - 1; wzh_m > 0; wzh_m--) {
@@ -1053,7 +1073,10 @@
     }
 
     var wzh_word = wzh_item.wzh_word;
-    var wzh_type_label = wzh_item.wzh_type === 'en2cn' ? '英译中' : (wzh_item.wzh_type === 'cn2en' ? '中译英' : (wzh_item.wzh_type === 'listen' ? '听写' : '拼写'));
+    var wzh_type_label = wzh_item.wzh_type === 'en2cn' ? '英译中' :
+      (wzh_item.wzh_type === 'cn2en' ? '中译英' :
+        (wzh_item.wzh_type === 'listen' ? '听写' :
+          (wzh_item.wzh_type === 'listen2cn' ? '听音辨意' : '拼写')));
     var wzh_body = '';
 
     if (wzh_item.wzh_type === 'en2cn') {
@@ -1062,6 +1085,10 @@
     } else if (wzh_item.wzh_type === 'cn2en') {
       wzh_body = '<div class="wzh_st_question_meaning">' + wzh_wb_escape(wzh_word.meaning_short) + '</div>' +
         '<div class="wzh_st_question_sub">选择对应的英文单词</div>';
+    } else if (wzh_item.wzh_type === 'listen2cn') {
+      wzh_body = '<button class="wzh_st_listen_btn" id="wzh_st_listen_btn" type="button" aria-label="播放发音">' +
+        '<img src="images/icons/wzh-sound.svg" alt=""></button>' +
+        '<div class="wzh_st_question_sub">听发音，选择正确的中文释义</div>';
     } else if (wzh_item.wzh_type === 'listen') {
       wzh_body = '<button class="wzh_st_listen_btn" id="wzh_st_listen_btn" type="button" aria-label="播放发音">' +
         '<img src="images/icons/wzh-sound.svg" alt=""></button>' +
@@ -1106,6 +1133,8 @@
       // 听写题：进入即朗读单词，并提供重播按钮
       if (wzh_item.wzh_type === 'listen') {
         wzh_st_speak(wzh_word.word, null);
+      }
+      if (wzh_item.wzh_type === 'listen' || wzh_item.wzh_type === 'listen2cn') {
         var wzh_listen_btn = wzh_st_by_id('wzh_st_listen_btn');
         if (wzh_listen_btn) {
           wzh_listen_btn.addEventListener('click', function () {
@@ -1126,6 +1155,17 @@
         if (!wzh_btn || wzh_st_quiz_state.wzh_answered) return;
         wzh_st_answer_choice(wzh_btn);
       });
+
+      // 听音辨意：进入题目即播放发音，可点击按钮重播
+      if (wzh_item.wzh_type === 'listen2cn') {
+        wzh_st_speak(wzh_word.word, null);
+        var wzh_listen2_btn = wzh_st_by_id('wzh_st_listen_btn');
+        if (wzh_listen2_btn) {
+          wzh_listen2_btn.addEventListener('click', function () {
+            wzh_st_speak(wzh_word.word, null);
+          });
+        }
+      }
     }
   }
 
@@ -1139,7 +1179,9 @@
     wzh_state.wzh_answered = true;
 
     var wzh_item = wzh_state.wzh_questions[wzh_state.wzh_index];
-    var wzh_correct_text = wzh_item.wzh_type === 'en2cn' ? wzh_item.wzh_word.meaning_short : wzh_item.wzh_word.word;
+    var wzh_correct_text = (wzh_item.wzh_type === 'en2cn' || wzh_item.wzh_type === 'listen2cn')
+      ? wzh_item.wzh_word.meaning_short
+      : wzh_item.wzh_word.word;
     var wzh_picked = wzh_btn.getAttribute('data-wzh-option');
     var wzh_right = wzh_picked === wzh_correct_text;
     if (wzh_right) wzh_state.wzh_right += 1;

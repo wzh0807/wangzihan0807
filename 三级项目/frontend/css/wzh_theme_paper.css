@@ -215,7 +215,17 @@ body.wzh_body {
 }
 .wzh_detail_speak:active { transform: scale(.92); border-color: var(--wzh_accent); }
 
-/* ---------- 11. 夜间阅读主题 ---------- */
+/* ---------- 11. 详情页操作区与笔记 ---------- */
+.wzh_detail_actions { flex-wrap: wrap; }
+.wzh_note_foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* ---------- 12. 夜间阅读主题 ---------- */
 body.wzh_theme_night {
   --wzh_bg: #14120f;
   --wzh_bg_soft: #1d1a15;
