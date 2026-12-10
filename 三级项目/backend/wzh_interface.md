@@ -614,3 +614,85 @@
 { "code": -1, "msg": "不能删除当前登录的账号", "data": null }
 ```
 
+
+# 词汇扩充接口（2026-12-10）
+
+写入接口统一挂在 `/api/admin/wb` 下，需要管理员 token；查询接口公开。返回均为 `{ code, msg, data }`，`code = 0` 表示成功，`code = -1` 表示失败。
+
+## GET /api/wb/vocab
+
+分页查询词汇。
+
+| 参数 | 必填 | 说明 |
+| --- | --- | --- |
+| `kw` | 否 | 单词或释义关键词 |
+| `book_id` | 否 | 词书 id |
+| `category_id` | 否 | 分类 id |
+| `unit` | 否 | 单元名称 |
+| `difficulty` | 否 | 难度 1~5 |
+| `tag` | 否 | 标签，精确匹配 |
+| `page` / `size` | 否 | 页码与每页数量，size 最大 100 |
+
+响应 `data`：`{ total, page, size, list }`。
+
+## GET /api/wb/vocab/:id
+
+按 id 查询单个词汇，不存在时 `code = -1`。
+
+## POST /api/admin/wb/vocab
+
+新增一条词汇。
+
+```json
+{
+  "word": "unify",
+  "book_id": "cet4",
+  "category_id": "cet",
+  "unit": "第一单元",
+  "pos": ["v."],
+  "phonetic_uk": "/ˈjuːnɪfaɪ/",
+  "meaning": "统一；使成一体",
+  "meaning_short": "统一",
+  "root": "uni（一）+ -fy（使…）",
+  "examples": [{ "en": "They agreed to unify the rules.", "cn": "他们同意统一规则。" }],
+  "difficulty": 2,
+  "tags": ["四级", "高频"]
+}
+```
+
+必填：`word`、`book_id`、`meaning`；`difficulty` 取 1~5；同一词书内重复词返回 `code = -1` 且 `data.duplicated = true`。
+
+## PUT /api/admin/wb/vocab/:id
+
+局部更新，只传需要改的字段；合并现有记录后重新校验，重名规则同上。
+
+## DELETE /api/admin/wb/vocab/:id
+
+删除词汇，不存在时 `code = -1`。
+
+## POST /api/admin/wb/vocab/import
+
+批量导入，单次最多 500 条，请求体为数组或 `{ "items": [...] }`。
+
+```json
+{
+  "items": [
+    { "word": "bargain", "book_id": "cet4", "meaning": "便宜货", "difficulty": 2, "tags": ["四级"] },
+    { "word": "barrier", "book_id": "cet4", "meaning": "障碍", "difficulty": 2 }
+  ]
+}
+```
+
+处理规则：
+
+1. 先整体校验，任意一条非法则整批拒绝、一条也不写入；
+2. 批次内重复与数据库中已存在的词自动跳过，计入 `duplicated`；
+3. 全部写入在一个事务中完成，异常自动回滚，保证原子性。
+
+响应 `data` 示例：
+
+```json
+{ "total": 2, "inserted": 1, "duplicated": [{ "index": 1, "word": "bargain", "reason": "数据库中已存在" }], "errors": [] }
+```
+
+导入到已有词书后，新词会直接出现在 `/api/wb/words/study`、`/api/wb/words/list` 等学习与练习接口中，无需额外同步。

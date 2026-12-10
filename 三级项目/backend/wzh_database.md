@@ -283,3 +283,33 @@ VALUES
 - 完整 SQL 见 `backend/wzh_wb_seed_more.sql`（含 14 条多行 INSERT 与验收查询）；
 - 新机器重建顺序：`wzh_wb_schema.sql` → `wzh_wb_seed.sql` → `wzh_wb_seed_extra.sql` → `wzh_wb_seed_more.sql`；
 - 本次未新增表或修改表结构。
+
+## 2026-12-10 21:35 · 词汇扩充模块表结构升级
+
+在原有 `wzh_wb_word` 上补充词汇扩充所需字段，并建立防重与检索索引；已有环境执行 `wzh_vocab_schema.sql` 一次即可，全新环境直接执行 `wzh_wb_schema.sql`。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `category_id` | VARCHAR(32) | 分类，对应 `wzh_wb_category.id` |
+| `unit` | VARCHAR(64) | 单元，如「第一单元」 |
+| `tags` | VARCHAR(255) | 分类标签，逗号分隔，最多 10 个 |
+| `difficulty` | TINYINT | 难度 1~5 |
+| `updated_at` | DATETIME | 最后更新时间，自动维护 |
+
+索引与约束：
+
+- `UNIQUE KEY uk_book_word (book_id, word)`：同一本词书内单词唯一，不区分大小写，从数据库层阻止重复入库。
+- `idx_word (word)`：按单词检索。
+- `idx_category (category_id)`：按分类筛选。
+- `idx_difficulty (difficulty)`：按难度筛选。
+- `idx_created (created_at)`：按导入时间排序。
+
+执行升级：
+
+```sql
+SOURCE backend/wzh_vocab_schema.sql;
+```
+
+升级脚本会先把 `meaning` 的空值补成空串、`difficulty` 规整到 1~5，再删除同词书重复词并建立唯一键。
+
+测试：在 `backend` 目录执行 `npm test`；MySQL 未启动或未执行升级脚本时，集成用例自动跳过，只运行校验与去重规划用例。

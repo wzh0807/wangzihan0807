@@ -37,6 +37,30 @@ async function wzh_query(wzh_sql, wzh_params) {
 }
 
 /**
+ * 功能名称：wzh_transaction
+ * 功能简介：从连接池取一条连接执行事务：handler 内抛错则整体回滚，
+ *           正常结束则提交；无论成败都会归还连接，保证批量写入的原子性。
+ */
+async function wzh_transaction(wzh_handler) {
+  var wzh_conn = await wzh_pool.getConnection();
+  try {
+    await wzh_conn.beginTransaction();
+    var wzh_result = await wzh_handler(wzh_conn);
+    await wzh_conn.commit();
+    return wzh_result;
+  } catch (wzh_err) {
+    try {
+      await wzh_conn.rollback();
+    } catch (wzh_rollbackErr) {
+      console.error('[wzh_db] 事务回滚失败', wzh_rollbackErr);
+    }
+    throw wzh_err;
+  } finally {
+    wzh_conn.release();
+  }
+}
+
+/**
  * 功能名称：wzh_testConnection
  * 功能简介：用页面传入（或 .env 中）的账号密码临时建立一次连接，
  *           查询 MySQL 版本号后立即关闭连接；连接失败时把错误抛给上层。
@@ -63,6 +87,7 @@ async function wzh_testConnection(wzh_user, wzh_password) {
 
 module.exports = {
   wzh_query: wzh_query,
+  wzh_transaction: wzh_transaction,
   wzh_testConnection: wzh_testConnection,
   wzh_config: wzh_config
 };

@@ -9,6 +9,7 @@
 const wzh_express = require('express');
 const wzh_ctrl = require('../controllers/wzh_wbController');
 const wzh_adminCtrl = require('../controllers/wzh_wbAdminController');
+const wzh_vocabCtrl = require('../controllers/wzh_vocabController');
 const { wzh_requireAuth, wzh_requireAdmin } = require('../config/wzh_auth');
 
 /* ---------------- 前台 /api/wb ---------------- */
@@ -23,6 +24,10 @@ wzh_wbPublicRouter.get('/words/detail', wzh_ctrl.wzh_wordDetail);
 wzh_wbPublicRouter.get('/words/search', wzh_ctrl.wzh_wordsSearch);
 wzh_wbPublicRouter.get('/stats', wzh_ctrl.wzh_stats);
 wzh_wbPublicRouter.post('/ai/explain', wzh_ctrl.wzh_aiExplain);
+
+// 词汇扩充：公开只读查询（学习/练习模块也复用这两条）
+wzh_wbPublicRouter.get('/vocab', wzh_vocabCtrl.wzh_vocabList);
+wzh_wbPublicRouter.get('/vocab/:id', wzh_vocabCtrl.wzh_vocabDetail);
 
 // 注册登录
 wzh_wbPublicRouter.post('/auth/register', wzh_ctrl.wzh_register);
@@ -45,6 +50,12 @@ wzh_wbAdminRouter.get('/words', wzh_adminCtrl.wzh_adminWords);
 wzh_wbAdminRouter.post('/words', wzh_adminCtrl.wzh_adminCreateWord);
 wzh_wbAdminRouter.put('/words/:id', wzh_adminCtrl.wzh_adminUpdateWord);
 wzh_wbAdminRouter.delete('/words/:id', wzh_adminCtrl.wzh_adminDeleteWord);
+
+// 词汇扩充管理：新增、修改、删除与批量导入（批量导入需先匹配 /vocab/import）
+wzh_wbAdminRouter.post('/vocab/import', wzh_vocabCtrl.wzh_vocabImport);
+wzh_wbAdminRouter.post('/vocab', wzh_vocabCtrl.wzh_vocabCreate);
+wzh_wbAdminRouter.put('/vocab/:id', wzh_vocabCtrl.wzh_vocabUpdate);
+wzh_wbAdminRouter.delete('/vocab/:id', wzh_vocabCtrl.wzh_vocabDelete);
 
 // 词书管理
 wzh_wbAdminRouter.get('/books', wzh_adminCtrl.wzh_adminBooks);

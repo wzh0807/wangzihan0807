@@ -43,21 +43,32 @@ CREATE TABLE wzh_wb_book (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 单词：pos / derivatives / examples 以 JSON 字符串存储
+-- category_id / unit / tags 供词汇扩充模块做分类、单元与标签检索；
+-- uk_book_word 保证同一本词书内单词不重复，idx_* 提升检索与筛选效率。
 CREATE TABLE wzh_wb_word (
   id VARCHAR(32) PRIMARY KEY,
   book_id VARCHAR(32),
+  category_id VARCHAR(32),
+  unit VARCHAR(64),
   word VARCHAR(64) NOT NULL,
   phonetic_uk VARCHAR(64),
   phonetic_us VARCHAR(64),
   pos VARCHAR(32),
-  meaning VARCHAR(255),
+  meaning VARCHAR(255) NOT NULL,
   meaning_short VARCHAR(64),
   root VARCHAR(128),
   derivatives TEXT,
   examples TEXT,
   frequency INT DEFAULT 0,
-  difficulty INT DEFAULT 1,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  difficulty TINYINT DEFAULT 1,
+  tags VARCHAR(255),
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_book_word (book_id, word),
+  KEY idx_word (word),
+  KEY idx_category (category_id),
+  KEY idx_difficulty (difficulty),
+  KEY idx_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 用户：password_hash 存 scrypt 的「salt:hash」，role 区分普通用户与管理员
