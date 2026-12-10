@@ -475,19 +475,37 @@
    *           放在折叠区，由调用方决定何时展示。
    */
   function wzh_st_card_html(wzh_word) {
-    var wzh_uk = wzh_st_phonetic(wzh_word.phonetic_uk);
-    var wzh_us = wzh_st_phonetic(wzh_word.phonetic_us);
+    var wzh_us = wzh_st_phonetic(wzh_word.phonetic_us) || wzh_st_phonetic(wzh_word.phonetic_uk);
+    var wzh_accent_label = wzh_st_phonetic(wzh_word.phonetic_us) ? '美' : '英';
     return '<h1 class="wzh_st_word">' + wzh_wb_escape(wzh_word.word || '—') + '</h1>' +
       '<div class="wzh_st_phonetics">' +
-      (wzh_uk ? '<span class="wzh_st_phonetic"><b>UK</b>' + wzh_wb_escape(wzh_uk) +
-        '<button class="wzh_st_speak" type="button" data-wzh-speak="uk" data-wzh-text="' +
-        wzh_wb_escape(wzh_word.word || '') + '" aria-label="朗读英式发音">' +
-        '<img src="images/icons/wzh-sound.svg" alt=""></button></span>' : '') +
-      (wzh_us ? '<span class="wzh_st_phonetic"><b>US</b>' + wzh_wb_escape(wzh_us) +
+      (wzh_us ? '<span class="wzh_st_phonetic"><b>' + wzh_accent_label + '</b>' + wzh_wb_escape(wzh_us) +
         '<button class="wzh_st_speak" type="button" data-wzh-speak="us" data-wzh-text="' +
-        wzh_wb_escape(wzh_word.word || '') + '" aria-label="朗读美式发音">' +
+        wzh_wb_escape(wzh_word.word || '') + '" aria-label="朗读发音">' +
         '<img src="images/icons/wzh-sound.svg" alt=""></button></span>' : '') +
       '</div>';
+  }
+
+  /**
+   * 功能名称：渲染释义块
+   * 功能简介：把释义按分号拆成多条，配合词性渲染成参考界面里的半透明释义块；
+   *           词性不足时沿用第一个词性。
+   */
+  function wzh_st_meanings_html(wzh_word) {
+    var wzh_pos = wzh_st_array(wzh_word.pos).map(function (wzh_item) {
+      return typeof wzh_item === 'string' ? wzh_item : (wzh_item.pos || '');
+    }).filter(Boolean);
+    var wzh_parts = String(wzh_word.meaning || wzh_word.meaning_short || '暂无释义')
+      .split(/[；;]/).map(function (wzh_text) { return wzh_text.trim(); }).filter(Boolean);
+    if (!wzh_parts.length) wzh_parts = ['暂无释义'];
+
+    return '<div class="wzh_st_meaning_list">' + wzh_parts.map(function (wzh_text, wzh_index) {
+      // 词性数量不足时不重复标注，只给第一条加上
+      var wzh_label = wzh_pos[wzh_index] || (wzh_index === 0 ? (wzh_pos[0] || '') : '');
+      return '<div class="wzh_st_meaning_block">' +
+        (wzh_label ? '<em>' + wzh_wb_escape(wzh_label) + '.</em>' : '') +
+        '<p>' + wzh_wb_escape(wzh_text) + '</p></div>';
+    }).join('') + '</div>';
   }
 
   /**
@@ -526,12 +544,7 @@
       return typeof wzh_item === 'string' ? wzh_item : (wzh_item.word || '');
     }).filter(Boolean);
 
-    return '<div class="wzh_st_meaning">' +
-      (wzh_pos.length ? '<div class="wzh_st_pos">' + wzh_pos.map(function (wzh_p) {
-        return '<span>' + wzh_p + '</span>';
-      }).join('') + '</div>' : '') +
-      wzh_wb_escape(wzh_word.meaning || '暂无释义') + '</div>' +
-      (wzh_example_html ? '<div class="wzh_st_block"><div class="wzh_st_block_title">' +
+    return (wzh_example_html ? '<div class="wzh_st_block"><div class="wzh_st_block_title">' +
         '<img src="images/icons/wb-book.svg" alt="">例句' +
         '<button class="wzh_st_seq" type="button" data-wzh-seq="1">连读</button>' +
         '</div>' + wzh_example_html + '</div>' : '') +
@@ -685,10 +698,10 @@
 
     wzh_root.innerHTML =
       '<div class="wzh_st_topbar">' +
-      '<a class="wzh_st_close" href="index.html" aria-label="退出学习">×</a>' +
-      '<div class="wzh_st_topbar_title">' + wzh_wb_escape(wzh_book_name) + '</div>' +
-      '<button class="wzh_st_counter" id="wzh_st_plan_edit" type="button" style="border:0;background:none;font-size:12px;color:var(--wzh_accent)">计划</button>' +
+      '<a class="wzh_st_close" href="index.html" aria-label="退出学习">‹</a>' +
       '<span class="wzh_st_counter" id="wzh_st_counter">1 / ' + wzh_state.wzh_queue.length + '</span>' +
+      '<div class="wzh_st_topbar_title"></div>' +
+      '<button class="wzh_st_counter" id="wzh_st_plan_edit" type="button" style="border:0;background:none;font-size:16px;letter-spacing:2px;color:var(--wzh_text)">⋯</button>' +
       '</div>' +
       '<div class="wzh_st_progress"><i class="wzh_st_progress_fill" id="wzh_st_progress"></i></div>' +
       '<section class="wzh_st_card" id="wzh_st_card"></section>' +
@@ -759,17 +772,17 @@
     if (wzh_progress) wzh_progress.style.width = Math.round((wzh_state.wzh_index / wzh_state.wzh_queue.length) * 100) + '%';
 
     wzh_card.innerHTML =
-      '<div class="wzh_st_pos" style="margin-bottom:14px"><span>' +
-      (wzh_item.wzh_mode === 'review' ? '复习' : '新词') + '</span></div>' +
       wzh_st_card_html(wzh_word) +
+      '<div class="wzh_st_recall_hint">先回想词义再选择，想不起来「看答案」</div>' +
+      wzh_st_meanings_html(wzh_word) +
       '<div class="wzh_st_reveal_area' + (wzh_state.wzh_revealed ? ' wzh_st_reveal_anim' : '') +
       '" id="wzh_st_reveal">' +
       (wzh_state.wzh_revealed ? wzh_st_detail_html(wzh_word) : '') + '</div>';
 
     if (!wzh_state.wzh_revealed) {
       wzh_actions.innerHTML =
-        '<button class="wzh_st_reveal_btn" id="wzh_st_reveal_btn" type="button">显示释义</button>' +
-        '<div class="wzh_st_hint">先回想含义，再点开对照</div>';
+        '<button class="wzh_st_answer_btn" id="wzh_st_reveal_btn" type="button">看答案' +
+        '<span class="wzh_st_answer_line"></span></button>';
       var wzh_reveal_btn = wzh_st_by_id('wzh_st_reveal_btn');
       if (wzh_reveal_btn) {
         wzh_reveal_btn.addEventListener('click', function () {
@@ -1434,6 +1447,93 @@
       '</div>';
   }
 
+  /* ---------- 沉浸式首页 ---------- */
+
+  /**
+   * 功能名称：英文星期缩写
+   * 功能简介：返回 Sun/Mon/…/Sat，用于首页签到卡的日期行。
+   */
+  function wzh_st_weekday_en(wzh_date) {
+    return ['Sun', 'Mon', 'Tues', 'Wed', 'Thurs', 'Fri', 'Sat'][wzh_date.getDay()];
+  }
+
+  /**
+   * 功能名称：渲染首页沉浸区
+   * 功能简介：计算今日剩余新词与待复习数，填充 Learn / Review 卡片与红点徽标，
+   *           并显示签到按钮的日期与今日签到状态。
+   */
+  function wzh_st_render_home() {
+    var wzh_plan = wzh_st_plan_get();
+    var wzh_stats = wzh_st_today_stats();
+    var wzh_due = wzh_st_due_count();
+    var wzh_learn = wzh_plan ? Math.max(0, wzh_plan.newPerDay - wzh_stats.new) : 0;
+
+    var wzh_learn_el = wzh_doc.getElementById('wzh_home_learn');
+    var wzh_review_el = wzh_doc.getElementById('wzh_home_review');
+    var wzh_badge_el = wzh_doc.getElementById('wzh_home_badge');
+    if (wzh_learn_el) wzh_learn_el.textContent = wzh_learn;
+    if (wzh_review_el) wzh_review_el.textContent = wzh_due;
+    if (wzh_badge_el) {
+      wzh_badge_el.textContent = wzh_due;
+      wzh_badge_el.classList.toggle('wzh_st_hidden', !wzh_due);
+    }
+
+    // 头像首字母取本地登录用户昵称
+    var wzh_avatar_el = wzh_doc.getElementById('wzh_greet_avatar');
+    if (wzh_avatar_el) {
+      var wzh_user = null;
+      try { wzh_user = JSON.parse(wzh_win.localStorage.getItem('wzh_wb_user') || 'null'); } catch (wzh_err) { wzh_user = null; }
+      var wzh_name = (wzh_user && (wzh_user.nickname || wzh_user.username)) || 'W';
+      wzh_avatar_el.textContent = String(wzh_name).trim().charAt(0).toUpperCase() || 'W';
+    }
+
+    var wzh_now = new Date();
+    var wzh_date_el = wzh_doc.getElementById('wzh_checkin_date');
+    if (wzh_date_el) {
+      wzh_date_el.textContent = (wzh_now.getMonth() + 1) + '/' + wzh_now.getDate() + ' ' + wzh_st_weekday_en(wzh_now) + '.';
+    }
+    wzh_st_paint_checkin();
+  }
+
+  /**
+   * 功能名称：刷新签到按钮
+   * 功能简介：读取 wzh_study_checkin，若今天已签到则显示“已签到”并降低透明度。
+   */
+  function wzh_st_paint_checkin() {
+    var wzh_btn = wzh_doc.getElementById('wzh_checkin');
+    if (!wzh_btn) return;
+    var wzh_done = false;
+    try {
+      var wzh_raw = JSON.parse(wzh_win.localStorage.getItem('wzh_study_checkin') || 'null');
+      wzh_done = !!(wzh_raw && wzh_raw.date === wzh_st_today());
+    } catch (wzh_err) { wzh_done = false; }
+    wzh_btn.classList.toggle('wzh_checkin_done', wzh_done);
+    var wzh_title = wzh_btn.querySelector('b');
+    if (wzh_title) wzh_title.textContent = wzh_done ? '已签到' : '签到';
+  }
+
+  /**
+   * 功能名称：签到
+   * 功能简介：记录当天签到日期；当天重复点击只提示，不重复写入。
+   */
+  function wzh_st_checkin() {
+    var wzh_key = 'wzh_study_checkin';
+    var wzh_today = wzh_st_today();
+    var wzh_old = null;
+    try { wzh_old = JSON.parse(wzh_win.localStorage.getItem(wzh_key) || 'null'); } catch (wzh_err) { wzh_old = null; }
+    if (wzh_old && wzh_old.date === wzh_today) {
+      wzh_wb_toast('今天已经签到过了', 'info');
+      return;
+    }
+    try {
+      wzh_win.localStorage.setItem(wzh_key, JSON.stringify({ date: wzh_today }));
+    } catch (wzh_err) {
+      console.error('[wzh_study] 签到写入失败', wzh_err);
+    }
+    wzh_st_paint_checkin();
+    wzh_wb_toast('签到成功', 'success');
+  }
+
   /* ---------- 导出 ---------- */
   wzh_win.wzh_st_plan_get = wzh_st_plan_get;
   wzh_win.wzh_st_plan_save = wzh_st_plan_save;
@@ -1450,6 +1550,8 @@
   wzh_win.wzh_st_load_words = wzh_st_load_words;
   wzh_win.wzh_st_load_books = wzh_st_load_books;
   wzh_win.wzh_st_render_today = wzh_st_render_today;
+  wzh_win.wzh_st_render_home = wzh_st_render_home;
+  wzh_win.wzh_st_checkin = wzh_st_checkin;
   wzh_win.wzh_st_init_study = wzh_st_init_study;
   wzh_win.wzh_st_init_review = wzh_st_init_review;
   wzh_win.wzh_st_init_test = wzh_st_init_test;

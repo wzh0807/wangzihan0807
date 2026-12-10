@@ -14,8 +14,9 @@
 <link rel="icon" href="images/icons/wb-user.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
 <link rel="stylesheet" href="css/wzh_theme_paper.css">
+<link rel="stylesheet" href="css/wzh_app_ui.css">
 </head>
-<body class="wzh_body">
+<body class="wzh_body wzh_profile_screen">
 
 <div class="wzh_app">
   <div class="wzh_page">
@@ -24,10 +25,7 @@
         <a class="wzh_head_btn" href="index.html" aria-label="返回首页">
           <img class="wzh_icon" src="images/icons/wb-home.svg" alt="">
         </a>
-        <div class="wzh_head_title">
-          个人中心
-          <div class="wzh_head_sub">我的学习与收藏</div>
-        </div>
+        <div class="wzh_head_title">我的内容</div>
         <div class="wzh_head_actions">
           <a class="wzh_head_btn" href="about.html" aria-label="关于项目">
             <img class="wzh_icon" src="images/icons/wb-stack.svg" alt="">
@@ -53,6 +51,18 @@
           今天也在稳步前进，收藏的每个单词都会成为底气。
         </div>
       </section>
+
+      <!-- 复习 / 测验快捷卡 -->
+      <div class="wzh_profile_modules wzh_reveal">
+        <a class="wzh_profile_module wzh_profile_module_warm" href="review.html">
+          <b>复习</b>
+          <span id="wzh_profile_due">0 词到期</span>
+        </a>
+        <a class="wzh_profile_module wzh_profile_module_cool" href="test.html">
+          <b>听写测验</b>
+          <span>选择 + 拼写 + 听写</span>
+        </a>
+      </div>
 
       <section id="wzh_profile_stats" class="wzh_stat_grid wzh_reveal wzh_reveal_d1">
         <div class="wzh_stat_card">
@@ -170,7 +180,31 @@
   </div>
 </div>
 
-<script src="js/wzh_wb_common.js?v=20261210e"></script>
+<script src="js/wzh_wb_common.js?v=20261210f"></script>
+<script>
+/**
+ * 功能名称：生词本到期数量
+ * 功能简介：读取本地学习记录，统计下次复习日期不晚于今天的单词数，
+ *           写入“复习”快捷卡的说明文字。
+ */
+(function () {
+  'use strict';
+  try {
+    var wzh_records = JSON.parse(localStorage.getItem('wzh_study_records') || '{}');
+    var wzh_now = new Date();
+    var wzh_today = wzh_now.getFullYear() + '-' +
+      (wzh_now.getMonth() + 1 < 10 ? '0' : '') + (wzh_now.getMonth() + 1) + '-' +
+      (wzh_now.getDate() < 10 ? '0' : '') + wzh_now.getDate();
+    var wzh_due = Object.keys(wzh_records).filter(function (wzh_id) {
+      return String(wzh_records[wzh_id].due || '') <= wzh_today;
+    }).length;
+    var wzh_due_el = document.getElementById('wzh_profile_due');
+    if (wzh_due_el) wzh_due_el.textContent = wzh_due + ' 词到期';
+  } catch (wzh_err) {
+    console.error('[profile] 到期数量读取失败', wzh_err);
+  }
+})();
+</script>
 <script src="js/wzh_wb_profile.js?v=20261210a"></script>
 </body>
 </html>

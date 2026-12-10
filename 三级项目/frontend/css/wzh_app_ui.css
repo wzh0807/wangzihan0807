@@ -1,0 +1,460 @@
+/* ============================================================
+   姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+   文件：frontend/css/wzh_app_ui.css
+   功能名称：App 风格界面层
+   功能简介：参考移动端背单词 App 的界面结构（沉浸首页、渐变学习卡、
+             我的内容列表、学习偏好列表）重排布局与配色，素材全部自制，
+             通过渐变与半透明卡片实现相近的视觉层次。
+   ============================================================ */
+
+/* ---------- 1. 首页沉浸背景 ---------- */
+body.wzh_home_screen {
+  background: #f3eef6;
+}
+.wzh_home_top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 4px 6px;
+  position: relative;
+  z-index: 5;
+}
+.wzh_home_avatar {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff4e2;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 12px rgba(80, 60, 110, .18);
+  font-family: var(--wzh_font_serif);
+  font-size: 17px;
+  color: #6a4a2a;
+}
+.wzh_home_badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #e0473d;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+.wzh_home_search {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, .55);
+  backdrop-filter: blur(10px);
+}
+.wzh_home_search img { width: 18px; height: 18px; opacity: .75; }
+
+.wzh_home_hero {
+  position: relative;
+  margin: 0 -18px;
+  padding: 34px 18px 22px;
+  min-height: 58vh;
+  border-radius: 0 0 34px 34px;
+  background:
+    radial-gradient(520px 260px at 78% 16%, rgba(255, 214, 224, .85), transparent 62%),
+    radial-gradient(460px 260px at 12% 30%, rgba(255, 232, 214, .8), transparent 60%),
+    radial-gradient(600px 340px at 50% 100%, rgba(176, 166, 214, .85), transparent 70%),
+    linear-gradient(168deg, #f8d3d2 0%, #e9c9dc 36%, #cbbfe2 68%, #b3a9d9 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* 背景山形剪影，纯 CSS 自制 */
+.wzh_home_hero::before,
+.wzh_home_hero::after {
+  content: "";
+  position: absolute;
+  bottom: -40px;
+  width: 78%;
+  height: 46%;
+  border-radius: 50% 50% 0 0;
+  background: rgba(255, 255, 255, .14);
+}
+.wzh_home_hero::before { left: -22%; transform: rotate(6deg); }
+.wzh_home_hero::after { right: -26%; height: 54%; background: rgba(255, 255, 255, .10); }
+
+.wzh_checkin {
+  position: relative;
+  z-index: 2;
+  width: 148px;
+  margin: 30px auto 0;
+  padding: 20px 16px 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .38);
+  border: 1px solid rgba(255, 255, 255, .55);
+  backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #2c2140;
+  box-shadow: 0 14px 30px rgba(90, 70, 120, .12);
+}
+.wzh_checkin:active { transform: scale(.97); }
+.wzh_checkin_icon {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+.wzh_checkin_icon img { width: 22px; height: 22px; opacity: .8; }
+.wzh_checkin b {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+.wzh_checkin span {
+  font-size: 11.5px;
+  color: rgba(44, 33, 64, .62);
+  letter-spacing: .5px;
+}
+.wzh_checkin.wzh_checkin_done { opacity: .78; }
+
+.wzh_home_cards {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 60px;
+}
+.wzh_home_card {
+  padding: 16px 18px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .58);
+  border: 1px solid rgba(255, 255, 255, .6);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #2c2140;
+}
+.wzh_home_card b {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: .5px;
+}
+.wzh_home_card span {
+  font-family: var(--wzh_font_serif);
+  font-size: 19px;
+  color: #d97a2b;
+}
+.wzh_home_card:active { transform: scale(.98); }
+
+.wzh_home_body { margin-top: 22px; }
+
+/* ---------- 2. 学习页渐变卡片 ---------- */
+body.wzh_study_screen {
+  background:
+    radial-gradient(420px 240px at 85% 6%, rgba(255, 226, 232, .9), transparent 65%),
+    linear-gradient(165deg, #f7cfd2 0%, #eccadd 34%, #cfc2e6 66%, #b5abdd 100%);
+  background-attachment: fixed;
+}
+body.wzh_study_screen .wzh_st_page { padding: 0 18px 26px; }
+body.wzh_study_screen .wzh_st_topbar { padding: 14px 2px 4px; }
+body.wzh_study_screen .wzh_st_close {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  font-size: 24px;
+  color: #3a2f4a;
+}
+body.wzh_study_screen .wzh_st_topbar_title {
+  font-family: var(--wzh_font);
+  font-size: 13px;
+  letter-spacing: .5px;
+  color: rgba(44, 33, 64, .65);
+}
+body.wzh_study_screen .wzh_st_counter { color: rgba(44, 33, 64, .7); }
+body.wzh_study_screen .wzh_st_progress {
+  height: 2px;
+  background: rgba(255, 255, 255, .45);
+}
+body.wzh_study_screen .wzh_st_progress_fill { background: rgba(58, 40, 80, .55); }
+
+body.wzh_study_screen .wzh_st_card {
+  margin-top: 10px;
+  padding: 14px 2px 18px;
+  min-height: calc(100vh - 220px);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  align-items: stretch;
+}
+body.wzh_study_screen .wzh_st_word {
+  margin: 12px 0 0;
+  font-size: 42px;
+  font-weight: 700;
+  text-align: left;
+  color: #2b2438;
+  letter-spacing: .3px;
+}
+body.wzh_study_screen .wzh_st_phonetics {
+  justify-content: flex-start;
+  margin-top: 10px;
+  gap: 8px;
+}
+body.wzh_study_screen .wzh_st_phonetic {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .42);
+  color: rgba(44, 33, 64, .8);
+  font-size: 12.5px;
+}
+body.wzh_study_screen .wzh_st_phonetic b {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .7);
+  color: #6d5a7d;
+  font-size: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+body.wzh_study_screen .wzh_st_speak {
+  width: 24px;
+  height: 24px;
+  background: rgba(255, 255, 255, .55);
+  border: 0;
+}
+body.wzh_study_screen .wzh_st_speak img { width: 13px; height: 13px; }
+
+.wzh_st_recall_hint {
+  margin-top: 16px;
+  font-size: 11.5px;
+  color: rgba(58, 42, 74, .58);
+  letter-spacing: .3px;
+}
+
+.wzh_st_meaning_list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 26px;
+}
+.wzh_st_meaning_block {
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .42);
+  border: 1px solid rgba(255, 255, 255, .5);
+  backdrop-filter: blur(8px);
+}
+.wzh_st_meaning_block em {
+  display: block;
+  font-style: normal;
+  font-size: 11.5px;
+  color: rgba(58, 42, 74, .62);
+  margin-bottom: 3px;
+}
+.wzh_st_meaning_block p {
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: #2b2438;
+}
+body.wzh_study_screen .wzh_st_reveal_area { margin-top: 14px; }
+body.wzh_study_screen .wzh_st_block {
+  border-top: 1px solid rgba(255, 255, 255, .45);
+  color: #2b2438;
+}
+body.wzh_study_screen .wzh_st_block_title { color: rgba(58, 42, 74, .55); }
+body.wzh_study_screen .wzh_st_example_en { color: #2b2438; }
+body.wzh_study_screen .wzh_st_example_cn { color: rgba(58, 42, 74, .65); }
+body.wzh_study_screen .wzh_st_root {
+  background: rgba(255, 255, 255, .42);
+  border-color: rgba(255, 255, 255, .5);
+  color: #2b2438;
+}
+body.wzh_study_screen .wzh_st_derivs span {
+  background: rgba(255, 255, 255, .42);
+  border-color: rgba(255, 255, 255, .5);
+  color: #2b2438;
+}
+body.wzh_study_screen .wzh_st_hit { color: #c1512f; border-bottom-color: rgba(193, 81, 47, .4); }
+
+/* 看答案按钮 */
+.wzh_st_answer_btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  margin: 18px auto 0;
+  padding: 14px 0 6px;
+  background: transparent;
+  border: 0;
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: #3a2f4a;
+}
+.wzh_st_answer_line {
+  width: 26px;
+  height: 3px;
+  border-radius: 3px;
+  background: #e0703c;
+}
+.wzh_st_answer_btn:active { opacity: .7; }
+body.wzh_study_screen .wzh_st_hint { color: rgba(58, 42, 74, .55); }
+body.wzh_study_screen .wzh_st_grade {
+  background: rgba(255, 255, 255, .5);
+  border-color: rgba(255, 255, 255, .6);
+  color: #2b2438;
+  backdrop-filter: blur(8px);
+}
+body.wzh_study_screen .wzh_st_grade small { color: rgba(58, 42, 74, .55); }
+body.wzh_study_screen .wzh_st_plan,
+body.wzh_study_screen .wzh_st_finish {
+  background: rgba(255, 255, 255, .68);
+  border-color: rgba(255, 255, 255, .7);
+  backdrop-filter: blur(12px);
+  color: #2b2438;
+}
+
+/* ---------- 3. 我的内容 / 设置：浅灰底白卡 ---------- */
+body.wzh_profile_screen,
+body.wzh_settings_screen {
+  background: #f4f3f6;
+}
+body.wzh_profile_screen .wzh_page_head,
+body.wzh_settings_screen .wzh_page_head {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body.wzh_profile_screen .wzh_head_inner { justify-content: center; }
+body.wzh_profile_screen .wzh_head_actions { position: absolute; right: 18px; }
+body.wzh_profile_screen .wzh_head_title {
+  font-family: var(--wzh_font);
+  font-size: 15px;
+  letter-spacing: .5px;
+}
+body.wzh_profile_screen .wzh_app { padding-left: 0; padding-right: 0; }
+body.wzh_profile_screen .wzh_page { padding: 0 14px 8px; }
+
+body.wzh_profile_screen .wzh_profile_hero,
+body.wzh_profile_screen .wzh_stat_grid,
+body.wzh_profile_screen .wzh_menu_list,
+body.wzh_profile_screen .wzh_card {
+  background: #fff;
+  border: 0;
+}
+body.wzh_profile_screen .wzh_profile_hero {
+  margin-top: 4px;
+  padding: 24px 18px 20px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #262320;
+}
+body.wzh_profile_screen .wzh_profile_name { color: #262320; }
+body.wzh_profile_screen .wzh_role_badge {
+  color: #8a837d;
+  background: #f4f2ef;
+  border: 1px solid #ece8e3;
+}
+body.wzh_profile_screen .wzh_profile_top { flex-direction: column; align-items: center; gap: 12px; }
+body.wzh_profile_screen .wzh_profile_avatar {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  font-size: 26px;
+  background: #fde9cf;
+  border: 3px solid #fff;
+  box-shadow: 0 6px 18px rgba(90, 70, 60, .12);
+}
+body.wzh_profile_screen .wzh_profile_info { align-items: center; }
+body.wzh_profile_screen .wzh_profile_name { justify-content: center; font-size: 18px; }
+body.wzh_profile_screen .wzh_profile_username { color: #9a938e; }
+body.wzh_profile_screen .wzh_profile_quote {
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #f6f4f2;
+  font-size: 11.5px;
+  color: #8a837d;
+}
+body.wzh_profile_screen .wzh_stat_grid { gap: 10px; margin-top: 12px; }
+body.wzh_profile_screen .wzh_stat_card {
+  border-radius: 16px;
+  box-shadow: none;
+  padding: 14px 12px;
+}
+body.wzh_profile_screen .wzh_menu_list {
+  margin-top: 12px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: none;
+}
+body.wzh_profile_screen .wzh_menu_item { padding: 16px 16px; border-bottom: 1px solid #f1efec; }
+body.wzh_profile_screen .wzh_menu_item:last-child { border-bottom: 0; }
+body.wzh_profile_screen .wzh_menu_desc { color: #a6a09a; }
+body.wzh_profile_screen .wzh_menu_arrow { color: #c3bdb6; }
+
+/* 复习 / 测验快捷卡 */
+.wzh_profile_modules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.wzh_profile_module {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 16px 14px;
+  border-radius: 18px;
+  color: #262320;
+}
+.wzh_profile_module b { font-size: 15px; font-weight: 600; }
+.wzh_profile_module span { font-size: 11.5px; opacity: .62; }
+.wzh_profile_module_warm { background: #fde9d8; }
+.wzh_profile_module_cool { background: #ddf3f6; }
+.wzh_profile_module:active { transform: scale(.98); }
+
+/* 设置页列表样式 */
+body.wzh_settings_screen .wzh_st_page { padding: 0 14px 24px; }
+body.wzh_settings_screen .wzh_st_topbar { padding: 14px 2px 6px; }
+body.wzh_settings_screen .wzh_st_settings_group {
+  margin-top: 12px;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: none;
+}
+body.wzh_settings_screen .wzh_st_setting_row {
+  padding: 16px;
+  border-bottom: 1px solid #f1efec;
+}
+body.wzh_settings_screen .wzh_st_setting_row:last-child { border-bottom: 0; }
+body.wzh_settings_screen .wzh_st_setting_name { font-size: 14px; color: #262320; }
+body.wzh_settings_screen .wzh_st_setting_name span { color: #a6a09a; margin-top: 3px; }
+body.wzh_settings_screen .wzh_st_seg { border: 0; background: #f4f2ef; padding: 2px; }
+body.wzh_settings_screen .wzh_st_seg button { border-radius: 999px; color: #6f6963; }
+body.wzh_settings_screen .wzh_st_seg button.wzh_st_seg_on { background: #fff; color: #262320; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+body.wzh_settings_screen .wzh_st_switch { background: #e6e2dd; }
+body.wzh_settings_screen .wzh_st_switch_on { background: #ef7a3c; }

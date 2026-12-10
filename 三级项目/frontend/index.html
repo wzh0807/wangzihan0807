@@ -15,8 +15,9 @@
 <link rel="stylesheet" href="css/wangzihan.css">
 <link rel="stylesheet" href="css/wzh_theme_paper.css">
 <link rel="stylesheet" href="css/wzh_study.css">
+<link rel="stylesheet" href="css/wzh_app_ui.css">
 </head>
-<body class="wzh_body">
+<body class="wzh_body wzh_home_screen">
 
 <!-- 启动封面：首次进入会话时短暂展示，随后淡出 -->
 <div class="wzh_st_splash" id="wzh_splash" aria-hidden="true">
@@ -29,38 +30,41 @@
   <canvas id="wzh_canvas" aria-hidden="true"></canvas>
 
   <div class="wzh_page">
-    <header id="wzh_page_head" class="wzh_page_head">
-      <div class="wzh_head_inner">
-        <div class="wzh_brand">
-          <span class="wzh_brand_logo"><img class="wzh_icon" src="images/icons/wb-book.svg" alt=""></span>
-          <span class="wzh_brand_text">
-            <span class="wzh_brand_name">词蓝单词</span>
-            <span class="wzh_brand_sub">WORD BLUE</span>
-          </span>
-        </div>
-        <div class="wzh_head_actions">
-          <a class="wzh_head_btn" href="search.html" aria-label="搜索单词">
-            <img class="wzh_icon" src="images/icons/wb-search.svg" alt="">
-          </a>
-        </div>
-      </div>
+    <!-- 顶部：头像 + 徽标 + 搜索 -->
+    <header class="wzh_home_top">
+      <a class="wzh_home_avatar" href="profile.html" aria-label="个人中心">
+        <span id="wzh_greet_avatar">W</span>
+        <b class="wzh_home_badge wzh_st_hidden" id="wzh_home_badge">0</b>
+      </a>
+      <a class="wzh_home_search" href="search.html" aria-label="搜索单词">
+        <img src="images/icons/wb-search.svg" alt="">
+      </a>
     </header>
 
     <main>
-      <!-- 问候区 -->
-      <section class="wzh_hero_head wzh_reveal">
-        <div>
-          <div id="wzh_greet_hi" class="wzh_greet_hi">你好，同学</div>
-          <div id="wzh_greet_date" class="wzh_greet_date">今天也要背几个单词</div>
+      <!-- 沉浸式首页：签到 + Learn / Review -->
+      <section class="wzh_home_hero wzh_home_body">
+        <button class="wzh_checkin" id="wzh_checkin" type="button">
+          <span class="wzh_checkin_icon"><img src="images/icons/wzh-calendar.svg" alt=""></span>
+          <b>签到</b>
+          <span id="wzh_checkin_date">12/10 Thurs.</span>
+        </button>
+        <div class="wzh_home_cards">
+          <a class="wzh_home_card" href="study.html">
+            <b>Learn</b><span id="wzh_home_learn">0</span>
+          </a>
+          <a class="wzh_home_card" href="review.html">
+            <b>Review</b><span id="wzh_home_review">0</span>
+          </a>
         </div>
-        <a id="wzh_greet_user" class="wzh_greet_user" href="profile.html">
-          <span id="wzh_greet_avatar" class="wzh_avatar">W</span>
-          <span id="wzh_greet_name" class="wzh_greet_name">登录 / 我的</span>
-        </a>
       </section>
 
-      <!-- 今日学习任务 -->
-      <section id="wzh_st_today" class="wzh_st_today wzh_reveal"></section>
+      <!-- 兼容首页脚本的隐藏问候元素 -->
+      <div class="wzh_hidden">
+        <span id="wzh_greet_hi"></span>
+        <span id="wzh_greet_date"></span>
+        <span id="wzh_greet_name"></span>
+      </div>
 
       <!-- 每日单词 -->
       <section id="wzh_daily_card" class="wzh_daily wzh_reveal wzh_reveal_d1">
@@ -187,8 +191,8 @@
   </div>
 </div>
 
-<script src="js/wzh_wb_common.js?v=20261210e"></script>
-<script src="js/wzh_study.js?v=20261210e"></script>
+<script src="js/wzh_wb_common.js?v=20261210f"></script>
+<script src="js/wzh_study.js?v=20261210f"></script>
 <script>
 /**
  * 功能名称：启动封面淡出
@@ -216,15 +220,20 @@
 </script>
 <script>
 /**
- * 功能名称：首页今日任务渲染
- * 功能简介：先读取词书列表，再渲染今日新学进度、待复习数量与连续打卡天数。
+ * 功能名称：首页沉浸区渲染
+ * 功能简介：先读取词书列表，再渲染 Learn / Review 数量、待复习红点与签到日期；
+ *           点击签到按钮写入当天签到记录。
  */
 window.wzh_st_load_books().then(function () {
-  window.wzh_st_render_today('wzh_st_today');
+  window.wzh_st_render_home();
 }).catch(function (wzh_err) {
-  console.error('[index] 今日任务渲染失败', wzh_err);
-  window.wzh_st_render_today('wzh_st_today');
+  console.error('[index] 首页渲染失败', wzh_err);
+  window.wzh_st_render_home();
 });
+(function () {
+  var wzh_checkin_btn = document.getElementById('wzh_checkin');
+  if (wzh_checkin_btn) wzh_checkin_btn.addEventListener('click', window.wzh_st_checkin);
+})();
 </script>
 <script src="js/wzh_wb_index.js"></script>
 </body>
