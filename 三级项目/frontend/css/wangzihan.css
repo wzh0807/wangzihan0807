@@ -1938,6 +1938,30 @@ input, select, textarea { outline: none; }
 }
 .wzh_skeleton_line + .wzh_skeleton_line { margin-top: 7px; width: 62%; }
 .wzh_skeleton_line.wzh_w40 { width: 40%; }
+
+/* ---------- 首页小游戏入口 ---------- */
+.wzh_game_entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 16px;
+}
+.wzh_game_entry_icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #fff1d6, #ffe0a8);
+  flex: none;
+}
+.wzh_game_entry_icon img { width: 22px; height: 22px; }
+.wzh_game_entry_text { flex: 1; min-width: 0; text-align: left; }
+.wzh_game_entry_text b { display: block; font-size: 15px; color: #17335f; }
+.wzh_game_entry_text em { display: block; margin-top: 3px; font-style: normal; font-size: 12px; color: #8197b5; }
+.wzh_game_entry_go { font-size: 12.5px; font-weight: 700; color: #2472f2; }
 .wzh_skeleton_line.wzh_w70 { width: 70%; }
 
 .wzh_empty,

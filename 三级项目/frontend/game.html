@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：单词闪电战小游戏
+  功能简介：60 秒内根据中文释义四选一，答对得分并累计连击，答错扣 3 秒；
+             最高分保存在浏览器本地，支持键盘 1-4 快速作答。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2472f2">
+<title>单词闪电战 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-star.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+<style>
+  .wzh_game_panel { margin-top: 20px; padding: 28px 20px; text-align: center; }
+  .wzh_game_icon {
+    width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 22px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, #eaf2ff, #d8e7ff);
+    box-shadow: 0 12px 24px rgba(36, 114, 242, .18);
+  }
+  .wzh_game_icon img { width: 30px; height: 30px; }
+  .wzh_game_title { font-size: 22px; font-weight: 800; letter-spacing: .5px; }
+  .wzh_game_sub { margin-top: 6px; font-size: 13px; color: var(--wzh_text_sub, #7086a6); line-height: 1.7; }
+  .wzh_game_rules {
+    margin: 18px 0; padding: 14px 16px; text-align: left;
+    background: #f5f9ff; border: 1px dashed #cfe0ff; border-radius: 14px;
+    font-size: 13px; color: #52698c; line-height: 1.9;
+  }
+  .wzh_game_hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 12px; }
+  .wzh_game_hud_item {
+    padding: 12px 6px; text-align: center; border-radius: 16px;
+    background: #fff; border: 1px solid rgba(227, 236, 250, .95);
+    box-shadow: 0 8px 18px rgba(23, 71, 145, .06);
+  }
+  .wzh_game_hud_item b { display: block; font-size: 22px; font-weight: 800; color: #1b3f7a; }
+  .wzh_game_hud_item span { font-size: 11.5px; color: #8197b5; }
+  .wzh_game_timer { height: 8px; border-radius: 99px; background: #e6eefc; overflow: hidden; }
+  .wzh_game_timer i {
+    display: block; height: 100%; width: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #4b8dff, #2472f2);
+    transition: width .1s linear, background .3s;
+  }
+  .wzh_game_timer i.wzh_is_low { background: linear-gradient(90deg, #ff9a62, #ff5b5b); }
+  .wzh_game_question { margin-top: 14px; padding: 22px 18px; }
+  .wzh_game_q_label { font-size: 12px; color: #8197b5; letter-spacing: .6px; }
+  .wzh_game_meaning {
+    margin: 10px 0 20px; font-size: 26px; font-weight: 800; line-height: 1.45;
+    color: #17335f; word-break: break-word;
+  }
+  .wzh_game_options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .wzh_game_option {
+    position: relative; min-height: 56px; padding: 10px 12px; border-radius: 16px;
+    border: 1.5px solid #dbe8fb; background: #fff; color: #17335f;
+    font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer;
+    transition: transform .15s, border-color .15s, background .15s, color .15s;
+  }
+  .wzh_game_option:active { transform: scale(.97); }
+  .wzh_game_option em {
+    position: absolute; top: 6px; left: 8px; font-style: normal;
+    font-size: 10px; font-weight: 600; color: #a8bcd8;
+  }
+  .wzh_game_option.wzh_is_right { border-color: #2fc98b; background: #e9fbf3; color: #148257; }
+  .wzh_game_option.wzh_is_wrong { border-color: #ff7b7b; background: #fff0f0; color: #c23b3b; }
+  .wzh_game_option[disabled] { cursor: default; }
+  .wzh_game_feedback {
+    min-height: 24px; margin-top: 12px; text-align: center;
+    font-size: 13px; font-weight: 600; color: #2b8a63;
+  }
+  .wzh_game_feedback.wzh_is_bad { color: #cc4b4b; }
+  .wzh_game_result_grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 20px;
+  }
+  .wzh_game_result_grid div { padding: 12px 8px; border-radius: 14px; background: #f5f9ff; }
+  .wzh_game_result_grid b { display: block; font-size: 20px; color: #1b3f7a; }
+  .wzh_game_result_grid span { font-size: 11.5px; color: #8197b5; }
+  .wzh_game_actions { display: grid; gap: 10px; }
+</style>
+</head>
+<body class="wzh_body">
+
+<div class="wzh_app">
+  <div class="wzh_page">
+    <header id="wzh_page_head" class="wzh_page_head">
+      <div class="wzh_head_inner">
+        <a class="wzh_head_btn" href="index.html" aria-label="返回首页">
+          <img class="wzh_icon" src="images/icons/wb-home.svg" alt="">
+        </a>
+        <div class="wzh_head_title">
+          单词闪电战
+          <div class="wzh_head_sub">60 秒 · 四选一 · 连击加分</div>
+        </div>
+        <div class="wzh_head_actions">
+          <a class="wzh_head_btn" href="list.html" aria-label="去词书">
+            <img class="wzh_icon" src="images/icons/wb-book.svg" alt="">
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- 开始面板 -->
+      <section id="wzh_game_intro" class="wzh_card wzh_game_panel">
+        <div class="wzh_game_icon"><img src="images/icons/wb-star.svg" alt=""></div>
+        <div class="wzh_game_title">单词闪电战</div>
+        <div class="wzh_game_sub">看中文释义，在 60 秒内选出正确单词<br>答得越快越准，连击加成越高</div>
+        <div class="wzh_game_rules">
+          1. 每题给出 4 个英文单词，只有 1 个正确；<br>
+          2. 答对 +10 分，连击每层额外 +2 分（最多 +10）；<br>
+          3. 答错连击清零，并扣除 3 秒时间；<br>
+          4. 键盘按 1 / 2 / 3 / 4 也能作答。
+        </div>
+        <div class="wzh_game_sub">历史最高分：<b id="wzh_game_best_intro">0</b></div>
+        <button id="wzh_game_start" class="wzh_btn wzh_btn_primary wzh_btn_block" type="button" style="margin-top:16px">开始挑战</button>
+      </section>
+
+      <!-- 游戏面板 -->
+      <section id="wzh_game_play" class="wzh_hidden">
+        <div class="wzh_game_hud">
+          <div class="wzh_game_hud_item"><b id="wzh_game_score">0</b><span>得分</span></div>
+          <div class="wzh_game_hud_item"><b id="wzh_game_combo">0</b><span>连击</span></div>
+          <div class="wzh_game_hud_item"><b id="wzh_game_time">60.0</b><span>剩余秒</span></div>
+        </div>
+        <div class="wzh_game_timer"><i id="wzh_game_bar"></i></div>
+        <div class="wzh_card wzh_game_question">
+          <div class="wzh_game_q_label">选出正确释义对应的单词</div>
+          <div id="wzh_game_meaning" class="wzh_game_meaning">正在加载…</div>
+          <div id="wzh_game_options" class="wzh_game_options"></div>
+        </div>
+        <div id="wzh_game_feedback" class="wzh_game_feedback"></div>
+      </section>
+
+      <!-- 结果面板 -->
+      <section id="wzh_game_result" class="wzh_card wzh_game_panel wzh_hidden">
+        <div class="wzh_game_icon"><img src="images/icons/wb-star.svg" alt=""></div>
+        <div class="wzh_game_title">挑战结束</div>
+        <div class="wzh_game_sub" id="wzh_game_result_tip">这一局手感不错，再来一次？</div>
+        <div class="wzh_game_result_grid">
+          <div><b id="wzh_game_final_score">0</b><span>本局得分</span></div>
+          <div><b id="wzh_game_final_correct">0 / 0</b><span>答对 / 总题数</span></div>
+          <div><b id="wzh_game_final_combo">0</b><span>最高连击</span></div>
+          <div><b id="wzh_game_final_best">0</b><span>历史最高分</span></div>
+        </div>
+        <div class="wzh_game_actions">
+          <button id="wzh_game_again" class="wzh_btn wzh_btn_primary wzh_btn_block" type="button">再来一局</button>
+          <a class="wzh_btn wzh_btn_ghost wzh_btn_block" href="index.html">返回首页</a>
+        </div>
+      </section>
+
+      <div class="wzh_footer_note">
+        单词数据来自 /api/wb 接口 · 最高分仅保存在本机浏览器
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/wzh_wb_common.js?v=20261207c"></script>
+<script src="js/wzh_wb_game.js"></script>
+</body>
+</html>

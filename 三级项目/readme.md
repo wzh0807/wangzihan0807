@@ -23,6 +23,7 @@
 │   ├── register.html         注册
 │   ├── profile.html          个人中心（统计、收藏、退出）
 │   ├── about.html            关于
+│   ├── game.html             单词闪电战小游戏（60 秒四选一）
 │   ├── admin-login.html      后台登录
 │   ├── admin.html            后台仪表盘 + 三实体管理
 │   ├── fullstack.html        前期全栈演示首页（保留）
