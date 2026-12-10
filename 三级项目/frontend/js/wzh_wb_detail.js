@@ -170,8 +170,12 @@
       '<span class="wzh_tag wzh_tag_accent">难度 · ' + wzh_diff.wzh_label + '</span>' +
       '</div>' +
       '<div class="wzh_detail_phonetics">' +
-      '<span class="wzh_phonetic_item"><b>UK</b><span>' + wzh_wb_escape(wzh_phonetic_text(wzh_word.phonetic_uk)) + '</span></span>' +
-      '<span class="wzh_phonetic_item"><b>US</b><span>' + wzh_wb_escape(wzh_phonetic_text(wzh_word.phonetic_us)) + '</span></span>' +
+      '<span class="wzh_phonetic_item"><b>UK</b><span>' + wzh_wb_escape(wzh_phonetic_text(wzh_word.phonetic_uk)) + '</span>' +
+      '<button class="wzh_detail_speak" type="button" data-wzh-speak="uk" aria-label="朗读英式发音">' +
+      '<img class="wzh_icon wzh_icon_sm" src="images/icons/wzh-sound.svg" alt=""></button></span>' +
+      '<span class="wzh_phonetic_item"><b>US</b><span>' + wzh_wb_escape(wzh_phonetic_text(wzh_word.phonetic_us)) + '</span>' +
+      '<button class="wzh_detail_speak" type="button" data-wzh-speak="us" aria-label="朗读美式发音">' +
+      '<img class="wzh_icon wzh_icon_sm" src="images/icons/wzh-sound.svg" alt=""></button></span>' +
       '</div>' +
       '<div class="wzh_detail_meaning">' + wzh_wb_escape(wzh_word.meaning || '暂无释义') + '</div>' +
       '<div class="wzh_detail_short">' + wzh_meta_parts.join(' · ') + '</div>' +
@@ -356,6 +360,14 @@
     var wzh_ai = wzh_by_id('wzh_detail_ai');
     if (wzh_fav) wzh_fav.addEventListener('click', wzh_toggle_favorite);
     if (wzh_ai) wzh_ai.addEventListener('click', wzh_ai_explain);
+
+    // 音标旁的发音按钮：按 data-wzh-speak 选择英音或美音
+    Array.prototype.forEach.call(wzh_doc.querySelectorAll('[data-wzh-speak]'), function (wzh_btn) {
+      wzh_btn.addEventListener('click', function () {
+        if (!wzh_state.wzh_word) return;
+        wzh_wb_speak(wzh_state.wzh_word.word, wzh_btn.getAttribute('data-wzh-speak'));
+      });
+    });
   }
 
   /**

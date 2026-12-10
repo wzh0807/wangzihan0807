@@ -20,12 +20,12 @@ require('dotenv').config({ path: wzh_path.join(__dirname, '..', '.env') });
 const wzh_BASE = (process.env.SILICONFLOW_BASE_URL || 'https://api.siliconflow.cn/v1').replace(/\/+$/, '');
 const wzh_API_KEY = process.env.SILICONFLOW_API_KEY || '';
 const wzh_MODEL = process.env.SILICONFLOW_MODEL || '';
-const wzh_OUT_FILE = wzh_path.join(__dirname, '..', 'wzh_wb_seed_extra.sql');
+const wzh_OUT_FILE = wzh_path.join(__dirname, '..', 'wzh_wb_seed_more.sql');
 
-const wzh_TARGET_PER_BOOK = 15; // 每本词书至少保留的单词数
-const wzh_BATCH_SIZE = 60;      // 每次请求让模型生成 60 个单词
-const wzh_FIRST_ROUNDS = 3;     // 先固定调用 3 次
-const wzh_MAX_ROUNDS = 8;       // 单词仍不够时最多再补到 8 次
+const wzh_TARGET_PER_BOOK = 40; // 每本词书至少保留的单词数
+const wzh_BATCH_SIZE = 30;      // 每次请求让模型生成 30 个单词（过大易超时）
+const wzh_FIRST_ROUNDS = 10;    // 先固定调用 10 次
+const wzh_MAX_ROUNDS = 14;      // 单词仍不够时最多再补到 14 次
 
 // 三次请求的侧重点，尽量覆盖不同场景的常见词
 const wzh_TOPICS = [

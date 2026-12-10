@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：卡片式背单词页
+  功能简介：按每日计划把新词与到期复习词排成卡片队列，展示单词、音标、发音、
+             例句与词根，用认识 / 模糊 / 不认识三档反馈驱动间隔重复记录。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f1e9">
+<title>学习 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+<link rel="stylesheet" href="css/wzh_theme_paper.css">
+<link rel="stylesheet" href="css/wzh_study.css">
+</head>
+<body class="wzh_body">
+
+<div class="wzh_app">
+  <div class="wzh_st_page" id="wzh_st_root"></div>
+</div>
+
+<script src="js/wzh_wb_common.js?v=20261210b"></script>
+<script src="js/wzh_study.js?v=20261210b"></script>
+<script>
+/**
+ * 功能名称：学习页启动
+ * 功能简介：DOM 就绪后调用学习引擎初始化，渲染计划面板或学习卡片。
+ */
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', window.wzh_st_init_study);
+} else {
+  window.wzh_st_init_study();
+}
+</script>
+</body>
+</html>

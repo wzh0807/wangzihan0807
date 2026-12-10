@@ -406,6 +406,36 @@
 }
 ```
 
+### GET /api/wb/words/study
+
+- 修改时间：2026-12-10 14:40
+- 功能说明：学习卡片、复习队列、测验与学习报告使用的完整单词列表；
+  `pos` / `derivatives` / `examples` 已解析为数组，包含音标、词根与例句。
+- 请求参数：`book_id` 可选，传入时只返回该词书的单词；不传返回全部单词
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": [
+    {
+      "id": "w003",
+      "book_id": "cet4",
+      "word": "candidate",
+      "phonetic_uk": "/ˈkændɪdət/",
+      "phonetic_us": "/ˈkændɪdət/",
+      "pos": ["n"],
+      "meaning": "候选人；应试者",
+      "meaning_short": "候选人",
+      "root": "cand (白，光亮)",
+      "derivatives": ["candidacy n. 候选资格"],
+      "examples": [{ "en": "There are three candidates for the position.", "cn": "这个职位有三名候选人。" }]
+    }
+  ]
+}
+```
+
 ### GET /api/wb/words/search
 
 - 修改时间：2026-12-02 08:15

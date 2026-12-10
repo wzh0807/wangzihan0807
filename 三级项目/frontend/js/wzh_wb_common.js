@@ -17,8 +17,8 @@
   /* 底部导航配置：key 与页面脚本传入的高亮标识对应 */
   var wzh_NAV_ITEMS = [
     { wzh_key: 'index', wzh_href: 'index.html', wzh_label: '首页', wzh_icon: 'images/icons/wb-home.svg' },
+    { wzh_key: 'study', wzh_href: 'study.html', wzh_label: '学习', wzh_icon: 'images/icons/wb-word.svg' },
     { wzh_key: 'list', wzh_href: 'list.html', wzh_label: '词书', wzh_icon: 'images/icons/wb-book.svg' },
-    { wzh_key: 'search', wzh_href: 'search.html', wzh_label: '搜索', wzh_icon: 'images/icons/wb-search.svg' },
     { wzh_key: 'profile', wzh_href: 'profile.html', wzh_label: '我的', wzh_icon: 'images/icons/wb-user.svg' },
     { wzh_key: 'fullstack', wzh_href: 'fullstack.html', wzh_label: '全栈演示', wzh_icon: 'images/icons/wb-stack.svg' }
   ];
@@ -1721,6 +1721,15 @@
     if (wzh_p === '/categories' && wzh_m === 'GET') return wzh_wb_demo_ok(wzh_wb_demo_categories());
     if (wzh_p === '/books' && wzh_m === 'GET') return wzh_wb_demo_ok(wzh_wb_demo_books_list(wzh_payload));
     if (wzh_p === '/words/list' && wzh_m === 'GET') return wzh_wb_demo_ok(wzh_wb_demo_words_list(wzh_payload));
+    if (wzh_p === '/words/study' && wzh_m === 'GET') {
+      var wzh_book_filter = String((wzh_payload && wzh_payload.book_id) || '');
+      var wzh_study_list = wzh_wb_demo_words.filter(function (wzh_word) {
+        return !wzh_book_filter || String(wzh_word.book_id) === wzh_book_filter;
+      }).map(function (wzh_word) {
+        return JSON.parse(JSON.stringify(wzh_word));
+      });
+      return wzh_wb_demo_ok(wzh_study_list);
+    }
     if (wzh_p === '/words/detail' && wzh_m === 'GET') return wzh_wb_demo_word_detail(wzh_payload);
     if (wzh_p === '/words/search' && wzh_m === 'GET') {
       var wzh_kw = String((wzh_payload && wzh_payload.kw) || '').trim();
@@ -1728,7 +1737,7 @@
       return wzh_wb_demo_ok(wzh_wb_demo_words_list(wzh_payload));
     }
     if (wzh_p === '/stats' && wzh_m === 'GET') {
-      return wzh_wb_demo_ok({ wordCount: 168, bookCount: 11, userCount: 2, favoriteCount: 4 });
+      return wzh_wb_demo_ok({ wordCount: wzh_wb_demo_words.length, bookCount: wzh_wb_demo_books.length, userCount: 2, favoriteCount: 4 });
     }
     if (wzh_p === '/ai/explain' && wzh_m === 'POST') return wzh_wb_demo_ai_explain(wzh_payload);
 
@@ -2142,6 +2151,29 @@
   }
 
   /**
+   * 功能名称：朗读英文
+   * 功能简介：用浏览器内置 SpeechSynthesis 朗读单词或例句；accent 为 uk 时用英音，
+   *           否则用美音；浏览器不支持时提示换用 Chrome / Edge。
+   */
+  function wzh_wb_speak(wzh_text, wzh_accent) {
+    var wzh_clean = String(wzh_text || '').trim();
+    if (!wzh_clean) return;
+    if (!('speechSynthesis' in wzh_win) || typeof wzh_win.SpeechSynthesisUtterance !== 'function') {
+      wzh_wb_toast('当前浏览器不支持语音朗读，请换用 Chrome / Edge', 'info');
+      return;
+    }
+    try {
+      wzh_win.speechSynthesis.cancel();
+      var wzh_utter = new wzh_win.SpeechSynthesisUtterance(wzh_clean);
+      wzh_utter.lang = wzh_accent === 'uk' ? 'en-GB' : 'en-US';
+      wzh_utter.rate = 0.9;
+      wzh_win.speechSynthesis.speak(wzh_utter);
+    } catch (wzh_err) {
+      console.error('[wzh_wb] 语音朗读失败', wzh_err);
+    }
+  }
+
+  /**
    * 功能名称：骨架屏占位
    * 功能简介：返回 n 行卡片骨架的 HTML 字符串，用于列表加载态。
    */
@@ -2304,6 +2336,7 @@
   wzh_win.wzh_wb_count_up = wzh_wb_count_up;
   wzh_win.wzh_wb_greeting = wzh_wb_greeting;
   wzh_win.wzh_wb_today_text = wzh_wb_today_text;
+  wzh_win.wzh_wb_speak = wzh_wb_speak;
   wzh_win.wzh_wb_skeleton_html = wzh_wb_skeleton_html;
   wzh_win.wzh_wb_state_html = wzh_wb_state_html;
   wzh_win.wzh_wb_btn_loading = wzh_wb_btn_loading;

@@ -1,0 +1,213 @@
+/* ============================================================
+   姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+   文件：frontend/css/wzh_theme_paper.css
+   功能名称：不背单词风格纸质主题
+   功能简介：在 wangzihan.css 之后加载，用米白纸感底色、墨色文字、
+             衬线英文大字与细边框卡片覆盖原有蓝白配色，统一全站视觉。
+   ============================================================ */
+
+/* ---------- 1. 覆盖设计令牌 ---------- */
+:root {
+  --wzh_primary: #2a2723;
+  --wzh_primary_deep: #171512;
+  --wzh_primary_light: #57514a;
+  --wzh_primary_soft: #efe8da;
+  --wzh_primary_ghost: #faf6ee;
+  --wzh_accent: #c2593c;
+  --wzh_accent_soft: #f8e8e0;
+  --wzh_green: #3d7f62;
+  --wzh_green_soft: #e8f1ea;
+  --wzh_red: #b8463c;
+  --wzh_red_soft: #f9e8e6;
+  --wzh_purple: #7a6a8f;
+  --wzh_purple_soft: #efeaf3;
+
+  --wzh_bg: #f5f1e9;
+  --wzh_bg_soft: #faf7f0;
+  --wzh_card: #fffdf8;
+  --wzh_ink: #2a2723;
+  --wzh_text: #5c564c;
+  --wzh_muted: #a09a8d;
+  --wzh_line: #e9e1d3;
+  --wzh_line_strong: #d8cdba;
+
+  --wzh_gradient: linear-gradient(135deg, #2f2b26 0%, #4b453c 100%);
+  --wzh_gradient_soft: linear-gradient(135deg, #f6f1e6 0%, #fbf8f1 100%);
+  --wzh_shadow: 0 10px 24px rgba(74, 62, 45, .09);
+  --wzh_shadow_sm: 0 3px 10px rgba(74, 62, 45, .06);
+  --wzh_shadow_primary: 0 10px 22px rgba(42, 39, 35, .22);
+
+  --wzh_font_serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC",
+    Georgia, "Times New Roman", serif;
+}
+
+/* ---------- 2. 页面底色 ---------- */
+body.wzh_body {
+  background:
+    radial-gradient(820px 420px at 8% -10%, rgba(194, 89, 60, .07), transparent 62%),
+    radial-gradient(700px 380px at 96% 2%, rgba(61, 127, 98, .06), transparent 58%),
+    var(--wzh_bg);
+  color: var(--wzh_ink);
+}
+
+::selection { background: rgba(194, 89, 60, .18); }
+:focus-visible { outline: 2px solid rgba(194, 89, 60, .45); outline-offset: 2px; }
+
+/* ---------- 3. 顶部栏 ---------- */
+.wzh_page_head {
+  background: rgba(250, 247, 240, .84);
+}
+.wzh_page_head.wzh_head_scrolled {
+  background: rgba(255, 253, 248, .96);
+  border-bottom-color: var(--wzh_line);
+  box-shadow: 0 6px 16px rgba(74, 62, 45, .06);
+}
+.wzh_head_title { font-family: var(--wzh_font_serif); letter-spacing: .6px; }
+.wzh_head_btn {
+  background: var(--wzh_card);
+  border-color: var(--wzh_line);
+  box-shadow: none;
+  border-radius: 14px;
+}
+.wzh_head_btn:active { background: var(--wzh_primary_ghost); }
+
+.wzh_brand_logo {
+  background: var(--wzh_gradient);
+  border-radius: 14px;
+  box-shadow: 0 6px 14px rgba(42, 39, 35, .18);
+}
+.wzh_brand_name { font-family: var(--wzh_font_serif); letter-spacing: 1.2px; }
+.wzh_brand_sub { letter-spacing: 2px; color: var(--wzh_muted); }
+
+/* ---------- 4. 卡片与分区 ---------- */
+.wzh_card {
+  background: var(--wzh_card);
+  border: 1px solid var(--wzh_line);
+  border-radius: 20px;
+  box-shadow: none;
+}
+.wzh_section_title { font-family: var(--wzh_font_serif); letter-spacing: .6px; }
+.wzh_section_more { color: var(--wzh_accent); }
+.wzh_section_more:hover { color: #a4472e; }
+.wzh_divider {
+  background: linear-gradient(90deg, transparent, var(--wzh_line_strong), transparent);
+}
+
+/* ---------- 5. 按钮 / 标签 / 芯片 ---------- */
+.wzh_btn { border-radius: 999px; font-weight: 600; letter-spacing: .4px; }
+.wzh_btn_primary {
+  background: var(--wzh_gradient);
+  box-shadow: var(--wzh_shadow_primary);
+}
+.wzh_btn_primary:hover { box-shadow: 0 12px 24px rgba(42, 39, 35, .26); }
+.wzh_btn_soft {
+  color: var(--wzh_ink);
+  background: var(--wzh_primary_soft);
+}
+.wzh_btn_ghost {
+  background: var(--wzh_card);
+  border-color: var(--wzh_line_strong);
+  color: var(--wzh_text);
+}
+.wzh_chip {
+  background: var(--wzh_card);
+  border-color: var(--wzh_line);
+  color: var(--wzh_text);
+}
+.wzh_chip.wzh_chip_active {
+  background: var(--wzh_ink);
+  border-color: var(--wzh_ink);
+  color: #fffdf8;
+  box-shadow: none;
+}
+.wzh_tag { background: var(--wzh_primary_soft); color: #6a5c46; }
+.wzh_tag_accent { background: var(--wzh_accent_soft); color: #a4472e; }
+.wzh_tag_green { background: var(--wzh_green_soft); color: #2f6a51; }
+
+/* ---------- 6. 英文单词衬线大字 ---------- */
+.wzh_daily_word,
+.wzh_detail_word,
+.wzh_word_main,
+.wzh_slide_name {
+  font-family: var(--wzh_font_serif);
+  letter-spacing: .5px;
+}
+.wzh_daily_word { font-weight: 600; }
+.wzh_daily { background: var(--wzh_card); border: 1px solid var(--wzh_line); color: var(--wzh_ink); }
+.wzh_daily_word { color: var(--wzh_ink); text-shadow: none; }
+.wzh_daily_phonetic { color: var(--wzh_muted); }
+.wzh_daily_meaning { color: var(--wzh_text); }
+.wzh_daily_foot { color: var(--wzh_muted); }
+.wzh_daily_refresh { color: var(--wzh_muted); }
+.wzh_daily_refresh:hover { background: var(--wzh_primary_soft); }
+.wzh_daily_refresh .wzh_icon { filter: none; opacity: .6; }
+.wzh_daily_go { background: var(--wzh_accent_soft); color: var(--wzh_accent); }
+.wzh_daily_go:hover { background: #f3d9ce; }
+.wzh_daily_label { color: var(--wzh_accent); }
+.wzh_daily_go { color: var(--wzh_accent); }
+
+.wzh_greet_hi { font-family: var(--wzh_font_serif); letter-spacing: .8px; }
+.wzh_avatar { background: var(--wzh_gradient); }
+
+/* ---------- 7. 列表 / 统计 ---------- */
+.wzh_stat {
+  background: var(--wzh_card);
+  border: 1px solid var(--wzh_line);
+  border-radius: 18px;
+  box-shadow: none;
+}
+.wzh_stat_value { font-family: var(--wzh_font_serif); }
+.wzh_word_item,
+.wzh_fav_item,
+.wzh_related_item {
+  background: var(--wzh_card);
+  border-color: var(--wzh_line);
+}
+.wzh_word_item:hover { background: #fbf7ee; }
+.wzh_fav_btn_active { color: var(--wzh_accent); }
+.wzh_highlight { background: rgba(194, 89, 60, .18); color: inherit; }
+
+/* ---------- 8. 底部导航 ---------- */
+.wzh_bottom_nav {
+  background: rgba(255, 253, 248, .96);
+  border-top: 1px solid var(--wzh_line);
+  box-shadow: 0 -6px 18px rgba(74, 62, 45, .05);
+}
+.wzh_tab { color: var(--wzh_muted); }
+.wzh_tab_active { color: var(--wzh_ink); }
+.wzh_tab_active .wzh_tab_icon { filter: none; opacity: 1; }
+.wzh_tab_icon { opacity: .65; }
+
+/* ---------- 9. 表单 ---------- */
+.wzh_input,
+.wzh_select,
+.wzh_textarea {
+  background: var(--wzh_card);
+  border: 1px solid var(--wzh_line);
+  color: var(--wzh_ink);
+}
+.wzh_input:focus,
+.wzh_select:focus,
+.wzh_textarea:focus { border-color: var(--wzh_line_strong); box-shadow: 0 0 0 3px rgba(194, 89, 60, .10); }
+.wzh_search_box { background: var(--wzh_card); border-color: var(--wzh_line); }
+.wzh_btn_primary .wzh_icon { filter: brightness(0) invert(1); }
+
+/* ---------- 10. 详情页发音按钮 ---------- */
+.wzh_detail_speak {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--wzh_line);
+  background: var(--wzh_bg_soft);
+  vertical-align: middle;
+}
+.wzh_detail_speak:active { transform: scale(.92); border-color: var(--wzh_accent); }
+
+/* ---------- 11. 小屏细节 ---------- */
+@media (max-width: 420px) {
+  .wzh_section_title { font-size: 16px; }
+}

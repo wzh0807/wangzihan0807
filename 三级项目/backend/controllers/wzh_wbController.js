@@ -93,6 +93,27 @@ async function wzh_wordsList(wzh_req, wzh_res) {
 }
 
 /**
+ * 功能名称：wzh_studyWords
+ * 功能简介：GET /api/wb/words/study，返回学习卡片所需的完整单词数组，
+ *           可选 book_id 过滤；pos / derivatives / examples 解析为数组。
+ */
+async function wzh_studyWords(wzh_req, wzh_res) {
+  try {
+    var wzh_rows = await wzh_model.wzh_listStudyWords(wzh_req.query.book_id);
+    var wzh_list = wzh_rows.map(function (wzh_row) {
+      return Object.assign({}, wzh_row, {
+        pos: wzh_parseJsonArray(wzh_row.pos),
+        derivatives: wzh_parseJsonArray(wzh_row.derivatives),
+        examples: wzh_parseJsonArray(wzh_row.examples)
+      });
+    });
+    wzh_res.json({ code: 0, msg: 'ok', data: wzh_list });
+  } catch (wzh_err) {
+    wzh_res.json({ code: -1, msg: '学习单词获取失败：' + wzh_err.message, data: null });
+  }
+}
+
+/**
  * 功能名称：wzh_wordsSearch
  * 功能简介：GET /api/wb/words/search，kw 必填，分页返回匹配的单词摘要。
  */
@@ -443,6 +464,7 @@ module.exports = {
   wzh_categories: wzh_categories,
   wzh_books: wzh_books,
   wzh_wordsList: wzh_wordsList,
+  wzh_studyWords: wzh_studyWords,
   wzh_wordsSearch: wzh_wordsSearch,
   wzh_wordDetail: wzh_wordDetail,
   wzh_stats: wzh_stats,

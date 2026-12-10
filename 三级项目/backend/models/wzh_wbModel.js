@@ -224,6 +224,22 @@ async function wzh_listWords(wzh_opts) {
 }
 
 /**
+ * 功能名称：wzh_listStudyWords
+ * 功能简介：学习/复习/测验使用的完整单词列表，可按 book_id 过滤；
+ *           返回全字段（JSON 字段由控制器解析），供卡片展示例句与词根。
+ */
+async function wzh_listStudyWords(wzh_bookId) {
+  var wzh_sql = 'SELECT * FROM wzh_wb_word';
+  var wzh_params = [];
+  if (wzh_bookId) {
+    wzh_sql += ' WHERE book_id = ?';
+    wzh_params.push(String(wzh_bookId));
+  }
+  wzh_sql += ' ORDER BY book_id ASC, id ASC';
+  return wzh_query(wzh_sql, wzh_params);
+}
+
+/**
  * 功能名称：wzh_adminListWords
  * 功能简介：后台单词分页列表，支持关键词搜索，附带所属词书名称 book_name。
  */
@@ -607,6 +623,7 @@ module.exports = {
   wzh_deleteBook: wzh_deleteBook,
   // 单词
   wzh_listWords: wzh_listWords,
+  wzh_listStudyWords: wzh_listStudyWords,
   wzh_adminListWords: wzh_adminListWords,
   wzh_findWordById: wzh_findWordById,
   wzh_findWordByText: wzh_findWordByText,

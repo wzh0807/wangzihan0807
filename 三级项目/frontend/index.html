@@ -13,6 +13,8 @@
 <title>词蓝单词 · 首页</title>
 <link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
+<link rel="stylesheet" href="css/wzh_theme_paper.css">
+<link rel="stylesheet" href="css/wzh_study.css">
 </head>
 <body class="wzh_body">
 
@@ -49,6 +51,9 @@
           <span id="wzh_greet_name" class="wzh_greet_name">登录 / 我的</span>
         </a>
       </section>
+
+      <!-- 今日学习任务 -->
+      <section id="wzh_st_today" class="wzh_st_today wzh_reveal"></section>
 
       <!-- 每日单词 -->
       <section id="wzh_daily_card" class="wzh_daily wzh_reveal wzh_reveal_d1">
@@ -101,6 +106,23 @@
         <span class="wzh_game_entry_go">开始 ›</span>
       </a>
 
+      <!-- 学习工具入口 -->
+      <section class="wzh_section wzh_reveal">
+        <div class="wzh_section_head">
+          <h2 class="wzh_section_title">
+            <img class="wzh_icon" src="images/icons/wzh-report.svg" alt="">学习工具
+          </h2>
+        </div>
+        <div class="wzh_st_today_grid">
+          <a class="wzh_st_today_cell" href="test.html">
+            <b>测验</b><span>四选一 + 拼写</span>
+          </a>
+          <a class="wzh_st_today_cell" href="report.html">
+            <b>报告</b><span>打卡与词书进度</span>
+          </a>
+        </div>
+      </section>
+
       <!-- 词书轮播 -->
       <section class="wzh_section wzh_reveal wzh_reveal_d3">
         <div class="wzh_section_head">
@@ -149,7 +171,20 @@
   </div>
 </div>
 
-<script src="js/wzh_wb_common.js?v=20261210a"></script>
+<script src="js/wzh_wb_common.js?v=20261210c"></script>
+<script src="js/wzh_study.js?v=20261210c"></script>
+<script>
+/**
+ * 功能名称：首页今日任务渲染
+ * 功能简介：先读取词书列表，再渲染今日新学进度、待复习数量与连续打卡天数。
+ */
+window.wzh_st_load_books().then(function () {
+  window.wzh_st_render_today('wzh_st_today');
+}).catch(function (wzh_err) {
+  console.error('[index] 今日任务渲染失败', wzh_err);
+  window.wzh_st_render_today('wzh_st_today');
+});
+</script>
 <script src="js/wzh_wb_index.js"></script>
 </body>
 </html>

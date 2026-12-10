@@ -18,6 +18,7 @@ var wzh_wbPublicRouter = wzh_express.Router();
 wzh_wbPublicRouter.get('/categories', wzh_ctrl.wzh_categories);
 wzh_wbPublicRouter.get('/books', wzh_ctrl.wzh_books);
 wzh_wbPublicRouter.get('/words/list', wzh_ctrl.wzh_wordsList);
+wzh_wbPublicRouter.get('/words/study', wzh_ctrl.wzh_studyWords);
 wzh_wbPublicRouter.get('/words/detail', wzh_ctrl.wzh_wordDetail);
 wzh_wbPublicRouter.get('/words/search', wzh_ctrl.wzh_wordsSearch);
 wzh_wbPublicRouter.get('/stats', wzh_ctrl.wzh_stats);

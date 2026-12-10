@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：单词测验页
+  功能简介：从已学单词中随机出 10 道题，混合英译中、中译英与拼写三种题型，
+             提交后即时判分，并在结束时统计正确率写入学习记录。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f1e9">
+<title>单词测验 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+<link rel="stylesheet" href="css/wzh_theme_paper.css">
+<link rel="stylesheet" href="css/wzh_study.css">
+</head>
+<body class="wzh_body">
+
+<div class="wzh_app">
+  <div class="wzh_st_page" id="wzh_st_root"></div>
+</div>
+
+<script src="js/wzh_wb_common.js?v=20261210b"></script>
+<script src="js/wzh_study.js?v=20261210b"></script>
+<script>
+/**
+ * 功能名称：测验页启动
+ * 功能简介：DOM 就绪后调用出题与判分初始化。
+ */
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', window.wzh_st_init_test);
+} else {
+  window.wzh_st_init_test();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,678 @@
+/* ============================================================
+   姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+   文件：frontend/css/wzh_study.css
+   功能名称：学习 / 复习 / 测验 / 报告页样式
+   功能简介：不背单词式极简学习卡片：大字单词、音标发音、释义折叠、
+             三档记忆反馈、计划选择、测验选项与学习报告图表。
+   ============================================================ */
+
+/* ---------- 1. 通用隐藏 ---------- */
+.wzh_st_hidden { display: none !important; }
+
+/* ---------- 2. 学习页框架 ---------- */
+.wzh_st_page { padding: 0 18px 24px; }
+
+.wzh_st_topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 6px;
+}
+.wzh_st_close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid var(--wzh_line);
+  background: var(--wzh_card);
+  color: var(--wzh_text);
+  font-size: 18px;
+  line-height: 1;
+  flex: none;
+}
+.wzh_st_topbar_title {
+  flex: 1;
+  font-family: var(--wzh_font_serif);
+  font-size: 15px;
+  letter-spacing: .8px;
+  color: var(--wzh_text);
+}
+.wzh_st_counter {
+  font-size: 12.5px;
+  color: var(--wzh_muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wzh_st_progress {
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(42, 39, 35, .08);
+  overflow: hidden;
+}
+.wzh_st_progress_fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--wzh_accent);
+  transition: width .3s var(--wzh_ease);
+}
+
+/* ---------- 3. 学习卡片 ---------- */
+.wzh_st_card {
+  position: relative;
+  margin-top: 16px;
+  padding: 30px 20px 24px;
+  min-height: calc(100vh - 210px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--wzh_card);
+  border: 1px solid var(--wzh_line);
+  border-radius: 24px;
+}
+
+.wzh_st_word {
+  margin: 0;
+  font-family: var(--wzh_font_serif);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .5px;
+  text-align: center;
+  word-break: break-word;
+}
+
+.wzh_st_phonetics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  margin-top: 14px;
+}
+.wzh_st_phonetic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--wzh_muted);
+  font-family: var(--wzh_font_serif);
+}
+.wzh_st_phonetic b {
+  font-family: var(--wzh_font);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .8px;
+  color: var(--wzh_muted);
+}
+.wzh_st_speak {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--wzh_line);
+  background: var(--wzh_bg_soft);
+}
+.wzh_st_speak img { width: 15px; height: 15px; }
+.wzh_st_speak:active { transform: scale(.92); }
+.wzh_st_speak.wzh_st_speaking { border-color: var(--wzh_accent); background: var(--wzh_accent_soft); }
+
+/* 释义与内容区 */
+.wzh_st_reveal_area {
+  width: 100%;
+  margin-top: 26px;
+  flex: 1;
+}
+.wzh_st_meaning {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--wzh_ink);
+  text-align: center;
+}
+.wzh_st_pos {
+  display: inline-flex;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.wzh_st_pos span {
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  color: #6a5c46;
+  background: var(--wzh_primary_soft);
+}
+
+.wzh_st_block {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--wzh_line);
+  text-align: left;
+}
+.wzh_st_block_title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--wzh_muted);
+}
+.wzh_st_block_title img { width: 14px; height: 14px; }
+.wzh_st_example { margin-bottom: 10px; }
+.wzh_st_example_en {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--wzh_ink);
+  font-family: var(--wzh_font_serif);
+}
+.wzh_st_example_cn {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--wzh_muted);
+}
+.wzh_st_root {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--wzh_text);
+  background: var(--wzh_bg_soft);
+  border: 1px solid var(--wzh_line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.wzh_st_derivs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wzh_st_derivs span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--wzh_text);
+  background: var(--wzh_bg_soft);
+  border: 1px solid var(--wzh_line);
+}
+
+/* 未揭示时的提示 */
+.wzh_st_reveal_btn {
+  margin: 30px auto 0;
+  width: 100%;
+  max-width: 260px;
+  min-height: 48px;
+  border-radius: 999px;
+  border: 1px dashed var(--wzh_line_strong);
+  background: transparent;
+  color: var(--wzh_text);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.wzh_st_reveal_btn:active { background: var(--wzh_primary_ghost); }
+.wzh_st_hint {
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--wzh_muted);
+  text-align: center;
+  letter-spacing: .5px;
+}
+
+/* ---------- 4. 三档记忆反馈 ---------- */
+.wzh_st_grades {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  margin-top: 22px;
+}
+.wzh_st_grade {
+  min-height: 52px;
+  border-radius: 14px;
+  border: 1px solid var(--wzh_line);
+  background: var(--wzh_card);
+  color: var(--wzh_text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  transition: transform .15s var(--wzh_ease), background .2s, border-color .2s;
+}
+.wzh_st_grade small {
+  display: block;
+  margin-top: 1px;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--wzh_muted);
+}
+.wzh_st_grade:active { transform: scale(.96); }
+.wzh_st_grade_forgot { color: #a4472e; border-color: #ecc9bd; background: #fdf3ef; }
+.wzh_st_grade_forgot small { color: #c08a78; }
+.wzh_st_grade_fuzzy { color: #8a6a22; border-color: #e9d9b5; background: #fdf8ec; }
+.wzh_st_grade_fuzzy small { color: #b79c62; }
+.wzh_st_grade_known { color: #2f6a51; border-color: #c6ddd1; background: #f1f8f4; }
+.wzh_st_grade_known small { color: #71a08b; }
+
+/* ---------- 5. 学习计划面板 ---------- */
+.wzh_st_plan {
+  margin-top: 16px;
+  padding: 22px 18px;
+  background: var(--wzh_card);
+  border: 1px solid var(--wzh_line);
+  border-radius: 24px;
+}
+.wzh_st_plan_title {
+  font-family: var(--wzh_font_serif);
+  font-size: 20px;
+  letter-spacing: .8px;
+}
+.wzh_st_plan_sub {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--wzh_muted);
+}
+.wzh_st_field { margin-top: 20px; }
+.wzh_st_field_label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--wzh_muted);
+}
+.wzh_st_field .wzh_select { width: 100%; }
+.wzh_st_options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.wzh_st_option {
+  min-height: 46px;
+  border-radius: 13px;
+  border: 1px solid var(--wzh_line);
+  background: var(--wzh_card);
+  color: var(--wzh_text);
+  font-size: 14px;
+}
+.wzh_st_option_active {
+  background: var(--wzh_ink);
+  border-color: var(--wzh_ink);
+  color: #fffdf8;
+}
+
+/* ---------- 6. 结算面板 ---------- */
+.wzh_st_finish {
+  margin-top: 16px;
+  padding: 30px 20px;
+  text-align: center;
+  background: var(--wzh_card);
+  border: 1px solid var(--wzh_line);
+  border-radius: 24px;
+}
+.wzh_st_finish_mark {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--wzh_font_serif);
+  font-size: 26px;
+  color: #2f6a51;
+  background: var(--wzh_green_soft);
+  border: 1px solid #c6ddd1;
+}
+.wzh_st_finish_title {
+  font-family: var(--wzh_font_serif);
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+.wzh_st_finish_sub {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--wzh_muted);
+}
+.wzh_st_summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 22px 0 8px;
+}
+.wzh_st_summary div {
+  padding: 12px 6px;
+  border-radius: 14px;
+  background: var(--wzh_bg_soft);
+  border: 1px solid var(--wzh_line);
+}
+.wzh_st_summary b {
+  display: block;
+  font-family: var(--wzh_font_serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--wzh_ink);
+}
+.wzh_st_summary span { font-size: 11px; color: var(--wzh_muted); }
+
+/* ---------- 7. 复习页 ---------- */
+.wzh_st_due {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--wzh_accent_soft);
+  border: 1px solid #efd4c9;
+}
+.wzh_st_due_icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--wzh_card);
+  flex: none;
+}
+.wzh_st_due_icon img { width: 18px; height: 18px; }
+.wzh_st_due_text { flex: 1; min-width: 0; }
+.wzh_st_due_text b { display: block; font-size: 14px; color: #8f3d26; }
+.wzh_st_due_text span { font-size: 11.5px; color: #b07a68; }
+.wzh_st_due_num {
+  font-family: var(--wzh_font_serif);
+  font-size: 26px;
+  color: var(--wzh_accent);
+}
+
+/* ---------- 8. 测验页 ---------- */
+.wzh_st_quiz_head {
+  margin-top: 14px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.wzh_st_quiz_type {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--wzh_muted);
+}
+.wzh_st_quiz_progress {
+  font-size: 12.5px;
+  color: var(--wzh_muted);
+  font-variant-numeric: tabular-nums;
+}
+.wzh_st_question {
+  margin-top: 18px;
+  padding: 28px 20px 24px;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--wzh_card);
+  border: 1px solid var(--wzh_line);
+  border-radius: 22px;
+}
+.wzh_st_question_word {
+  font-family: var(--wzh_font_serif);
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  text-align: center;
+}
+.wzh_st_question_meaning {
+  font-size: 19px;
+  text-align: center;
+  line-height: 1.6;
+}
+.wzh_st_question_sub {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--wzh_muted);
+  letter-spacing: .5px;
+}
+.wzh_st_choices {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.wzh_st_choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  text-align: left;
+  border-radius: 14px;
+  border: 1px solid var(--wzh_line);
+  background: var(--wzh_card);
+  color: var(--wzh_ink);
+  font-size: 14.5px;
+}
+.wzh_st_choice_key {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--wzh_line_strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--wzh_muted);
+  flex: none;
+}
+.wzh_st_choice_right { border-color: #b5d4c3; background: #f1f8f4; color: #2f6a51; }
+.wzh_st_choice_wrong { border-color: #e6bfb8; background: #fdf3f1; color: #a4472e; }
+.wzh_st_choice:disabled { opacity: 1; }
+.wzh_st_spell {
+  width: 100%;
+  margin-top: 18px;
+  min-height: 50px;
+  padding: 0 16px;
+  text-align: center;
+  font-family: var(--wzh_font_serif);
+  font-size: 22px;
+  letter-spacing: 2px;
+  border-radius: 14px;
+  border: 1px solid var(--wzh_line_strong);
+  background: var(--wzh_card);
+  color: var(--wzh_ink);
+}
+.wzh_st_feedback {
+  min-height: 24px;
+  margin-top: 12px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--wzh_muted);
+}
+.wzh_st_feedback_ok { color: #2f6a51; }
+.wzh_st_feedback_err { color: #a4472e; }
+
+/* ---------- 9. 学习报告 ---------- */
+.wzh_st_hero {
+  margin-top: 14px;
+  padding: 22px 20px;
+  border-radius: 24px;
+  background: var(--wzh_gradient);
+  color: #f7f2e8;
+}
+.wzh_st_hero_label { font-size: 11.5px; letter-spacing: 1.5px; opacity: .72; }
+.wzh_st_hero_num {
+  margin-top: 6px;
+  font-family: var(--wzh_font_serif);
+  font-size: 40px;
+  line-height: 1.1;
+}
+.wzh_st_hero_num small { font-size: 14px; margin-left: 4px; opacity: .8; }
+.wzh_st_hero_row {
+  display: flex;
+  gap: 24px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(247, 242, 232, .18);
+}
+.wzh_st_hero_row div { font-size: 12px; opacity: .9; }
+.wzh_st_hero_row b { display: block; font-size: 17px; margin-bottom: 2px; }
+
+.wzh_st_panel {
+  margin-top: 16px;
+  padding: 18px;
+  background: var(--wzh_card);
+  border: 1px solid var(--wzh_line);
+  border-radius: 20px;
+}
+.wzh_st_panel_title {
+  font-family: var(--wzh_font_serif);
+  font-size: 15px;
+  letter-spacing: .8px;
+}
+.wzh_st_panel_sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--wzh_muted);
+}
+.wzh_st_bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 120px;
+  margin-top: 18px;
+}
+.wzh_st_bar_item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 100%;
+}
+.wzh_st_bar {
+  width: 100%;
+  max-width: 26px;
+  min-height: 3px;
+  border-radius: 6px 6px 3px 3px;
+  background: var(--wzh_accent);
+  opacity: .85;
+}
+.wzh_st_bar_item span { font-size: 10px; color: var(--wzh_muted); }
+
+.wzh_st_heat {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 16px;
+}
+.wzh_st_heat_cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  background: #f3eee3;
+}
+.wzh_st_heat_l1 { background: #f2d9cf; }
+.wzh_st_heat_l2 { background: #e2b7a6; }
+.wzh_st_heat_l3 { background: #cf8f74; }
+.wzh_st_heat_l4 { background: var(--wzh_accent); }
+.wzh_st_heat_legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-top: 10px;
+  font-size: 10.5px;
+  color: var(--wzh_muted);
+}
+.wzh_st_heat_legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: #f3eee3;
+}
+.wzh_st_heat_legend i:nth-of-type(2) { background: #f2d9cf; }
+.wzh_st_heat_legend i:nth-of-type(3) { background: #e2b7a6; }
+.wzh_st_heat_legend i:nth-of-type(4) { background: #cf8f74; }
+.wzh_st_heat_legend i:nth-of-type(5) { background: var(--wzh_accent); }
+
+.wzh_st_book_row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--wzh_line);
+}
+.wzh_st_book_row:last-child { border-bottom: 0; padding-bottom: 0; }
+.wzh_st_book_name { flex: 1; min-width: 0; font-size: 13.5px; }
+.wzh_st_book_name span { display: block; font-size: 11px; color: var(--wzh_muted); margin-top: 1px; }
+.wzh_st_book_ring {
+  font-family: var(--wzh_font_serif);
+  font-size: 15px;
+  color: var(--wzh_accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 10. 首页今日任务卡 ---------- */
+.wzh_st_today {
+  margin-top: 16px;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--wzh_card);
+  border: 1px solid var(--wzh_line);
+  position: relative;
+  overflow: hidden;
+}
+.wzh_st_today::after {
+  content: "";
+  position: absolute;
+  right: -46px;
+  top: -46px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(194, 89, 60, .10), transparent 70%);
+}
+.wzh_st_today_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wzh_st_today_title {
+  font-family: var(--wzh_font_serif);
+  font-size: 18px;
+  letter-spacing: .8px;
+}
+.wzh_st_today_streak {
+  font-size: 11.5px;
+  color: var(--wzh_accent);
+  background: var(--wzh_accent_soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.wzh_st_today_grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.wzh_st_today_cell {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--wzh_bg_soft);
+  border: 1px solid var(--wzh_line);
+}
+.wzh_st_today_cell b {
+  display: block;
+  font-family: var(--wzh_font_serif);
+  font-size: 22px;
+  font-weight: 600;
+}
+.wzh_st_today_cell span { font-size: 11px; color: var(--wzh_muted); }
+.wzh_st_today_actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.wzh_st_today_actions .wzh_btn { flex: 1; }

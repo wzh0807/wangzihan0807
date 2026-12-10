@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：到期单词复习页
+  功能简介：读取本地学习记录，把到期单词排成复习卡片；没有到期词时展示空状态，
+             并引导去学习新词。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f1e9">
+<title>复习 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+<link rel="stylesheet" href="css/wzh_theme_paper.css">
+<link rel="stylesheet" href="css/wzh_study.css">
+</head>
+<body class="wzh_body">
+
+<div class="wzh_app">
+  <div class="wzh_st_page" id="wzh_st_root"></div>
+</div>
+
+<script src="js/wzh_wb_common.js?v=20261210b"></script>
+<script src="js/wzh_study.js?v=20261210b"></script>
+<script>
+/**
+ * 功能名称：复习页启动
+ * 功能简介：DOM 就绪后调用复习队列初始化。
+ */
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', window.wzh_st_init_review);
+} else {
+  window.wzh_st_init_review();
+}
+</script>
+</body>
+</html>
