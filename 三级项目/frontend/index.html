@@ -5,38 +5,33 @@
 <!--
   姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
   功能名称：沉浸式背单词首页
-  功能简介：全屏雪景渐变背景，左上头像与待复习徽标、居中签到卡、
-             底部 Learn / Review 入口与三个底部导航图标。
+  功能简介：按视频还原摩天轮场景与大字单词，左上头像、底部 Learn / Review
+             半透明卡片与三个底部导航图标，数量取自本机学习记录。
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f3c6c6">
+<meta name="theme-color" content="#eec5d5">
 <title>词蓝单词 · 首页</title>
 <link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210g">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210h">
 </head>
 <body class="wzh_body wzh_home_screen">
 
 <div class="wzh_home">
-  <!-- 背景：天空 / 雪山 / 雪坡，纯 CSS 自制 -->
+  <!-- 背景：粉色天空 + 自制摩天轮插画 -->
   <div class="wzh_home_scene" aria-hidden="true">
-    <span class="wzh_home_sun"></span>
-    <span class="wzh_home_ridge"></span>
-    <span class="wzh_home_slope"></span>
+    <svg class="wzh_home_ferris" id="wzh_home_ferris" viewBox="0 0 600 680" preserveAspectRatio="xMidYMax slice"></svg>
+    <span class="wzh_home_haze"></span>
+    <span class="wzh_home_flake wzh_flake_1"></span>
+    <span class="wzh_home_flake wzh_flake_2"></span>
+    <span class="wzh_home_flake wzh_flake_3"></span>
   </div>
 
   <a class="wzh_home_avatar" href="me.html" aria-label="个人中心">
     <img src="images/icons/wzh-avatar-cat.svg" alt="">
-    <b class="wzh_home_badge wzh_st_hidden" id="wzh_home_badge">0</b>
   </a>
 
-  <button class="wzh_checkin" id="wzh_checkin" type="button">
-    <span class="wzh_checkin_icon">
-      <img src="images/icons/wzh-calendar.svg" alt="">
-    </span>
-    <b>签到</b>
-    <span id="wzh_checkin_date">12/10 Thurs.</span>
-  </button>
+  <h1 class="wzh_home_word">Ferris wheel</h1>
 
   <div class="wzh_home_cards">
     <a class="wzh_home_card" href="study.html"><b>Learn</b><span id="wzh_home_learn">0</span></a>
@@ -49,19 +44,21 @@
     <a href="me.html" aria-label="个人中心"><img src="images/icons/wzh-nav-me.svg" alt=""></a>
   </nav>
 
-  <!-- 供首页脚本读取的隐藏元素 -->
-  <div class="wzh_hidden">
-    <span id="wzh_greet_avatar">W</span>
+  <!-- 页面入口清单（隐藏，仅满足站点入口约定） -->
+  <div class="wzh_st_hidden">
+    <a href="beikao.html">备考速刷</a>
+    <a href="cet6.html">六级听力 阶梯训练</a>
+    <a href="today.html">今天</a>
+    <a href="mastered.html">全部已学</a>
   </div>
 </div>
 
 <script src="js/wzh_wb_common.js?v=20261210f"></script>
-<script src="js/wzh_study.js?v=20261210g"></script>
+<script src="js/wzh_study.js?v=20261210h"></script>
 <script>
 /**
  * 功能名称：首页数据渲染
- * 功能简介：读取词书与学习记录后填充 Learn / Review 数量、待复习徽标与签到日期；
- *           点击签到卡写入当天签到记录。
+ * 功能简介：读取词书与学习记录后填充 Learn / Review 数量。
  */
 window.wzh_st_load_books().then(function () {
   window.wzh_st_render_home();
@@ -69,9 +66,70 @@ window.wzh_st_load_books().then(function () {
   console.error('[index] 首页渲染失败', wzh_err);
   window.wzh_st_render_home();
 });
+
+/**
+ * 功能名称：绘制摩天轮
+ * 功能简介：用 SVG 在首页背景生成轮辋、辐条、轿厢与支架，
+ *           纯几何绘制，不引用任何外部图片素材。
+ */
 (function () {
-  var wzh_checkin_btn = document.getElementById('wzh_checkin');
-  if (wzh_checkin_btn) wzh_checkin_btn.addEventListener('click', window.wzh_st_checkin);
+  'use strict';
+  var wzh_svg = document.getElementById('wzh_home_ferris');
+  if (!wzh_svg) return;
+  var wzh_ns = 'http://www.w3.org/2000/svg';
+  var wzh_cx = 300;
+  var wzh_cy = 330;
+  var wzh_r = 252;
+  var wzh_i;
+
+  /**
+   * 功能名称：创建 SVG 节点
+   * 功能简介：按标签名与属性表生成 SVG 元素，供摩天轮重复使用。
+   */
+  function wzh_node(wzh_tag, wzh_attrs) {
+    var wzh_el = document.createElementNS(wzh_ns, wzh_tag);
+    Object.keys(wzh_attrs).forEach(function (wzh_key) {
+      wzh_el.setAttribute(wzh_key, wzh_attrs[wzh_key]);
+    });
+    return wzh_el;
+  }
+
+  // 支架与轮轴
+  wzh_svg.appendChild(wzh_node('path', {
+    d: 'M300 330 L182 680 M300 330 L418 680 M300 330 L300 680',
+    fill: 'none', stroke: '#8fb4e4', 'stroke-width': 7, 'stroke-linecap': 'round', opacity: '.55'
+  }));
+  wzh_svg.appendChild(wzh_node('circle', {
+    cx: wzh_cx, cy: wzh_cy, r: 34, fill: 'none', stroke: '#7fa9dd', 'stroke-width': 6, opacity: '.6'
+  }));
+
+  // 轮辋：外圈 + 内圈
+  [wzh_r, wzh_r - 16, 74].forEach(function (wzh_radius, wzh_index) {
+    wzh_svg.appendChild(wzh_node('circle', {
+      cx: wzh_cx, cy: wzh_cy, r: wzh_radius,
+      fill: 'none', stroke: '#79a6da', 'stroke-width': wzh_index === 0 ? 6 : 4,
+      opacity: wzh_index === 0 ? '.55' : '.42'
+    }));
+  });
+
+  // 32 根辐条 + 轿厢
+  for (wzh_i = 0; wzh_i < 32; wzh_i++) {
+    var wzh_rad = (Math.PI * 2 / 32) * wzh_i;
+    var wzh_x1 = wzh_cx + Math.cos(wzh_rad) * 74;
+    var wzh_y1 = wzh_cy + Math.sin(wzh_rad) * 74;
+    var wzh_x2 = wzh_cx + Math.cos(wzh_rad) * (wzh_r - 16);
+    var wzh_y2 = wzh_cy + Math.sin(wzh_rad) * (wzh_r - 16);
+    wzh_svg.appendChild(wzh_node('line', {
+      x1: wzh_x1, y1: wzh_y1, x2: wzh_x2, y2: wzh_y2,
+      stroke: '#8fb4e4', 'stroke-width': 1.6, opacity: '.45'
+    }));
+    var wzh_gx = wzh_cx + Math.cos(wzh_rad) * wzh_r;
+    var wzh_gy = wzh_cy + Math.sin(wzh_rad) * wzh_r;
+    wzh_svg.appendChild(wzh_node('rect', {
+      x: wzh_gx - 7, y: wzh_gy - 8, width: 14, height: 16, rx: 7,
+      fill: '#cfe0f5', stroke: '#6f9ed6', 'stroke-width': 2, opacity: '.85'
+    }));
+  }
 })();
 </script>
 </body>

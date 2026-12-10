@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：六级听力阶梯训练详情页
+  功能简介：按视频还原粉紫渐变的课程介绍页：CET-6 眉题、两行大标题、
+             轻松练真题胶囊、三条痛点、课程说明与底部开通按钮。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e9cfe0">
+<title>六级听力 阶梯训练 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210h">
+</head>
+<body class="wzh_body wzh_cet_screen">
+
+<div class="wzh_cet">
+  <a class="wzh_cet_back" href="xuetang.html" aria-label="返回不背学堂">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg>
+  </a>
+
+  <div class="wzh_cet_art" aria-hidden="true">
+    <span class="wzh_cet_swirl"></span>
+    <span class="wzh_cet_ring">CET-6 English Listening · CET-6 English Listening</span>
+  </div>
+
+  <div class="wzh_cet_hero">
+    <div class="wzh_cet_kicker">
+      <svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor"><path d="M2 3h1v6H2zM5 1h1v10H5zM8 4h1v4H8z"/></svg>
+      CET-6
+      <svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor"><path d="M2 3h1v6H2zM5 1h1v10H5zM8 4h1v4H8z"/></svg>
+    </div>
+    <h1>六级听力<br>阶梯训练</h1>
+    <span class="wzh_cet_pill">轻松练真题 👌</span>
+  </div>
+
+  <div class="wzh_cet_panel">
+    <ul class="wzh_cet_pains">
+      <li>😵 语速更快，听力时反应不过来？</li>
+      <li>🤨 做完真题，不知道如何精听？</li>
+      <li>😤 一练就错，感觉没有提升？</li>
+    </ul>
+    <p class="wzh_cet_desc">
+      不背和轻听团队为你打造了「六级听力阶梯训练」。<br>
+      将 2020-2026 年 <b>27</b> 套真题，拆解为多个 10 分钟左右的小任务，从词到句再到题，由易到难，<em>突破六级听力</em>。
+    </p>
+    <div class="wzh_cet_watermark">CET-6 English Listening</div>
+  </div>
+
+  <h2 class="wzh_cet_h2">「阶梯训练」怎么练?</h2>
+
+  <div class="wzh_cet_step"></div>
+
+  <div class="wzh_cet_footer">
+    <button class="wzh_cet_buy" id="wzh_cet_buy" type="button">最低 ¥19.8/年 戳此开通</button>
+  </div>
+</div>
+
+<script src="js/wzh_wb_common.js?v=20261210f"></script>
+<script>
+/**
+ * 功能名称：开通按钮提示
+ * 功能简介：课程购买未接入支付，点击时给出课程未开放的提示。
+ */
+(function () {
+  var wzh_btn = document.getElementById('wzh_cet_buy');
+  if (wzh_btn) {
+    wzh_btn.addEventListener('click', function () {
+      window.wzh_wb_toast('课程开通暂未开放', 'info');
+    });
+  }
+})();
+</script>
+</body>
+</html>

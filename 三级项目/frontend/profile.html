@@ -13,7 +13,7 @@
 <title>我的内容 · 词蓝单词</title>
 <link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210g">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210h">
 </head>
 <body class="wzh_body wzh_content_screen">
 
@@ -73,13 +73,13 @@
 
   <!-- 学习足迹 -->
   <div class="wzh_group">
-    <a class="wzh_group_row" href="report.html">
+    <a class="wzh_group_row" href="today.html">
       <span class="wzh_group_icon wzh_icon_amber"><img src="images/icons/wzh-calendar.svg" alt=""></span>
       <span class="wzh_group_text">近日已学</span>
       <span class="wzh_group_value" id="wzh_content_recent">最近没有学习</span>
       <span class="wzh_group_arrow">›</span>
     </a>
-    <a class="wzh_group_row" href="wordbook.html">
+    <a class="wzh_group_row" href="mastered.html">
       <span class="wzh_group_icon wzh_icon_green"><img src="images/icons/wb-star.svg" alt=""></span>
       <span class="wzh_group_text">全部已学</span>
       <span class="wzh_group_value" id="wzh_content_learned">0 词</span>
@@ -101,18 +101,38 @@
       <span class="wzh_group_value">0 句</span>
       <span class="wzh_group_arrow">›</span>
     </button>
-    <a class="wzh_group_row" href="wordbook.html#notes">
+    <button class="wzh_group_row" id="wzh_content_notes_row" type="button" style="width:100%">
       <span class="wzh_group_icon wzh_icon_blue"><img src="images/icons/wb-word.svg" alt=""></span>
       <span class="wzh_group_text">笔记</span>
       <span class="wzh_group_value" id="wzh_content_notes">0 条</span>
       <span class="wzh_group_arrow">›</span>
-    </a>
+    </button>
+  </div>
+</div>
+
+<!-- 笔记滑层：从右侧滑出，与视频中的笔记页一致 -->
+<div class="wzh_notes_mask wzh_st_hidden" id="wzh_notes_mask">
+  <div class="wzh_notes">
+    <header class="wzh_notes_head">
+      <button class="wzh_notes_btn" id="wzh_notes_close" type="button" aria-label="返回我的内容">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg>
+      </button>
+      <div class="wzh_notes_title"><span>我的内容</span>笔记</div>
+      <button class="wzh_notes_btn" type="button" aria-label="搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.2"/><path d="m15.8 15.8 4 4"/></svg>
+      </button>
+      <button class="wzh_notes_btn" type="button" aria-label="更多">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>
+      </button>
+    </header>
+    <div class="wzh_notes_body" id="wzh_notes_body"></div>
   </div>
 </div>
 
 <script src="js/wzh_wb_common.js?v=20261210f"></script>
 <script src="js/wzh_word_memory.js?v=20261210f"></script>
-<script src="js/wzh_study.js?v=20261210g"></script>
+<script src="js/wzh_study.js?v=20261210h"></script>
+<script src="js/wzh_app_pages.js?v=20261210h"></script>
 <script>
 /**
  * 功能名称：我的内容数量渲染

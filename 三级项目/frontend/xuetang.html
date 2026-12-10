@@ -5,15 +5,15 @@
 <!--
   姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
   功能名称：不背学堂
-  功能简介：按截图还原课程推广页：顶部横幅、备考速刷 / 班级打卡两卡、
-             精品课程列表与快速上手卡片，内容为静态展示。
+  功能简介：按视频还原课程推广页：顶部六级听力横幅、备考速刷 / 班级打卡、
+             精品课程、快速上手与玩转不背分区，横幅与备考速刷可进入详情页。
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f4f3f6">
 <title>不背学堂 · 词蓝单词</title>
 <link rel="icon" href="images/icons/wb-book.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210g">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210h">
 </head>
 <body class="wzh_body wzh_xuetang_screen">
 
@@ -26,28 +26,38 @@
     <span></span>
   </header>
 
-  <!-- 顶部横幅 -->
+  <!-- 顶部横幅：六级听力阶梯训练 -->
   <div class="wzh_xt_banners">
-    <a class="wzh_xt_banner" href="list.html">
+    <a class="wzh_xt_banner" href="cet6.html">
       <span class="wzh_xt_newtag">全新上线</span>
-      <div class="wzh_xt_cet">CET-6</div>
+      <span class="wzh_xt_wave"></span>
+      <span class="wzh_xt_side">CET-6 English Listening</span>
+      <div class="wzh_xt_cet">
+        <svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor"><path d="M2 3h1v6H2zM5 1h1v10H5zM8 4h1v4H8z"/></svg>
+        CET-6
+        <svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor"><path d="M2 3h1v6H2zM5 1h1v10H5zM8 4h1v4H8z"/></svg>
+      </div>
       <div class="wzh_xt_banner_title">六级听力 <span>阶梯训练</span></div>
-      <span class="wzh_xt_banner_sub">轻松练真题</span>
+      <span class="wzh_xt_banner_sub">轻松练真题 👌</span>
     </a>
-    <a class="wzh_xt_banner wzh_xt_banner_next" href="list.html" aria-hidden="true"></a>
+    <a class="wzh_xt_banner wzh_xt_banner_next" href="cet6.html" aria-label="下一张"></a>
   </div>
 
   <!-- 备考速刷 / 班级打卡 -->
   <div class="wzh_xt_grid2">
-    <a class="wzh_xt_card" href="test.html">
+    <a class="wzh_xt_card" href="beikao.html">
       <b>备考速刷</b>
       <span>考前快速 n 刷必备</span>
-      <i class="wzh_xt_badge"><img src="images/icons/wb-stack.svg" alt=""></i>
+      <i class="wzh_xt_badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3f97a3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h9.5v9H4z"/><path d="M13.5 9h5.2l1.8 3v3.5h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>
+      </i>
     </a>
-    <a class="wzh_xt_card" href="test.html">
+    <a class="wzh_xt_card" href="#" data-wzh-soon="班级打卡">
       <b>班级打卡</b>
       <span>全班一起学，刷词不掉队</span>
-      <i class="wzh_xt_badge wzh_xt_badge_pink"><img src="images/icons/wb-user.svg" alt=""></i>
+      <i class="wzh_xt_badge wzh_xt_badge_pink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c05d78" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/><path d="M4 19h16"/></svg>
+      </i>
     </a>
   </div>
 
@@ -56,30 +66,30 @@
   </div>
 
   <div class="wzh_xt_grid2 wzh_xt_lessons">
-    <a class="wzh_xt_card" href="study.html">
+    <a class="wzh_xt_card" href="cet6.html">
       <b>六级听力 阶梯训练</b>
       <span>轻松练真题</span>
-      <i class="wzh_xt_badge wzh_xt_badge_lilac"><img src="images/icons/wzh-sound.svg" alt=""></i>
+      <i class="wzh_xt_badge wzh_xt_badge_lilac"><b class="wzh_xt_badge_num">6</b></i>
     </a>
-    <a class="wzh_xt_card" href="study.html">
+    <a class="wzh_xt_card" href="#" data-wzh-soon="四级听力 阶梯训练">
       <b>四级听力 阶梯训练</b>
       <span>轻松练真题</span>
-      <i class="wzh_xt_badge wzh_xt_badge_green"><img src="images/icons/wzh-sound.svg" alt=""></i>
+      <i class="wzh_xt_badge wzh_xt_badge_green"><b class="wzh_xt_badge_num">4</b></i>
     </a>
-    <a class="wzh_xt_card" href="study.html">
+    <a class="wzh_xt_card" href="#" data-wzh-soon="考研写作炼句">
       <b>考研写作炼句</b>
       <span>快速炼制高分金句</span>
-      <i class="wzh_xt_badge"><img src="images/icons/wb-word.svg" alt=""></i>
+      <i class="wzh_xt_badge"><svg viewBox="0 0 24 24" fill="none" stroke="#b4793d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19 2-5 9-9 3 3-9 9z"/><path d="m14 6 3 3"/></svg></i>
     </a>
-    <a class="wzh_xt_card" href="study.html">
+    <a class="wzh_xt_card" href="#" data-wzh-soon="小野解词">
       <b>小野解词</b>
       <span>词根词缀，图记单词</span>
-      <i class="wzh_xt_badge wzh_xt_badge_green"><img src="images/icons/wb-book.svg" alt=""></i>
+      <i class="wzh_xt_badge wzh_xt_badge_green"><svg viewBox="0 0 24 24" fill="none" stroke="#3f8f57" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="3.4"/><path d="M5.5 19c1-3.2 3.5-4.6 6.5-4.6s5.5 1.4 6.5 4.6"/></svg></i>
     </a>
-    <a class="wzh_xt_card" href="study.html">
+    <a class="wzh_xt_card" href="#" data-wzh-soon="口语达人">
       <b>口语达人</b>
       <span>地道口语特训课</span>
-      <i class="wzh_xt_badge wzh_xt_badge_lilac"><img src="images/icons/wzh-review.svg" alt=""></i>
+      <i class="wzh_xt_badge"><svg viewBox="0 0 24 24" fill="none" stroke="#b4793d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="4" width="6" height="10" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg></i>
     </a>
   </div>
 
@@ -89,12 +99,29 @@
   </div>
 
   <div class="wzh_xt_quick">
-    <a class="wzh_xt_quick_card" href="about.html">利用碎片时间<br>搞学习</a>
-    <a class="wzh_xt_quick_card" href="search.html">下拉查词<br>你 get 了吗</a>
+    <a class="wzh_xt_quick_card" href="about.html">利用碎片时间<br>搞学习 😎<i class="wzh_xt_time">02:16</i></a>
+    <a class="wzh_xt_quick_card" href="search.html">下拉查词<br>你 get 了吗<i class="wzh_xt_time">00:48</i></a>
     <a class="wzh_xt_quick_card" href="wordbook.html">例句卡片<br>是什么好东西</a>
+  </div>
+
+  <div class="wzh_xt_section">
+    <h2>玩转不背</h2>
   </div>
 </div>
 
 <script src="js/wzh_wb_common.js?v=20261210f"></script>
+<script>
+/**
+ * 功能名称：未开放课程提示
+ * 功能简介：点击标记了 data-wzh-soon 的课程卡时阻止跳转，
+ *           并用 toast 提示该课程暂未开放。
+ */
+Array.prototype.forEach.call(document.querySelectorAll('[data-wzh-soon]'), function (wzh_link) {
+  wzh_link.addEventListener('click', function (wzh_event) {
+    wzh_event.preventDefault();
+    window.wzh_wb_toast(wzh_link.getAttribute('data-wzh-soon') + ' 课程详情暂未开放', 'info');
+  });
+});
+</script>
 </body>
 </html>

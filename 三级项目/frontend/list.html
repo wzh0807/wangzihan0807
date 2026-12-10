@@ -3,97 +3,146 @@
 <head>
 <meta charset="UTF-8">
 <!--
-  姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
-  功能名称：单词列表页
-  功能简介：按 book_id 或分类读取单词/词书，支持关键词搜索、排序、分页，
-             并完整呈现加载态、空态与失败重试。
+  姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：词书详情页
+  功能简介：按视频还原词书单词列表：书名顶栏、五个学习状态 tab、按单元筛选、
+             纯英文单词行、底部五项工具条，以及听写设置与播放设置两个底部弹层。
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#2472f2">
-<title>单词列表 · 词蓝单词</title>
-<link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f6f5f7">
+<title>词书详情 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-book.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_theme_paper.css">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210h">
 </head>
-<body class="wzh_body">
+<body class="wzh_body wzh_book_screen">
 
-<div class="wzh_app">
-  <div class="wzh_page">
-    <header id="wzh_page_head" class="wzh_page_head">
-      <div class="wzh_head_inner">
-        <a class="wzh_head_btn" href="index.html" aria-label="返回首页">
-          <img class="wzh_icon" src="images/icons/wb-home.svg" alt="">
-        </a>
-        <div class="wzh_head_title">
-          单词列表
-          <div id="wzh_list_sub" class="wzh_head_sub">全部单词</div>
-        </div>
-        <div class="wzh_head_actions">
-          <a class="wzh_head_btn" href="search.html" aria-label="全局搜索">
-            <img class="wzh_icon" src="images/icons/wb-search.svg" alt="">
-          </a>
-        </div>
+<div class="wzh_book">
+  <header class="wzh_book_head">
+    <a class="wzh_book_iconbtn" href="profile.html" aria-label="返回我的内容">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg>
+    </a>
+    <div class="wzh_book_name" id="wzh_book_name">正在读取词书</div>
+    <button class="wzh_book_iconbtn" id="wzh_book_search" type="button" aria-label="搜索">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.2"/><path d="m15.8 15.8 4 4"/></svg>
+    </button>
+    <button class="wzh_book_iconbtn" id="wzh_book_eye" type="button" aria-label="隐藏释义">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+    </button>
+    <button class="wzh_book_iconbtn" id="wzh_book_more" type="button" aria-label="更多">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>
+    </button>
+  </header>
+
+  <div class="wzh_book_tabs" id="wzh_book_tabs">
+    <button class="wzh_book_tab_on" type="button" data-wzh-state="all">全部</button>
+    <button type="button" data-wzh-state="new">未学习</button>
+    <button type="button" data-wzh-state="doing">复习中</button>
+    <button type="button" data-wzh-state="done">复习完成</button>
+    <button type="button" data-wzh-state="mastered">已熟词</button>
+  </div>
+
+  <div class="wzh_book_meta">
+    <b><i class="wzh_book_bar"></i><span id="wzh_book_count">0词</span></b>
+    <button class="wzh_book_filter" id="wzh_book_filter" type="button">按单元筛选</button>
+  </div>
+
+  <div class="wzh_book_list" id="wzh_book_list">
+    <div class="wzh_book_unit" id="wzh_book_unit">第一单元</div>
+    <div id="wzh_book_rows"></div>
+  </div>
+
+  <nav class="wzh_book_tools" aria-label="词书工具">
+    <button type="button" data-wzh-sheet="play">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M9 10.5h6M9 14h4"/></svg>
+      <span>沉浸刷词</span>
+    </button>
+    <a href="study.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h2.4v5H5a1 1 0 0 1-1-1v-4ZM20 14h-2.4v5H19a1 1 0 0 0 1-1v-4Z"/></svg>
+      <span>随身听</span>
+    </a>
+    <button type="button" data-wzh-sheet="dictation">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5 15.5 6a2.1 2.1 0 0 1 3 3L7 20.5H4z"/><path d="m13.5 8 3 3"/></svg>
+      <span>听写</span>
+    </button>
+    <a href="test.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12M6 12h12M6 18h7"/><circle cx="18.5" cy="18" r="2.2"/></svg>
+      <span>随手拼</span>
+    </a>
+    <button type="button" id="wzh_book_export">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 13h5M10 16.5h3"/></svg>
+      <span>导出</span>
+    </button>
+  </nav>
+</div>
+
+<!-- 听写设置弹层 -->
+<div class="wzh_sheet_mask wzh_st_hidden" id="wzh_sheet_dictation">
+  <div class="wzh_sheet">
+    <div class="wzh_sheet_head">
+      <b>听写设置</b>
+      <button type="button" class="wzh_sheet_close" data-wzh-close aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg>
+      </button>
+    </div>
+    <div class="wzh_sheet_seg">
+      <button type="button" class="wzh_sheet_seg_on" data-wzh-mode="sound"><b>听发音</b><span>写单词/释义</span></button>
+      <button type="button" data-wzh-mode="mean"><b>听释义</b><span>写单词</span></button>
+    </div>
+    <div class="wzh_sheet_block">
+      <div class="wzh_sheet_label">单词播放次数</div>
+      <div class="wzh_sheet_chips">
+        <button type="button" data-wzh-times="1">1次</button>
+        <button type="button" class="wzh_sheet_chip_on" data-wzh-times="2">2次</button>
+        <button type="button" data-wzh-times="3">3次</button>
       </div>
-    </header>
-
-    <main>
-      <section class="wzh_list_tools">
-        <div class="wzh_search_row">
-          <div class="wzh_search_box">
-            <img class="wzh_icon" src="images/icons/wb-search.svg" alt="">
-            <input id="wzh_list_kw" class="wzh_input" type="search" placeholder="在当前词书中搜索单词" autocomplete="off">
-            <button id="wzh_list_kw_clear" class="wzh_clear_btn wzh_hidden" type="button" aria-label="清空关键词">×</button>
-          </div>
-          <div id="wzh_list_sort_wrap" class="wzh_select_wrap">
-            <select id="wzh_list_sort" class="wzh_select" aria-label="排序方式">
-              <option value="default">默认排序</option>
-              <option value="az">字母 A→Z</option>
-              <option value="za">字母 Z→A</option>
-              <option value="diff_asc">难度从低到高</option>
-              <option value="diff_desc">难度从高到低</option>
-            </select>
-            <span class="wzh_select_arrow"></span>
-          </div>
-        </div>
-        <div class="wzh_list_meta">
-          <span id="wzh_list_summary">正在加载…</span>
-          <span id="wzh_list_hint">每页 10 个单词</span>
-        </div>
-      </section>
-
-      <section id="wzh_list_body" class="wzh_word_list">
-        <div class="wzh_skeleton_list">
-          <div class="wzh_skeleton"><div class="wzh_skeleton_row">
-            <span class="wzh_skeleton_circle"></span>
-            <span class="wzh_skeleton_lines">
-              <span class="wzh_skeleton_line wzh_w70"></span>
-              <span class="wzh_skeleton_line"></span>
-            </span>
-          </div></div>
-          <div class="wzh_skeleton"><div class="wzh_skeleton_row">
-            <span class="wzh_skeleton_circle"></span>
-            <span class="wzh_skeleton_lines">
-              <span class="wzh_skeleton_line wzh_w70"></span>
-              <span class="wzh_skeleton_line"></span>
-            </span>
-          </div></div>
-        </div>
-      </section>
-
-      <div id="wzh_list_pager" class="wzh_pager wzh_hidden">
-        <button id="wzh_list_prev" class="wzh_pager_btn" type="button">上一页</button>
-        <span id="wzh_list_pager_info" class="wzh_pager_info">第 <b>1</b> / 1 页</span>
-        <button id="wzh_list_next" class="wzh_pager_btn" type="button">下一页</button>
+      <div class="wzh_sheet_label">单词播放间隔</div>
+      <div class="wzh_sheet_chips">
+        <button type="button" class="wzh_sheet_chip_on" data-wzh-gap="2">2秒</button>
+        <button type="button" data-wzh-gap="4">4秒</button>
+        <button type="button" data-wzh-gap="6">6秒</button>
+        <button type="button" data-wzh-gap="8">8秒</button>
       </div>
-
-      <div class="wzh_footer_note">
-        词书与单词数据均来自 /api/wb 接口 · 页面无任何 CDN 依赖
+      <div class="wzh_sheet_switchrow">
+        <span>自动播放下一词</span>
+        <button type="button" class="wzh_sheet_switch wzh_sheet_switch_on" id="wzh_sheet_auto" aria-label="自动播放下一词"></button>
       </div>
-    </main>
+    </div>
+    <a class="wzh_sheet_btn" href="test.html">准备好纸笔，开始听写</a>
   </div>
 </div>
 
-<script src="js/wzh_wb_common.js?v=20261210e"></script>
-<script src="js/wzh_wb_list.js"></script>
+<!-- 播放设置弹层 -->
+<div class="wzh_sheet_mask wzh_st_hidden" id="wzh_sheet_play">
+  <div class="wzh_sheet">
+    <div class="wzh_sheet_head">
+      <b>播放设置</b>
+      <button type="button" class="wzh_sheet_close" data-wzh-close aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg>
+      </button>
+    </div>
+    <div class="wzh_sheet_modes">
+      <button type="button" class="wzh_sheet_mode_on" data-wzh-play="basic">
+        <i>👶</i><b>基础模式</b><span>播放单词 + 词义</span>
+      </button>
+      <button type="button" data-wzh-play="advance">
+        <i>👩‍🎓</i><b>进阶模式</b><span>播放单词 + 例句</span>
+      </button>
+      <button type="button" data-wzh-play="fast">
+        <i>🚀</i><b>速刷模式</b><span>仅播放单词</span>
+      </button>
+    </div>
+    <div class="wzh_sheet_switchrow wzh_sheet_switchrow_card">
+      <span>单词拼读</span>
+      <button type="button" class="wzh_sheet_switch wzh_sheet_switch_on" id="wzh_sheet_spell" aria-label="单词拼读"></button>
+    </div>
+    <a class="wzh_sheet_btn" href="study.html">开始播放</a>
+  </div>
+</div>
+
+<script src="js/wzh_wb_common.js?v=20261210f"></script>
+<script src="js/wzh_word_memory.js?v=20261210f"></script>
+<script src="js/wzh_study.js?v=20261210h"></script>
+<script src="js/wzh_app_pages.js?v=20261210h"></script>
 </body>
 </html>
