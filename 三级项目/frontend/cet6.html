@@ -13,7 +13,7 @@
 <title>六级听力 阶梯训练 · 词蓝单词</title>
 <link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210n">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210o">
 </head>
 <body class="wzh_body wzh_cet_screen">
 
@@ -53,7 +53,11 @@
 
   <h2 class="wzh_cet_h2">「阶梯训练」怎么练?</h2>
 
-  <div class="wzh_cet_step"></div>
+  <div class="wzh_cet_step">
+    <div class="wzh_cet_step_item"><i class="wzh_cet_step_num">1</i><span>先听词：扫清本单元生词，听音辨义</span></div>
+    <div class="wzh_cet_step_item"><i class="wzh_cet_step_num">2</i><span>再听句：逐句精听，跟读模仿</span></div>
+    <div class="wzh_cet_step_item"><i class="wzh_cet_step_num">3</i><span>后听题：真题实战，复盘错题</span></div>
+  </div>
 
   <div class="wzh_cet_footer">
     <button class="wzh_cet_buy" id="wzh_cet_buy" type="button">最低 ¥19.8/年 戳此开通</button>
@@ -63,14 +67,17 @@
 <script src="js/wzh_wb_common.js?v=20261210f"></script>
 <script>
 /**
- * 功能名称：开通按钮提示
- * 功能简介：课程购买未接入支付，点击时给出课程未开放的提示。
+ * 功能名称：开通体验课程
+ * 功能简介：支付未接入，点击后提示体验版已开通，并跳转到学习页开始背词。
  */
 (function () {
   var wzh_btn = document.getElementById('wzh_cet_buy');
   if (wzh_btn) {
     wzh_btn.addEventListener('click', function () {
-      window.wzh_wb_toast('课程开通暂未开放', 'info');
+      window.wzh_wb_toast('体验课程已开通，正在进入学习页', 'info');
+      window.setTimeout(function () {
+        location.href = 'study.html';
+      }, 700);
     });
   }
 })();

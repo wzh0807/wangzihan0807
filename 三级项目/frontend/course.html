@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：精品课程详情页
+  功能简介：一个页面承载四级听力、考研写作炼句、小野解词、口语达人四门课程，
+             通过 ?id= 读取课程配置，渲染眉题、大标题、痛点、说明与开通按钮。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e9cfe0">
+<title>精品课程 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210o">
+<style>
+  /* 首页快捷入口：与左上角返回形成一左一右的补充导航 */
+  .wzh_course_home {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    right: 16px;
+    z-index: 6;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, .58);
+    color: #5a4a58;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .wzh_course_home svg { width: 19px; height: 19px; }
+</style>
+</head>
+<body class="wzh_body wzh_cet_screen">
+
+<div class="wzh_cet">
+  <a class="wzh_cet_back" href="xuetang.html" data-wzh-back="xuetang.html" aria-label="返回不背学堂">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg>
+  </a>
+  <a class="wzh_course_home" href="index.html" aria-label="返回首页">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V20h11V9.5"/></svg>
+  </a>
+
+  <div class="wzh_cet_art" aria-hidden="true">
+    <img class="wzh_cet_photo" id="wzh_course_photo" src="images/media/study-mic.jpg" alt="">
+    <span class="wzh_cet_swirl"></span>
+    <span class="wzh_cet_ring" id="wzh_course_ring"></span>
+  </div>
+
+  <div class="wzh_cet_hero">
+    <div class="wzh_cet_kicker">
+      <svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor"><path d="M2 3h1v6H2zM5 1h1v10H5zM8 4h1v4H8z"/></svg>
+      <span id="wzh_course_kicker">CET-4</span>
+      <svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor"><path d="M2 3h1v6H2zM5 1h1v10H5zM8 4h1v4H8z"/></svg>
+    </div>
+    <h1 id="wzh_course_title"></h1>
+    <span class="wzh_cet_pill" id="wzh_course_pill"></span>
+  </div>
+
+  <div class="wzh_cet_panel">
+    <ul class="wzh_cet_pains" id="wzh_course_pains"></ul>
+    <p class="wzh_cet_desc" id="wzh_course_desc"></p>
+    <div class="wzh_cet_watermark" id="wzh_course_watermark"></div>
+  </div>
+
+  <h2 class="wzh_cet_h2" id="wzh_course_h2">「阶梯训练」怎么练?</h2>
+
+  <div class="wzh_cet_step" id="wzh_course_step"></div>
+
+  <div class="wzh_cet_footer">
+    <button class="wzh_cet_buy" id="wzh_course_buy" type="button">最低 ¥19.8/年 戳此开通</button>
+  </div>
+</div>
+
+<script src="js/wzh_wb_common.js?v=20261210f"></script>
+<script src="js/wzh_nav_back.js?v=20261210a"></script>
+<script>
+/**
+ * 功能名称：精品课程配置
+ * 功能简介：以 id 为键保存每门课程的眉题、标题、痛点、说明、配图与开通文案，
+ *           页面只负责按参数取配置并填充，避免为每门课复制一份 HTML。
+ */
+var wzh_course_config = {
+  cet4: {
+    kicker: 'CET-4',
+    title: '四级听力<br>阶梯训练',
+    pill: '轻松练真题 👌',
+    ring: 'CET-4 English Listening · CET-4 English Listening',
+    photo: 'images/media/study-mic.jpg',
+    pains: ['😵 语速一快，关键词就听漏了？', '🤨 做完真题，不知道如何精听？', '😤 刷了很多套，分数还是原地踏步？'],
+    desc: '不背和轻听团队为你打造了「四级听力阶梯训练」。<br>将 2020-2026 年 <b>27</b> 套真题，拆成 10 分钟左右的小任务，从词到句再到题，由易到难，<em>稳步拿下四级听力</em>。',
+    watermark: 'CET-4 English Listening',
+    h2: '「阶梯训练」怎么练?',
+    steps: ['先听词：扫清本单元生词，听音辨义', '再听句：逐句精听，跟读模仿', '后听题：真题实战，复盘错题'],
+    buy: '最低 ¥19.8/年 戳此开通'
+  },
+  kaoyan: {
+    kicker: '考研',
+    title: '考研写作<br>炼句',
+    pill: '快速炼制高分金句 ✍️',
+    ring: 'Postgraduate Writing · Postgraduate Writing',
+    photo: 'images/media/study-writing.jpg',
+    pains: ['😵 提笔就卡壳，开头不知道怎么写？', '🤨 句式单一，全是简单句？', '😤 背了模板，写出来还是中式表达？'],
+    desc: '把历年考研真题范文拆成可复用的句子骨架，<br>每天 10 分钟，先仿写再改写，积累 <b>120</b> 个高分句型，<em>让作文有话可写、写得地道</em>。',
+    watermark: 'Postgraduate Writing',
+    h2: '「炼句」怎么练?',
+    steps: ['拆范文：找出可复用的句子骨架', '仿写：替换关键词，写出自己的句子', '改写：润色升级，形成高分表达'],
+    buy: '最低 ¥29.8/年 戳此开通'
+  },
+  xiaoye: {
+    kicker: '词根词缀',
+    title: '小野<br>解词',
+    pill: '图记单词 📚',
+    ring: 'Word Roots · Word Roots',
+    photo: 'images/media/study-library.jpg',
+    pains: ['😵 一个字母一个字母死记，转头就忘？', '🤨 长得像的词总是混淆？', '😤 背了单词，阅读里还是认不出？'],
+    desc: '用词根词缀把单词串成家族，配合手绘图解，<br>记住 <b>1</b> 个词根，就能猜出一串生词，<em>把死记硬背变成理解记忆</em>。',
+    watermark: 'Word Roots',
+    h2: '「小野解词」怎么学?',
+    steps: ['拆词根：1 个词根串起一组词', '看图记：手绘图解强化记忆', '回到阅读：在句子里认出它'],
+    buy: '最低 ¥29.8/年 戳此开通'
+  },
+  kouyu: {
+    kicker: '口语',
+    title: '口语<br>达人',
+    pill: '地道开口 🎤',
+    ring: 'Spoken English · Spoken English',
+    photo: 'images/media/study-desk.jpg',
+    pains: ['😵 学了多年英语，一开口就紧张？', '🤨 发音不准，别人总听不明白？', '😤 话题一换，就不知道说什么？'],
+    desc: '从日常高频场景出发，跟读、模仿、复述三步走，<br>覆盖 <b>60</b> 个真实话题，积累地道表达，<em>让你敢开口、说得顺</em>。',
+    watermark: 'Spoken English',
+    h2: '「口语达人」怎么练?',
+    steps: ['跟读：模仿语音语调', '复述：用自己的话讲一遍', '实战：场景对话开口练'],
+    buy: '最低 ¥29.8/年 戳此开通'
+  }
+};
+
+/**
+ * 功能名称：渲染课程详情
+ * 功能简介：读取地址栏 id（缺省为四级），把对应配置写入页面各节点；
+ *           未知 id 也回退到四级课程，避免出现空白详情页。
+ */
+(function () {
+  var wzh_id = new URLSearchParams(location.search).get('id') || 'cet4';
+  var wzh_data = wzh_course_config[wzh_id] || wzh_course_config.cet4;
+
+  document.title = wzh_data.title.replace(/<br>/g, ' ') + ' · 词蓝单词';
+  document.getElementById('wzh_course_kicker').textContent = wzh_data.kicker;
+  document.getElementById('wzh_course_title').innerHTML = wzh_data.title;
+  document.getElementById('wzh_course_pill').textContent = wzh_data.pill;
+  document.getElementById('wzh_course_ring').textContent = wzh_data.ring;
+  document.getElementById('wzh_course_photo').src = wzh_data.photo;
+  document.getElementById('wzh_course_watermark').textContent = wzh_data.watermark;
+  document.getElementById('wzh_course_h2').textContent = wzh_data.h2;
+  document.getElementById('wzh_course_desc').innerHTML = wzh_data.desc;
+  document.getElementById('wzh_course_pains').innerHTML = wzh_data.pains.map(function (wzh_text) {
+    return '<li>' + wzh_text + '</li>';
+  }).join('');
+
+  // 三步练习卡片，序号与文案都由配置生成
+  document.getElementById('wzh_course_step').innerHTML = (wzh_data.steps || []).map(function (wzh_text, wzh_index) {
+    return '<div class="wzh_cet_step_item"><i class="wzh_cet_step_num">' + (wzh_index + 1) + '</i>' +
+      '<span>' + wzh_text + '</span></div>';
+  }).join('');
+
+  var wzh_buy = document.getElementById('wzh_course_buy');
+  wzh_buy.textContent = wzh_data.buy;
+
+  /**
+   * 功能名称：开通体验课程
+   * 功能简介：支付未接入，点击后提示体验版已开通，并跳转到学习页开始背词。
+   */
+  wzh_buy.addEventListener('click', function () {
+    window.wzh_wb_toast('体验课程已开通，正在进入学习页', 'info');
+    window.setTimeout(function () {
+      location.href = 'study.html';
+    }, 700);
+  });
+})();
+</script>
+</body>
+</html>

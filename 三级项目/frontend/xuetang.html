@@ -13,7 +13,7 @@
 <title>不背学堂 · 词蓝单词</title>
 <link rel="icon" href="images/icons/wb-book.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210n">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210o">
 </head>
 <body class="wzh_body wzh_xuetang_screen">
 
@@ -72,25 +72,25 @@
       <img class="wzh_xt_thumb" src="images/media/study-headphones.jpg" alt=""
            data-wzh-media="image" data-wzh-src="images/media/study-headphones.jpg" data-wzh-title="六级听力 阶梯训练">
     </a>
-    <a class="wzh_xt_card" href="#" data-wzh-soon="四级听力 阶梯训练">
+    <a class="wzh_xt_card" href="course.html?id=cet4">
       <b>四级听力 阶梯训练</b>
       <span>轻松练真题</span>
       <img class="wzh_xt_thumb" src="images/media/study-books.jpg" alt=""
            data-wzh-media="image" data-wzh-src="images/media/study-books.jpg" data-wzh-title="四级听力 阶梯训练">
     </a>
-    <a class="wzh_xt_card" href="#" data-wzh-soon="考研写作炼句">
+    <a class="wzh_xt_card" href="course.html?id=kaoyan">
       <b>考研写作炼句</b>
       <span>快速炼制高分金句</span>
       <img class="wzh_xt_thumb" src="images/media/study-writing.jpg" alt=""
            data-wzh-media="image" data-wzh-src="images/media/study-writing.jpg" data-wzh-title="考研写作炼句">
     </a>
-    <a class="wzh_xt_card" href="#" data-wzh-soon="小野解词">
+    <a class="wzh_xt_card" href="course.html?id=xiaoye">
       <b>小野解词</b>
       <span>词根词缀，图记单词</span>
       <img class="wzh_xt_thumb" src="images/media/study-library.jpg" alt=""
            data-wzh-media="image" data-wzh-src="images/media/study-library.jpg" data-wzh-title="小野解词">
     </a>
-    <a class="wzh_xt_card" href="#" data-wzh-soon="口语达人">
+    <a class="wzh_xt_card" href="course.html?id=kouyu">
       <b>口语达人</b>
       <span>地道口语特训课</span>
       <img class="wzh_xt_thumb" src="images/media/study-mic.jpg" alt=""
@@ -140,22 +140,7 @@
 </div>
 
 <script src="js/wzh_wb_common.js?v=20261210f"></script>
-<script>
-/**
- * 功能名称：未开放课程提示
- * 功能简介：点击标记了 data-wzh-soon 的课程卡时阻止跳转，
- *           并用 toast 提示该课程暂未开放。
- */
-Array.prototype.forEach.call(document.querySelectorAll('[data-wzh-soon]'), function (wzh_link) {
-  wzh_link.addEventListener('click', function (wzh_event) {
-    // 点在缩略图上是查看大图，不触发课程提示
-    if (wzh_event.target.closest('[data-wzh-media]')) return;
-    wzh_event.preventDefault();
-    window.wzh_wb_toast(wzh_link.getAttribute('data-wzh-soon') + ' 课程详情暂未开放', 'info');
-  });
-});
 
-</script>
 <script src="js/wzh_media_viewer.js?v=20261210a"></script>
 <script src="js/wzh_nav_back.js?v=20261210a"></script>
 </body>
