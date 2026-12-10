@@ -165,6 +165,7 @@
       rate: Number(wzh_saved.rate) || 0.9,
       theme: wzh_saved.theme === 'night' ? 'night' : 'paper',
       remind: wzh_saved.remind !== false,
+      remindTime: /^\d{2}:\d{2}$/.test(wzh_saved.remindTime || '') ? wzh_saved.remindTime : '20:00',
       newPerDay: Number(wzh_saved.newPerDay) || 20
     };
   }
@@ -180,6 +181,7 @@
       rate: Number(wzh_settings.rate) || 0.9,
       theme: wzh_settings.theme === 'night' ? 'night' : 'paper',
       remind: wzh_settings.remind !== false,
+      remindTime: /^\d{2}:\d{2}$/.test(wzh_settings.remindTime || '') ? wzh_settings.remindTime : '20:00',
       newPerDay: Number(wzh_settings.newPerDay) || 20
     };
     wzh_st_write(wzh_st_KEY_SETTINGS, wzh_safe);
@@ -486,8 +488,15 @@
       var wzh_en = typeof wzh_item === 'string' ? wzh_item : (wzh_item.en || '');
       var wzh_cn = typeof wzh_item === 'string' ? '' : (wzh_item.cn || '');
       if (!wzh_en) return;
+      // 例句里高亮目标单词，方便建立词形记忆
+      var wzh_escaped = wzh_wb_escape(wzh_en);
+      var wzh_word_text = String(wzh_word.word || '');
+      if (wzh_word_text) {
+        var wzh_re = new RegExp('\\b(' + wzh_word_text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')\\b', 'gi');
+        wzh_escaped = wzh_escaped.replace(wzh_re, '<b class="wzh_st_hit">$1</b>');
+      }
       wzh_example_html += '<div class="wzh_st_example">' +
-        '<div class="wzh_st_example_en">' + wzh_wb_escape(wzh_en) +
+        '<div class="wzh_st_example_en">' + wzh_escaped +
         '<button class="wzh_st_speak" type="button" data-wzh-speak="us" data-wzh-text="' +
         wzh_wb_escape(wzh_en) + '" aria-label="朗读例句" style="margin-left:6px;vertical-align:middle">' +
         '<img src="images/icons/wzh-sound.svg" alt=""></button></div>' +
@@ -628,7 +637,8 @@
         wzh_done_review: 0,
         wzh_mode: 'study',
         wzh_plan: wzh_plan,
-        wzh_book: wzh_book
+        wzh_book: wzh_book,
+        wzh_started_at: Date.now()
       };
       if (!wzh_queue.list.length) {
         wzh_st_render_finish('今天的学习已完成', '新词已达标，也没有到期复习，明天再来吧。');
@@ -688,12 +698,18 @@
       if (!wzh_touch || !wzh_state.wzh_revealed) return;
       var wzh_dx = wzh_touch.clientX - (wzh_state.wzh_start_x || 0);
       var wzh_dy = wzh_touch.clientY - (wzh_state.wzh_start_y || 0);
-      if (Math.abs(wzh_dx) < 70 || Math.abs(wzh_dx) < Math.abs(wzh_dy) * 1.4) return;
+      var wzh_grade = '';
+      // 上滑 = 认识，下滑 = 不认识，左右滑也可用
+      if (Math.abs(wzh_dy) > 70 && Math.abs(wzh_dy) > Math.abs(wzh_dx) * 1.4) {
+        wzh_grade = wzh_dy < 0 ? 'known' : 'forgot';
+      } else if (Math.abs(wzh_dx) > 70 && Math.abs(wzh_dx) > Math.abs(wzh_dy) * 1.4) {
+        wzh_grade = wzh_dx > 0 ? 'known' : 'forgot';
+      }
+      if (!wzh_grade) return;
 
       var wzh_card = wzh_st_by_id('wzh_st_card');
-      var wzh_grade = wzh_dx > 0 ? 'known' : 'forgot';
       if (wzh_card) {
-        wzh_card.classList.add(wzh_dx > 0 ? 'wzh_st_swipe_right' : 'wzh_st_swipe_left');
+        wzh_card.classList.add('wzh_st_swipe_' + (wzh_grade === 'known' ? 'right' : 'left'));
       }
       wzh_win.setTimeout(function () {
         if (wzh_card) wzh_card.classList.remove('wzh_st_swipe_right', 'wzh_st_swipe_left');
@@ -746,10 +762,11 @@
     } else {
       wzh_actions.innerHTML =
         '<div class="wzh_st_grades">' +
-        '<button class="wzh_st_grade wzh_st_grade_forgot" type="button" data-wzh-grade="forgot">不认识<small>重新学</small></button>' +
+        '<button class="wzh_st_grade wzh_st_grade_forgot" type="button" data-wzh-grade="forgot">不认识<small>上滑/下滑</small></button>' +
         '<button class="wzh_st_grade wzh_st_grade_fuzzy" type="button" data-wzh-grade="fuzzy">模糊<small>明天再练</small></button>' +
         '<button class="wzh_st_grade wzh_st_grade_known" type="button" data-wzh-grade="known">认识<small>按间隔复习</small></button>' +
-        '</div>';
+        '</div>' +
+        '<div class="wzh_st_hint">上滑或右滑 = 认识 · 下滑或左滑 = 不认识</div>';
     }
 
     // 自动朗读一次单词，帮助建立听觉记忆
@@ -842,6 +859,13 @@
     var wzh_stats = wzh_st_today_stats();
     var wzh_new_done = wzh_state.wzh_done_new || wzh_stats.new;
     var wzh_review_done = wzh_state.wzh_done_review || wzh_stats.review;
+    var wzh_tomorrow = 0;
+    var wzh_tomorrow_key = wzh_st_date_add(1);
+    var wzh_all_records = wzh_st_records_get();
+    Object.keys(wzh_all_records).forEach(function (wzh_id) {
+      if (wzh_all_records[wzh_id].due === wzh_tomorrow_key) wzh_tomorrow += 1;
+    });
+    var wzh_minutes = Math.max(1, Math.round((Date.now() - (wzh_state.wzh_started_at || Date.now())) / 60000));
 
     wzh_root.innerHTML =
       '<div class="wzh_st_topbar">' +
@@ -857,6 +881,7 @@
       '<div><b>' + wzh_review_done + '</b><span>今日复习</span></div>' +
       '<div><b>' + wzh_st_streak() + '</b><span>连续打卡（天）</span></div>' +
       '</div>' +
+      '<div class="wzh_st_finish_meta">本次用时 ' + wzh_minutes + ' 分钟 · 明日预计复习 ' + wzh_tomorrow + ' 词</div>' +
       '<a class="wzh_btn wzh_btn_primary wzh_btn_block" href="test.html" style="margin-top:18px">做一组测验</a>' +
       '<a class="wzh_btn wzh_btn_ghost wzh_btn_block" href="report.html" style="margin-top:10px">查看学习报告</a>' +
       '<a class="wzh_btn wzh_btn_ghost wzh_btn_block" href="index.html" style="margin-top:10px">回首页</a>' +
@@ -963,12 +988,12 @@
       wzh_shuffled[wzh_j] = wzh_tmp;
     }
     var wzh_picked = wzh_shuffled.slice(0, 10);
-    var wzh_types = ['en2cn', 'cn2en', 'spell'];
+    var wzh_types = ['en2cn', 'cn2en', 'spell', 'listen'];
 
     return wzh_picked.map(function (wzh_word, wzh_idx) {
       var wzh_type = wzh_types[wzh_idx % wzh_types.length];
       var wzh_options = [];
-      if (wzh_type !== 'spell') {
+      if (wzh_type === 'en2cn' || wzh_type === 'cn2en') {
         wzh_options = [wzh_type === 'en2cn' ? wzh_word.meaning_short : wzh_word.word];
         var wzh_others = wzh_words.filter(function (wzh_item) {
           return String(wzh_item.id) !== String(wzh_word.id) && wzh_item.meaning_short;
@@ -1028,7 +1053,7 @@
     }
 
     var wzh_word = wzh_item.wzh_word;
-    var wzh_type_label = wzh_item.wzh_type === 'en2cn' ? '英译中' : (wzh_item.wzh_type === 'cn2en' ? '中译英' : '拼写');
+    var wzh_type_label = wzh_item.wzh_type === 'en2cn' ? '英译中' : (wzh_item.wzh_type === 'cn2en' ? '中译英' : (wzh_item.wzh_type === 'listen' ? '听写' : '拼写'));
     var wzh_body = '';
 
     if (wzh_item.wzh_type === 'en2cn') {
@@ -1037,6 +1062,10 @@
     } else if (wzh_item.wzh_type === 'cn2en') {
       wzh_body = '<div class="wzh_st_question_meaning">' + wzh_wb_escape(wzh_word.meaning_short) + '</div>' +
         '<div class="wzh_st_question_sub">选择对应的英文单词</div>';
+    } else if (wzh_item.wzh_type === 'listen') {
+      wzh_body = '<button class="wzh_st_listen_btn" id="wzh_st_listen_btn" type="button" aria-label="播放发音">' +
+        '<img src="images/icons/wzh-sound.svg" alt=""></button>' +
+        '<div class="wzh_st_question_sub">听发音，拼写你听到的单词</div>';
     } else {
       wzh_body = '<div class="wzh_st_question_meaning">' + wzh_wb_escape(wzh_word.meaning_short) + '</div>' +
         '<div class="wzh_st_question_sub">根据释义拼写单词，首字母 ' + wzh_wb_escape((wzh_word.word || '').charAt(0)) + '</div>';
@@ -1060,7 +1089,7 @@
     var wzh_zone = wzh_st_by_id('wzh_st_quiz_zone');
     wzh_state.wzh_answered = false;
 
-    if (wzh_item.wzh_type === 'spell') {
+    if (wzh_item.wzh_type === 'spell' || wzh_item.wzh_type === 'listen') {
       wzh_zone.innerHTML = '<input class="wzh_st_spell" id="wzh_st_spell_input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入单词">' +
         '<button class="wzh_btn wzh_btn_primary wzh_btn_block" id="wzh_st_spell_submit" type="button" style="margin-top:14px">提交答案</button>' +
         '<div class="wzh_st_feedback" id="wzh_st_feedback"></div>';
@@ -1073,6 +1102,16 @@
           if (wzh_event.key === 'Enter') wzh_st_answer_spell(wzh_input.value);
         });
         wzh_input.focus();
+      }
+      // 听写题：进入即朗读单词，并提供重播按钮
+      if (wzh_item.wzh_type === 'listen') {
+        wzh_st_speak(wzh_word.word, null);
+        var wzh_listen_btn = wzh_st_by_id('wzh_st_listen_btn');
+        if (wzh_listen_btn) {
+          wzh_listen_btn.addEventListener('click', function () {
+            wzh_st_speak(wzh_word.word, null);
+          });
+        }
       }
     } else {
       wzh_zone.innerHTML = '<div class="wzh_st_choices" id="wzh_st_choices">' +
@@ -1345,6 +1384,8 @@
       '<div class="wzh_st_today_cell"><b>' + wzh_stats.new + ' / ' + wzh_plan.newPerDay + '</b><span>今日新学</span></div>' +
       '<div class="wzh_st_today_cell"><b>' + wzh_due + '</b><span>待复习</span></div>' +
       '</div>' +
+      '<div class="wzh_st_today_progress"><i style="width:' +
+      Math.min(100, Math.round((wzh_stats.new / Math.max(1, wzh_plan.newPerDay)) * 100)) + '%"></i></div>' +
       '<div class="wzh_st_today_actions">' +
       '<a class="wzh_btn wzh_btn_primary" href="study.html">开始学习</a>' +
       '<a class="wzh_btn wzh_btn_ghost" href="review.html">复习 ' + (wzh_due ? '(' + wzh_due + ')' : '') + '</a>' +

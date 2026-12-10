@@ -53,6 +53,10 @@
         <button class="wzh_st_switch" id="wzh_set_remind" type="button" aria-label="切换每日提醒"></button>
       </div>
       <div class="wzh_st_setting_row">
+        <div class="wzh_st_setting_name">提醒时间<span>每天在这个时间提醒学习</span></div>
+        <input class="wzh_input" id="wzh_set_time" type="time" style="width:112px;min-height:38px;padding:0 10px">
+      </div>
+      <div class="wzh_st_setting_row">
         <div class="wzh_st_setting_name">默认每日新词<span>新建学习计划时的初始值</span></div>
         <div class="wzh_st_seg" id="wzh_set_new">
           <button type="button" data-wzh-new="10">10</button>
@@ -83,8 +87,8 @@
   </div>
 </div>
 
-<script src="js/wzh_wb_common.js?v=20261210d"></script>
-<script src="js/wzh_study.js?v=20261210d"></script>
+<script src="js/wzh_wb_common.js?v=20261210e"></script>
+<script src="js/wzh_study.js?v=20261210e"></script>
 <script>
 /**
  * 功能名称：设置页初始化
@@ -168,6 +172,16 @@
     wzh_settings.remind = !wzh_settings.remind;
     wzh_persist(wzh_settings.remind ? '已开启每日提醒' : '已关闭每日提醒');
   });
+
+  // 提醒时间：改变后保存到本地设置
+  var wzh_time_input = document.getElementById('wzh_set_time');
+  if (wzh_time_input) {
+    wzh_time_input.value = wzh_settings.remindTime || '20:00';
+    wzh_time_input.addEventListener('change', function () {
+      wzh_settings.remindTime = wzh_time_input.value || '20:00';
+      wzh_persist('提醒时间已设为 ' + wzh_settings.remindTime);
+    });
+  }
 
   document.getElementById('wzh_set_clear').addEventListener('click', function () {
     if (!window.confirm('确定清除本机学习记录吗？收藏与账号不受影响。')) return;

@@ -638,6 +638,52 @@
 }
 .wzh_st_seq:active { transform: scale(.94); }
 
+/* 例句中的目标单词高亮 */
+.wzh_st_hit {
+  color: var(--wzh_accent);
+  font-weight: 700;
+  border-bottom: 1px dashed rgba(194, 89, 60, .45);
+}
+
+/* 听写题的播放按钮 */
+.wzh_st_listen_btn {
+  width: 74px;
+  height: 74px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--wzh_line_strong);
+  background: var(--wzh_accent_soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wzh_st_listen_btn img { width: 30px; height: 30px; }
+.wzh_st_listen_btn:active { transform: scale(.94); }
+
+/* 结算页补充信息 */
+.wzh_st_finish_meta {
+  margin-top: 10px;
+  font-size: 12px;
+  letter-spacing: .3px;
+  color: var(--wzh_muted);
+}
+
+/* 首页今日任务进度条 */
+.wzh_st_today_progress {
+  margin-top: 12px;
+  height: 5px;
+  border-radius: 5px;
+  background: rgba(42, 39, 35, .08);
+  overflow: hidden;
+}
+.wzh_st_today_progress i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--wzh_accent);
+  transition: width .3s var(--wzh_ease);
+}
+
 /* ---------- 12. 设置页 ---------- */
 .wzh_st_settings_group {
   margin-top: 16px;
