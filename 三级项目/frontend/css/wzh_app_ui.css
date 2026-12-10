@@ -2287,3 +2287,78 @@ body.wzh_cet_screen {
 .wzh_st_nav { display: flex; gap: 8px; flex: none; }
 .wzh_st_nav svg { width: 18px; height: 18px; }
 .wzh_st_home { color: #8a8288; }
+
+/* ---------- 8. 媒体全屏查看器 ---------- */
+body.wzh_media_lock { overflow: hidden; }
+.wzh_media_view {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 58px) 12px calc(env(safe-area-inset-bottom, 0px) + 18px);
+  background: rgba(12, 10, 16, .96);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .28s ease, visibility .28s ease;
+}
+.wzh_media_view.wzh_media_open { opacity: 1; visibility: visible; }
+.wzh_media_stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(.94);
+  transition: transform .28s cubic-bezier(.2, .7, .3, 1);
+}
+.wzh_media_view.wzh_media_open .wzh_media_stage { transform: scale(1); }
+.wzh_media_stage .wzh_media_image,
+.wzh_media_stage .wzh_media_video {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #000;
+  box-shadow: 0 14px 48px rgba(0, 0, 0, .55);
+}
+.wzh_media_stage .wzh_media_video { width: 100%; }
+.wzh_media_bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+  color: #fff;
+  pointer-events: none;
+}
+.wzh_media_title {
+  font-size: 13.5px;
+  letter-spacing: .5px;
+  opacity: .9;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .5);
+}
+.wzh_media_close {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  pointer-events: auto;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.wzh_media_close svg { width: 20px; height: 20px; }

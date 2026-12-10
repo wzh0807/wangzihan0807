@@ -13,7 +13,7 @@
 <title>不背学堂 · 词蓝单词</title>
 <link rel="icon" href="images/icons/wb-book.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210m">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210n">
 </head>
 <body class="wzh_body wzh_xuetang_screen">
 
@@ -69,27 +69,32 @@
     <a class="wzh_xt_card" href="cet6.html">
       <b>六级听力 阶梯训练</b>
       <span>轻松练真题</span>
-      <img class="wzh_xt_thumb" src="images/media/study-headphones.jpg" alt="">
+      <img class="wzh_xt_thumb" src="images/media/study-headphones.jpg" alt=""
+           data-wzh-media="image" data-wzh-src="images/media/study-headphones.jpg" data-wzh-title="六级听力 阶梯训练">
     </a>
     <a class="wzh_xt_card" href="#" data-wzh-soon="四级听力 阶梯训练">
       <b>四级听力 阶梯训练</b>
       <span>轻松练真题</span>
-      <img class="wzh_xt_thumb" src="images/media/study-books.jpg" alt="">
+      <img class="wzh_xt_thumb" src="images/media/study-books.jpg" alt=""
+           data-wzh-media="image" data-wzh-src="images/media/study-books.jpg" data-wzh-title="四级听力 阶梯训练">
     </a>
     <a class="wzh_xt_card" href="#" data-wzh-soon="考研写作炼句">
       <b>考研写作炼句</b>
       <span>快速炼制高分金句</span>
-      <img class="wzh_xt_thumb" src="images/media/study-writing.jpg" alt="">
+      <img class="wzh_xt_thumb" src="images/media/study-writing.jpg" alt=""
+           data-wzh-media="image" data-wzh-src="images/media/study-writing.jpg" data-wzh-title="考研写作炼句">
     </a>
     <a class="wzh_xt_card" href="#" data-wzh-soon="小野解词">
       <b>小野解词</b>
       <span>词根词缀，图记单词</span>
-      <img class="wzh_xt_thumb" src="images/media/study-library.jpg" alt="">
+      <img class="wzh_xt_thumb" src="images/media/study-library.jpg" alt=""
+           data-wzh-media="image" data-wzh-src="images/media/study-library.jpg" data-wzh-title="小野解词">
     </a>
     <a class="wzh_xt_card" href="#" data-wzh-soon="口语达人">
       <b>口语达人</b>
       <span>地道口语特训课</span>
-      <img class="wzh_xt_thumb" src="images/media/study-mic.jpg" alt="">
+      <img class="wzh_xt_thumb" src="images/media/study-mic.jpg" alt=""
+           data-wzh-media="image" data-wzh-src="images/media/study-mic.jpg" data-wzh-title="口语达人">
     </a>
   </div>
 
@@ -110,7 +115,8 @@
 
   <!-- 玩转不背：一段自制短视频 + 两张免费配图，均可点击或播放 -->
   <div class="wzh_xt_play">
-    <div class="wzh_xt_media">
+    <div class="wzh_xt_media" data-wzh-media="video" data-wzh-src="videos/wzh-xuetang.mp4"
+         data-wzh-poster="images/media/study-books.jpg" data-wzh-title="不背的一天">
       <video class="wzh_xt_video" id="wzh_xt_video"
              poster="images/media/study-books.jpg" muted loop playsinline preload="metadata">
         <source src="videos/wzh-xuetang.mp4" type="video/mp4">
@@ -120,11 +126,13 @@
       <span class="wzh_xt_vtime">00:09</span>
       <b>不背的一天</b>
     </div>
-    <a class="wzh_xt_media" href="about.html">
+    <a class="wzh_xt_media" href="about.html" data-wzh-media="image"
+       data-wzh-src="images/media/study-desk.jpg" data-wzh-title="碎片时间怎么学">
       <img src="images/media/study-desk.jpg" alt="">
       <b>碎片时间怎么学</b>
     </a>
-    <a class="wzh_xt_media" href="about.html">
+    <a class="wzh_xt_media" href="about.html" data-wzh-media="image"
+       data-wzh-src="images/media/study-headphones.jpg" data-wzh-title="耳机里的磨耳朵">
       <img src="images/media/study-headphones.jpg" alt="">
       <b>耳机里的磨耳朵</b>
     </a>
@@ -140,34 +148,15 @@
  */
 Array.prototype.forEach.call(document.querySelectorAll('[data-wzh-soon]'), function (wzh_link) {
   wzh_link.addEventListener('click', function (wzh_event) {
+    // 点在缩略图上是查看大图，不触发课程提示
+    if (wzh_event.target.closest('[data-wzh-media]')) return;
     wzh_event.preventDefault();
     window.wzh_wb_toast(wzh_link.getAttribute('data-wzh-soon') + ' 课程详情暂未开放', 'info');
   });
 });
 
-/**
- * 功能名称：玩转不背视频播放
- * 功能简介：点击播放按钮或视频本身切换播放/暂停，并同步按钮的播放态样式。
- */
-(function () {
-  var wzh_video = document.getElementById('wzh_xt_video');
-  var wzh_btn = document.getElementById('wzh_xt_playbtn');
-  if (!wzh_video || !wzh_btn) return;
-
-  function wzh_toggle() {
-    if (wzh_video.paused) {
-      wzh_video.play();
-      wzh_btn.classList.add('wzh_xt_playing');
-    } else {
-      wzh_video.pause();
-      wzh_btn.classList.remove('wzh_xt_playing');
-    }
-  }
-
-  wzh_btn.addEventListener('click', wzh_toggle);
-  wzh_video.addEventListener('click', wzh_toggle);
-})();
 </script>
+<script src="js/wzh_media_viewer.js?v=20261210a"></script>
 <script src="js/wzh_nav_back.js?v=20261210a"></script>
 </body>
 </html>
