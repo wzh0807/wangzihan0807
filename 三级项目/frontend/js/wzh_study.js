@@ -394,10 +394,77 @@
 
   /* ---------- 数据加载 ---------- */
 
+  /* 接口不可用时使用的内置词表：保证随身听、听写、随手拼仍有内容 */
+  var wzh_st_BACKUP_RAW = [
+    ['unify', '/ˈjuːnɪfaɪ/', 'v', '统一；使成一体', '统一', 'uni（一）+ -fy（使…）', 'The new leader promised to unify the party.', '新领袖承诺统一全党。'],
+    ['bargain', '/ˈbɑːɡən/', 'n', '便宜货；协议；讨价还价', '便宜货', '源自古法语 bargaignier（讨价还价）', 'This coat is a real bargain.', '这件外套真是便宜货。'],
+    ['universal', '/ˌjuːnɪˈvɜːsl/', 'adj', '普遍的；通用的；宇宙的', '普遍的', 'uni（一）+ vers（转）+ -al', 'Music is a universal language.', '音乐是通用语言。'],
+    ['universe', '/ˈjuːnɪvɜːs/', 'n', '宇宙；万物', '宇宙', 'uni（一）+ vers（转）→ 转为一体的万物', 'The universe is still expanding.', '宇宙仍在膨胀。'],
+    ['barrier', '/ˈbæriə(r)/', 'n', '障碍；屏障', '障碍', 'bar（横木）+ -ier', 'Language can be a barrier to communication.', '语言可能成为沟通障碍。'],
+    ['domestic', '/dəˈmestɪk/', 'adj', '国内的；家庭的', '国内的', 'dom（家）+ -estic', 'The airline offers domestic flights.', '这家航空公司提供国内航班。'],
+    ['event', '/ɪˈvent/', 'n', '事件；活动', '事件', 'e-（出）+ vent（来）', 'The opening event starts at nine.', '开幕活动九点开始。'],
+    ['margin', '/ˈmɑːdʒɪn/', 'n', '边缘；利润；页边空白', '边缘', '源自拉丁语 margo（边缘）', 'He won by a narrow margin.', '他以微弱优势获胜。'],
+    ['frontier', '/ˈfrʌntɪə(r)/', 'n', '边境；前沿', '边境', 'front（前面）+ -ier', 'They crossed the frontier at dawn.', '他们在黎明越过边境。'],
+    ['embassy', '/ˈembəsi/', 'n', '大使馆', '大使馆', '源自拉丁语 ambactus（使者）', 'She works at the British embassy.', '她在英国大使馆工作。'],
+    ['bare', '/beə(r)/', 'adj', '赤裸的；光秃的；仅有的', '赤裸的', '源自古英语 bær', 'He walked on the sand with bare feet.', '他赤脚走在沙滩上。'],
+    ['embarrassment', '/ɪmˈbærəsmənt/', 'n', '尴尬；难堪', '尴尬', 'embarrass（使窘迫）+ -ment', 'She blushed with embarrassment.', '她尴尬得脸红了。'],
+    ['abandon', '/əˈbændən/', 'v', '放弃；抛弃', '放弃', 'a- + bandon（控制）', 'They had to abandon the plan.', '他们不得不放弃计划。'],
+    ['absolute', '/ˈæbsəluːt/', 'adj', '绝对的；完全的', '绝对的', 'ab-（离开）+ solu（松开）', 'I have absolute confidence in her.', '我对她有绝对信心。'],
+    ['academic', '/ˌækəˈdemɪk/', 'adj', '学术的；学院的', '学术的', 'academy（学院）+ -ic', 'His academic record is excellent.', '他的学术成绩很优秀。'],
+    ['access', '/ˈækses/', 'n', '进入；使用权', '使用权', 'ac-（向）+ cess（走）', 'Students have free access to the library.', '学生可以免费使用图书馆。'],
+    ['account', '/əˈkaʊnt/', 'n', '账户；描述；解释', '账户', 'ac- + count（计算）', 'I opened a bank account yesterday.', '我昨天开了银行账户。'],
+    ['accurate', '/ˈækjərət/', 'adj', '准确的；精确的', '准确的', 'ac- + cur（关心）+ -ate', 'Please give me an accurate answer.', '请给我一个准确的答案。'],
+    ['achieve', '/əˈtʃiːv/', 'v', '实现；达到', '实现', 'a- + chief（首领）→ 达到顶点', 'She worked hard to achieve her goal.', '她努力实现目标。'],
+    ['adapt', '/əˈdæpt/', 'v', '适应；改编', '适应', 'ad-（向）+ apt（合适）', 'It takes time to adapt to a new city.', '适应新城市需要时间。']
+  ];
+
+  /**
+   * 功能名称：内置演示单词
+   * 功能简介：把紧凑的原始词表展开成接口同款字段，book_id 跟随当前学习计划，
+   *           保证学习队列能按词书筛选出内容。
+   */
+  function wzh_st_backup_words() {
+    var wzh_plan = wzh_st_plan_get();
+    var wzh_book_id = (wzh_plan && wzh_plan.bookId) ? String(wzh_plan.bookId) : 'cet4';
+    return wzh_st_BACKUP_RAW.map(function (wzh_row, wzh_idx) {
+      return {
+        id: 'backup-' + (wzh_idx + 1),
+        word: wzh_row[0],
+        phonetic_uk: wzh_row[1],
+        phonetic_us: wzh_row[1],
+        pos: [wzh_row[2]],
+        meaning: wzh_row[3],
+        meaning_short: wzh_row[4],
+        root: wzh_row[5],
+        derivatives: [],
+        examples: [{ en: wzh_row[6], cn: wzh_row[7] }],
+        frequency: 0,
+        difficulty: 2,
+        book_id: wzh_book_id,
+        book_name: '刘晓艳 英语四级你还在背单词吗'
+      };
+    });
+  }
+
+  /**
+   * 功能名称：内置演示词书
+   * 功能简介：按学习计划生成一本同名词书，让计划面板与学习页标题有内容可用。
+   */
+  function wzh_st_backup_books() {
+    var wzh_plan = wzh_st_plan_get();
+    var wzh_book_id = (wzh_plan && wzh_plan.bookId) ? String(wzh_plan.bookId) : 'cet4';
+    return [{
+      id: wzh_book_id,
+      name: '刘晓艳 英语四级你还在背单词吗',
+      description: '四级核心词汇，附音标、例句与词根。',
+      total_words: 2637
+    }];
+  }
+
   /**
    * 功能名称：加载全部单词
    * 功能简介：请求 /api/wb/words/study 获取完整单词（含音标、例句、词根），
-   *           首次加载后缓存在内存，重复调用直接复用。
+   *           首次加载后缓存在内存；接口失败或返回为空时改用内置演示词表。
    */
   function wzh_st_load_words() {
     if (wzh_st_ALL_WORDS) return Promise.resolve(wzh_st_ALL_WORDS);
@@ -406,13 +473,19 @@
       // 合并用户自建词书里的单词，让自定义词书也能进入学习队列
       var wzh_custom = typeof wzh_win.wzh_mem_custom_words === 'function' ? wzh_win.wzh_mem_custom_words() : [];
       wzh_st_ALL_WORDS = wzh_api_words.concat(wzh_custom);
+      if (!wzh_st_ALL_WORDS.length) wzh_st_ALL_WORDS = wzh_st_backup_words();
+      return wzh_st_ALL_WORDS;
+    }, function (wzh_err) {
+      console.error('[wzh_study] 单词接口不可用，使用内置演示词表', wzh_err);
+      wzh_st_ALL_WORDS = wzh_st_backup_words();
       return wzh_st_ALL_WORDS;
     });
   }
 
   /**
    * 功能名称：加载词书列表
-   * 功能简介：请求 /api/wb/books 获取词书，首次加载后缓存。
+   * 功能简介：请求 /api/wb/books 获取词书，首次加载后缓存；
+   *           接口失败或返回为空时改用内置演示词书。
    */
   function wzh_st_load_books() {
     if (wzh_st_ALL_BOOKS) return Promise.resolve(wzh_st_ALL_BOOKS);
@@ -428,7 +501,11 @@
           total_words: (wzh_book.words || []).length
         });
       });
-      wzh_st_ALL_BOOKS = wzh_api_books;
+      wzh_st_ALL_BOOKS = wzh_api_books.length ? wzh_api_books : wzh_st_backup_books();
+      return wzh_st_ALL_BOOKS;
+    }, function (wzh_err) {
+      console.error('[wzh_study] 词书接口不可用，使用内置演示词书', wzh_err);
+      wzh_st_ALL_BOOKS = wzh_st_backup_books();
       return wzh_st_ALL_BOOKS;
     });
   }
