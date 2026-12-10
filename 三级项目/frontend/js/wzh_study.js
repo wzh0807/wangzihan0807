@@ -706,7 +706,12 @@
 
     wzh_root.innerHTML =
       '<div class="wzh_st_topbar">' +
-      '<a class="wzh_st_close" href="index.html" aria-label="返回首页">×</a>' +
+      '<div class="wzh_st_nav">' +
+      '<a class="wzh_st_close wzh_st_back" href="index.html" aria-label="返回上一页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg></a>' +
+      '<a class="wzh_st_close wzh_st_home" href="index.html" aria-label="返回首页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V20h11V9.5"/></svg></a>' +
+      '</div>' +
       '<div class="wzh_st_topbar_title">学习计划</div>' +
       '</div>' +
       '<section class="wzh_st_plan">' +
@@ -814,7 +819,12 @@
 
     wzh_root.innerHTML =
       '<div class="wzh_st_topbar">' +
-      '<a class="wzh_st_close" href="index.html" aria-label="退出学习">‹</a>' +
+      '<div class="wzh_st_nav">' +
+      '<a class="wzh_st_close wzh_st_back" href="index.html" aria-label="返回上一页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg></a>' +
+      '<a class="wzh_st_close wzh_st_home" href="index.html" aria-label="返回首页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V20h11V9.5"/></svg></a>' +
+      '</div>' +
       '<span class="wzh_st_counter" id="wzh_st_counter">0/' + wzh_state.wzh_queue.length + '</span>' +
       '<div class="wzh_st_toolbar">' +
       '<button class="wzh_st_tool" id="wzh_st_undo" type="button" aria-label="撤销">' +
@@ -1178,7 +1188,12 @@
 
     wzh_root.innerHTML =
       '<div class="wzh_st_topbar">' +
-      '<a class="wzh_st_close" href="index.html" aria-label="返回首页">×</a>' +
+      '<div class="wzh_st_nav">' +
+      '<a class="wzh_st_close wzh_st_back" href="index.html" aria-label="返回上一页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg></a>' +
+      '<a class="wzh_st_close wzh_st_home" href="index.html" aria-label="返回首页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V20h11V9.5"/></svg></a>' +
+      '</div>' +
       '<div class="wzh_st_topbar_title">学习结果</div>' +
       '</div>' +
       '<section class="wzh_st_finish">' +
@@ -1237,7 +1252,12 @@
       if (!wzh_due.length) {
         wzh_root.innerHTML =
           '<div class="wzh_st_topbar">' +
-          '<a class="wzh_st_close" href="index.html" aria-label="返回首页">×</a>' +
+          '<div class="wzh_st_nav">' +
+      '<a class="wzh_st_close wzh_st_back" href="index.html" aria-label="返回上一页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg></a>' +
+      '<a class="wzh_st_close wzh_st_home" href="index.html" aria-label="返回首页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V20h11V9.5"/></svg></a>' +
+      '</div>' +
           '<div class="wzh_st_topbar_title">复习</div>' +
           '</div>' +
           '<section class="wzh_st_finish">' +
@@ -1393,7 +1413,12 @@
 
     wzh_root.innerHTML =
       '<div class="wzh_st_topbar">' +
-      '<a class="wzh_st_close" href="index.html" aria-label="退出测验">×</a>' +
+      '<div class="wzh_st_nav">' +
+      '<a class="wzh_st_close wzh_st_back" href="index.html" aria-label="返回上一页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg></a>' +
+      '<a class="wzh_st_close wzh_st_home" href="index.html" aria-label="返回首页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V20h11V9.5"/></svg></a>' +
+      '</div>' +
       '<div class="wzh_st_topbar_title">单词测验</div>' +
       '<span class="wzh_st_counter">' + (wzh_state.wzh_index + 1) + ' / ' + wzh_state.wzh_questions.length + '</span>' +
       '</div>' +
@@ -1537,7 +1562,12 @@
     var wzh_root = wzh_st_by_id('wzh_st_root');
     wzh_root.innerHTML =
       '<div class="wzh_st_topbar">' +
-      '<a class="wzh_st_close" href="index.html" aria-label="返回首页">×</a>' +
+      '<div class="wzh_st_nav">' +
+      '<a class="wzh_st_close wzh_st_back" href="index.html" aria-label="返回上一页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg></a>' +
+      '<a class="wzh_st_close wzh_st_home" href="index.html" aria-label="返回首页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V20h11V9.5"/></svg></a>' +
+      '</div>' +
       '<div class="wzh_st_topbar_title">测验结果</div>' +
       '</div>' +
       '<section class="wzh_st_finish">' +
@@ -1647,7 +1677,12 @@
 
       wzh_root.innerHTML =
         '<div class="wzh_st_topbar">' +
-        '<a class="wzh_st_close" href="index.html" aria-label="返回首页">×</a>' +
+        '<div class="wzh_st_nav">' +
+      '<a class="wzh_st_close wzh_st_back" href="index.html" aria-label="返回上一页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg></a>' +
+      '<a class="wzh_st_close wzh_st_home" href="index.html" aria-label="返回首页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V20h11V9.5"/></svg></a>' +
+      '</div>' +
         '<div class="wzh_st_topbar_title">学习报告</div>' +
         '</div>' +
         '<section class="wzh_st_hero">' +

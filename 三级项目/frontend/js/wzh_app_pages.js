@@ -143,7 +143,8 @@
         return;
       }
       wzh_rows.innerHTML = wzh_list.map(function (wzh_word) {
-        return '<button type="button" class="wzh_book_row" data-wzh-id="' + wzh_ap_esc(wzh_word.id) + '">' +
+        return '<button type="button" class="wzh_book_row" data-wzh-id="' + wzh_ap_esc(wzh_word.id) + '"' +
+          ' data-wzh-word="' + wzh_ap_esc(wzh_word.word) + '">' +
           wzh_ap_esc(wzh_word.word) + '</button>';
       }).join('');
     }
@@ -174,12 +175,9 @@
     wzh_rows.addEventListener('click', function (wzh_event) {
       var wzh_btn = wzh_event.target.closest('[data-wzh-id]');
       if (!wzh_btn) return;
-      // 内置演示单词没有详情接口，点击只给出说明，避免跳到报错页
-      if (wzh_data && wzh_data.demo) {
-        wzh_win.wzh_wb_toast('演示单词，启动 backend 后可查看详情', 'info');
-        return;
-      }
-      location.href = 'detail.html?id=' + encodeURIComponent(wzh_btn.getAttribute('data-wzh-id'));
+      // 带上单词原文，接口不可用时详情页可回退本地词表，避免进入空白页
+      location.href = 'detail.html?id=' + encodeURIComponent(wzh_btn.getAttribute('data-wzh-id')) +
+        '&word=' + encodeURIComponent(wzh_btn.getAttribute('data-wzh-word') || '');
     });
 
     wzh_bind_sheets();
@@ -364,7 +362,8 @@
       wzh_empty.classList.add('wzh_st_hidden');
       wzh_list.classList.remove('wzh_st_hidden');
       wzh_list.innerHTML = wzh_items.map(function (wzh_word) {
-        return '<button type="button" class="wzh_book_row" data-wzh-id="' + wzh_ap_esc(wzh_word.id) + '">' +
+        return '<button type="button" class="wzh_book_row" data-wzh-id="' + wzh_ap_esc(wzh_word.id) + '"' +
+          ' data-wzh-word="' + wzh_ap_esc(wzh_word.word) + '">' +
           wzh_ap_esc(wzh_word.word) + '</button>';
       }).join('');
     }
@@ -389,7 +388,9 @@
 
     wzh_list.addEventListener('click', function (wzh_event) {
       var wzh_btn = wzh_event.target.closest('[data-wzh-id]');
-      if (wzh_btn) location.href = 'detail.html?id=' + encodeURIComponent(wzh_btn.getAttribute('data-wzh-id'));
+      if (!wzh_btn) return;
+      location.href = 'detail.html?id=' + encodeURIComponent(wzh_btn.getAttribute('data-wzh-id')) +
+        '&word=' + encodeURIComponent(wzh_btn.getAttribute('data-wzh-word') || '');
     });
   }
 
@@ -441,7 +442,7 @@
         var wzh_rows = wzh_groups[wzh_day].map(function (wzh_word) {
           var wzh_done = !!wzh_mastered[String(wzh_word.id)];
           return '<button type="button" class="wzh_book_row' + (wzh_done ? ' wzh_book_row_done' : '') +
-            '" data-wzh-id="' + wzh_ap_esc(wzh_word.id) + '">' +
+            '" data-wzh-id="' + wzh_ap_esc(wzh_word.id) + '" data-wzh-word="' + wzh_ap_esc(wzh_word.word) + '">' +
             '<span>' + wzh_ap_esc(wzh_word.word) + '</span>' +
             (wzh_done ? '<i class="wzh_book_tag">已掌握</i>' : '') + '</button>';
         }).join('');
@@ -469,7 +470,9 @@
 
     wzh_list.addEventListener('click', function (wzh_event) {
       var wzh_btn = wzh_event.target.closest('[data-wzh-id]');
-      if (wzh_btn) location.href = 'detail.html?id=' + encodeURIComponent(wzh_btn.getAttribute('data-wzh-id'));
+      if (!wzh_btn) return;
+      location.href = 'detail.html?id=' + encodeURIComponent(wzh_btn.getAttribute('data-wzh-id')) +
+        '&word=' + encodeURIComponent(wzh_btn.getAttribute('data-wzh-word') || '');
     });
   }
 

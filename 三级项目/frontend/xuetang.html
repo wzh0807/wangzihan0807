@@ -13,7 +13,7 @@
 <title>不背学堂 · 词蓝单词</title>
 <link rel="icon" href="images/icons/wb-book.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210k">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210m">
 </head>
 <body class="wzh_body wzh_xuetang_screen">
 
@@ -111,8 +111,11 @@
   <!-- 玩转不背：一段自制短视频 + 两张免费配图，均可点击或播放 -->
   <div class="wzh_xt_play">
     <div class="wzh_xt_media">
-      <video class="wzh_xt_video" id="wzh_xt_video" src="videos/wzh-xuetang.mp4"
-             poster="images/media/study-books.jpg" muted loop playsinline preload="metadata"></video>
+      <video class="wzh_xt_video" id="wzh_xt_video"
+             poster="images/media/study-books.jpg" muted loop playsinline preload="metadata">
+        <source src="videos/wzh-xuetang.mp4" type="video/mp4">
+        当前浏览器不支持视频播放，请查看封面图。
+      </video>
       <button class="wzh_xt_playbtn" id="wzh_xt_playbtn" type="button" aria-label="播放或暂停视频"></button>
       <span class="wzh_xt_vtime">00:09</span>
       <b>不背的一天</b>
@@ -165,5 +168,6 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-wzh-soon]'), funct
   wzh_video.addEventListener('click', wzh_toggle);
 })();
 </script>
+<script src="js/wzh_nav_back.js?v=20261210a"></script>
 </body>
 </html>

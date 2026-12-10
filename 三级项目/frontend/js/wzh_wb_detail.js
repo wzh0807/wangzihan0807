@@ -9,6 +9,7 @@
   'use strict';
 
   var wzh_word_id = wzh_wb_query('id');
+  var wzh_word_name = wzh_wb_query('word') || '';
   var wzh_state = {
     wzh_word: null,
     wzh_favorited: false,
@@ -81,14 +82,102 @@
       wzh_render_detail(wzh_data);
       wzh_check_favorite();
     }).catch(function (wzh_err) {
-      console.error('[wzh_wb_detail] 详情加载失败', wzh_err);
-      wzh_body.innerHTML = wzh_wb_state_html(
-        'error',
-        '单词详情加载失败',
-        (wzh_err.message || '请稍后重试。') + '（id：' + wzh_word_id + '）',
-        true
-      );
+      console.error('[wzh_wb_detail] 详情加载失败，尝试本地词表', wzh_err);
+      wzh_local_detail(wzh_err && wzh_err.message ? wzh_err.message : '接口不可用');
     });
+  }
+
+  /**
+   * 功能名称：本地单词兜底
+   * 功能简介：接口不可用时从学习引擎的本地词表（含内置演示词）按 id 或 word 查找，
+   *           合成与接口一致的详情对象后渲染，并在顶部提示当前为本地数据；
+   *           仍然找不到时才显示错误重试页，避免详情页空白。
+   */
+  function wzh_local_detail(wzh_reason) {
+    var wzh_body = wzh_by_id('wzh_detail_body');
+    if (!wzh_body) return;
+
+    var wzh_loader = wzh_win.wzh_st_load_words;
+    if (typeof wzh_loader !== 'function') {
+      wzh_show_detail_error(wzh_reason);
+      return;
+    }
+
+    Promise.resolve(wzh_loader()).then(function (wzh_list) {
+      var wzh_words = Array.isArray(wzh_list) ? wzh_list : [];
+      var wzh_found = null;
+      var wzh_want_name = String(wzh_word_name || '').toLowerCase();
+      wzh_words.forEach(function (wzh_item) {
+        if (wzh_found) return;
+        if (String(wzh_item.id) === String(wzh_word_id)) wzh_found = wzh_item;
+        else if (wzh_want_name && String(wzh_item.word || '').toLowerCase() === wzh_want_name) wzh_found = wzh_item;
+      });
+      if (!wzh_found) throw new Error('接口与本地词表都没有找到该单词');
+
+      var wzh_related = wzh_words.filter(function (wzh_item) {
+        return String(wzh_item.id) !== String(wzh_found.id);
+      }).slice(0, 4).map(function (wzh_item) {
+        return {
+          id: wzh_item.id,
+          word: wzh_item.word,
+          meaning_short: wzh_item.meaning_short || wzh_item.meaning || ''
+        };
+      });
+
+      var wzh_detail = {
+        id: wzh_found.id,
+        word: wzh_found.word,
+        phonetic_uk: wzh_found.phonetic_uk,
+        phonetic_us: wzh_found.phonetic_us,
+        pos: wzh_found.pos,
+        meaning: wzh_found.meaning,
+        meaning_short: wzh_found.meaning_short,
+        root: wzh_found.root,
+        derivatives: wzh_found.derivatives || [],
+        examples: wzh_found.examples || [],
+        frequency: wzh_found.frequency,
+        difficulty: wzh_found.difficulty,
+        book_name: '本地演示词库',
+        related: wzh_related
+      };
+
+      wzh_state.wzh_word = wzh_detail;
+      wzh_render_detail(wzh_detail);
+      wzh_show_local_notice();
+    }).catch(function (wzh_err) {
+      console.error('[wzh_wb_detail] 本地兜底也失败', wzh_err);
+      wzh_show_detail_error((wzh_err && wzh_err.message) || wzh_reason);
+    });
+  }
+
+  /**
+   * 功能名称：详情错误页
+   * 功能简介：输出带重试按钮的错误提示，附带当前 id，方便排查。
+   */
+  function wzh_show_detail_error(wzh_message) {
+    var wzh_body = wzh_by_id('wzh_detail_body');
+    if (!wzh_body) return;
+    wzh_body.innerHTML = wzh_wb_state_html(
+      'error',
+      '单词详情加载失败',
+      (wzh_message || '请稍后重试。') + '（id：' + (wzh_word_id || '无') + '）',
+      true
+    );
+  }
+
+  /**
+   * 功能名称：本地数据提示
+   * 功能简介：在详情内容顶部插入一条黄色提示，说明后端未连接、正在展示本地词库，
+   *           不影响收藏、笔记等本机功能。
+   */
+  function wzh_show_local_notice() {
+    var wzh_body = wzh_by_id('wzh_detail_body');
+    if (!wzh_body) return;
+    var wzh_notice = wzh_doc.createElement('div');
+    wzh_notice.style.cssText = 'margin:12px 16px 0;padding:8px 12px;border-radius:10px;' +
+      'background:#fff5e2;color:#a06a1f;font-size:12px;line-height:1.5';
+    wzh_notice.textContent = '后端暂未连接，当前展示本地演示词条；启动 backend 后会自动读取数据库详情。';
+    wzh_body.insertBefore(wzh_notice, wzh_body.firstChild);
   }
 
   /**
@@ -145,7 +234,7 @@
     var wzh_related_html = '';
     wzh_related.forEach(function (wzh_item) {
       wzh_related_html += '<a class="wzh_related_item" href="detail.html?id=' +
-        encodeURIComponent(wzh_item.id || '') + '">' +
+        encodeURIComponent(wzh_item.id || '') + '&word=' + encodeURIComponent(wzh_item.word || '') + '">' +
         '<div class="wzh_related_word">' + wzh_wb_escape(wzh_item.word || '—') + '</div>' +
         '<div class="wzh_related_meaning">' + wzh_wb_escape(wzh_item.meaning_short || '') + '</div>' +
         '</a>';

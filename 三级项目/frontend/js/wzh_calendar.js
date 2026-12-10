@@ -63,7 +63,12 @@
 
     wzh_root.innerHTML =
       '<div class="wzh_st_topbar">' +
-      '<a class="wzh_st_close" href="profile.html" aria-label="返回个人中心">×</a>' +
+      '<div class="wzh_st_nav">' +
+      '<a class="wzh_st_close wzh_st_back" href="profile.html" data-wzh-back="profile.html" aria-label="返回上一页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg></a>' +
+      '<a class="wzh_st_close wzh_st_home" href="index.html" aria-label="返回首页">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V20h11V9.5"/></svg></a>' +
+      '</div>' +
       '<div class="wzh_st_topbar_title">打卡日历</div>' +
       '</div>' +
       '<section class="wzh_st_panel" style="margin-top:16px">' +

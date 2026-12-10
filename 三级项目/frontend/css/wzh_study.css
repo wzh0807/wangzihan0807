@@ -969,3 +969,21 @@
   margin-top: 16px;
 }
 .wzh_st_today_actions .wzh_btn { flex: 1; }
+
+/* 学习/复习/测验页：返回 + 首页 导航组 */
+.wzh_st_nav { display: flex; gap: 8px; flex: none; }
+.wzh_st_nav .wzh_st_close svg { width: 18px; height: 18px; }
+.wzh_st_home { color: #8a8288; }
+
+/* 返回/首页按钮统一为圆形浅底 */
+.wzh_st_nav .wzh_st_close {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, .72);
+  box-shadow: 0 2px 8px rgba(60, 50, 70, .08);
+}

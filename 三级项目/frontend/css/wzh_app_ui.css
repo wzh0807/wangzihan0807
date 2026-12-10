@@ -990,10 +990,13 @@ body.wzh_study_screen .wzh_st_topbar {
   padding: 14px 0 4px;
 }
 body.wzh_study_screen .wzh_st_close {
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
   border: 0;
-  background: transparent;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .72);
+  box-shadow: 0 2px 8px rgba(60, 50, 70, .08);
   font-size: 24px;
   line-height: 1;
   color: #3a2f4a;
@@ -2265,3 +2268,22 @@ body.wzh_cet_screen {
   letter-spacing: .5px;
   text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
 }
+
+/* ---------- 7. 统一返回导航 ---------- */
+/* 二级页左上角返回按钮：统一为圆形浅底，图标居中 */
+.wzh_flat_bar_btn[aria-label^="返回"],
+.wzh_book_iconbtn[aria-label^="返回"],
+.wzh_wb_back,
+.wzh_today_back {
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .72);
+  box-shadow: 0 2px 8px rgba(60, 50, 70, .08);
+}
+.wzh_flat_bar_btn[aria-label^="返回"] svg,
+.wzh_book_iconbtn[aria-label^="返回"] svg,
+.wzh_wb_back svg,
+.wzh_today_back svg { width: 20px; height: 20px; }
+/* 学习/复习/测验/报告页：返回 + 首页 两个按钮并排 */
+.wzh_st_nav { display: flex; gap: 8px; flex: none; }
+.wzh_st_nav svg { width: 18px; height: 18px; }
+.wzh_st_home { color: #8a8288; }
