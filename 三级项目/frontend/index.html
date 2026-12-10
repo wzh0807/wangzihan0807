@@ -3,226 +3,65 @@
 <head>
 <meta charset="UTF-8">
 <!--
-  姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
-  功能名称：背单词移动端首页
-  功能简介：展示问候、每日单词、学习统计、词书轮播、分类 tab 与推荐词书，
-             含 canvas 粒子背景和底部 tab 导航（含“全栈演示”入口）。
+  姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：沉浸式背单词首页
+  功能简介：全屏雪景渐变背景，左上头像与待复习徽标、居中签到卡、
+             底部 Learn / Review 入口与三个底部导航图标。
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#2472f2">
+<meta name="theme-color" content="#f3c6c6">
 <title>词蓝单词 · 首页</title>
 <link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_theme_paper.css">
-<link rel="stylesheet" href="css/wzh_study.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210g">
 </head>
 <body class="wzh_body wzh_home_screen">
 
-<!-- 启动封面：首次进入会话时短暂展示，随后淡出 -->
-<div class="wzh_st_splash" id="wzh_splash" aria-hidden="true">
-  <div class="wzh_st_splash_logo">词</div>
-  <div class="wzh_st_splash_name">词蓝单词</div>
-  <div class="wzh_st_splash_sub">WORD BLUE</div>
-</div>
+<div class="wzh_home">
+  <!-- 背景：天空 / 雪山 / 雪坡，纯 CSS 自制 -->
+  <div class="wzh_home_scene" aria-hidden="true">
+    <span class="wzh_home_sun"></span>
+    <span class="wzh_home_ridge"></span>
+    <span class="wzh_home_slope"></span>
+  </div>
 
-<div class="wzh_app">
-  <canvas id="wzh_canvas" aria-hidden="true"></canvas>
+  <a class="wzh_home_avatar" href="me.html" aria-label="个人中心">
+    <img src="images/icons/wzh-avatar-cat.svg" alt="">
+    <b class="wzh_home_badge wzh_st_hidden" id="wzh_home_badge">0</b>
+  </a>
 
-  <div class="wzh_page">
-    <!-- 顶部：头像 + 徽标 + 搜索 -->
-    <header class="wzh_home_top">
-      <a class="wzh_home_avatar" href="profile.html" aria-label="个人中心">
-        <span id="wzh_greet_avatar">W</span>
-        <b class="wzh_home_badge wzh_st_hidden" id="wzh_home_badge">0</b>
-      </a>
-      <a class="wzh_home_search" href="search.html" aria-label="搜索单词">
-        <img src="images/icons/wb-search.svg" alt="">
-      </a>
-    </header>
+  <button class="wzh_checkin" id="wzh_checkin" type="button">
+    <span class="wzh_checkin_icon">
+      <img src="images/icons/wzh-calendar.svg" alt="">
+    </span>
+    <b>签到</b>
+    <span id="wzh_checkin_date">12/10 Thurs.</span>
+  </button>
 
-    <main>
-      <!-- 沉浸式首页：签到 + Learn / Review -->
-      <section class="wzh_home_hero wzh_home_body">
-        <button class="wzh_checkin" id="wzh_checkin" type="button">
-          <span class="wzh_checkin_icon"><img src="images/icons/wzh-calendar.svg" alt=""></span>
-          <b>签到</b>
-          <span id="wzh_checkin_date">12/10 Thurs.</span>
-        </button>
-        <div class="wzh_home_cards">
-          <a class="wzh_home_card" href="study.html">
-            <b>Learn</b><span id="wzh_home_learn">0</span>
-          </a>
-          <a class="wzh_home_card" href="review.html">
-            <b>Review</b><span id="wzh_home_review">0</span>
-          </a>
-        </div>
-      </section>
+  <div class="wzh_home_cards">
+    <a class="wzh_home_card" href="study.html"><b>Learn</b><span id="wzh_home_learn">0</span></a>
+    <a class="wzh_home_card" href="review.html"><b>Review</b><span id="wzh_home_review">0</span></a>
+  </div>
 
-      <!-- 兼容首页脚本的隐藏问候元素 -->
-      <div class="wzh_hidden">
-        <span id="wzh_greet_hi"></span>
-        <span id="wzh_greet_date"></span>
-        <span id="wzh_greet_name"></span>
-      </div>
+  <nav class="wzh_home_nav" aria-label="底部导航">
+    <a href="xuetang.html" aria-label="不背学堂"><img src="images/icons/wzh-nav-learn.svg" alt=""></a>
+    <a href="profile.html" aria-label="我的内容"><img src="images/icons/wzh-nav-content.svg" alt=""></a>
+    <a href="me.html" aria-label="个人中心"><img src="images/icons/wzh-nav-me.svg" alt=""></a>
+  </nav>
 
-      <!-- 每日单词 -->
-      <section id="wzh_daily_card" class="wzh_daily wzh_reveal wzh_reveal_d1">
-        <div class="wzh_daily_top">
-          <span class="wzh_daily_label">
-            <img class="wzh_icon" src="images/icons/wb-star.svg" alt="">每日单词
-          </span>
-          <button id="wzh_daily_refresh" class="wzh_daily_refresh" type="button">
-            <img class="wzh_icon" src="images/icons/wb-word.svg" alt="">换一个
-          </button>
-        </div>
-        <a id="wzh_daily_link" class="wzh_daily_body" href="detail.html">
-          <div id="wzh_daily_word" class="wzh_daily_word">Hello</div>
-          <div id="wzh_daily_phonetic" class="wzh_daily_phonetic">/həˈləʊ/</div>
-          <div id="wzh_daily_meaning" class="wzh_daily_meaning">int. 你好；喂（用于问候或引起注意）</div>
-        </a>
-        <div class="wzh_daily_foot">
-          <span>每天积累一点，词汇量悄悄长大</span>
-          <a class="wzh_daily_go" href="list.html">去词书<img class="wzh_icon wzh_icon_sm" src="images/icons/wb-book.svg" alt=""></a>
-        </div>
-      </section>
-
-      <!-- 学习统计 -->
-      <section class="wzh_stats_grid wzh_reveal wzh_reveal_d2">
-        <div class="wzh_stat">
-          <span id="wzh_stat_words" class="wzh_stat_value">0</span>
-          <span class="wzh_stat_label">收录单词</span>
-        </div>
-        <div class="wzh_stat">
-          <span id="wzh_stat_books" class="wzh_stat_value">0</span>
-          <span class="wzh_stat_label">精选词书</span>
-        </div>
-        <div class="wzh_stat">
-          <span id="wzh_stat_users" class="wzh_stat_value">0</span>
-          <span class="wzh_stat_label">学习用户</span>
-        </div>
-        <div class="wzh_stat">
-          <span id="wzh_stat_favorites" class="wzh_stat_value">0</span>
-          <span class="wzh_stat_label">收藏次数</span>
-        </div>
-      </section>
-
-      <!-- 英语小游戏入口 -->
-      <a class="wzh_card wzh_game_entry wzh_reveal" href="game.html">
-        <span class="wzh_game_entry_icon"><img class="wzh_icon" src="images/icons/wb-star.svg" alt=""></span>
-        <span class="wzh_game_entry_text">
-          <b>单词闪电战</b>
-          <em>60 秒四选一，连击加分冲最高分</em>
-        </span>
-        <span class="wzh_game_entry_go">开始 ›</span>
-      </a>
-
-      <!-- 学习工具入口 -->
-      <section class="wzh_section wzh_reveal">
-        <div class="wzh_section_head">
-          <h2 class="wzh_section_title">
-            <img class="wzh_icon" src="images/icons/wzh-report.svg" alt="">学习工具
-          </h2>
-        </div>
-        <div class="wzh_st_today_grid">
-          <a class="wzh_st_today_cell" href="test.html">
-            <b>测验</b><span>四选一 + 拼写</span>
-          </a>
-          <a class="wzh_st_today_cell" href="report.html">
-            <b>报告</b><span>打卡与词书进度</span>
-          </a>
-          <a class="wzh_st_today_cell" href="calendar.html">
-            <b>日历</b><span>按月看打卡</span>
-          </a>
-          <a class="wzh_st_today_cell" href="wordbook.html">
-            <b>生词本</b><span>生词 / 词书 / 笔记</span>
-          </a>
-          <a class="wzh_st_today_cell" href="settings.html">
-            <b>设置</b><span>口音 / 主题 / 提醒</span>
-          </a>
-        </div>
-      </section>
-
-      <!-- 词书轮播 -->
-      <section class="wzh_section wzh_reveal wzh_reveal_d3">
-        <div class="wzh_section_head">
-          <h2 class="wzh_section_title">
-            <img class="wzh_icon" src="images/icons/wb-book.svg" alt="">精选词书
-          </h2>
-          <a class="wzh_section_more" href="list.html">全部词书<img class="wzh_icon" src="images/icons/wb-stack.svg" alt=""></a>
-        </div>
-        <div id="wzh_carousel" class="wzh_carousel">
-          <div id="wzh_carousel_track" class="wzh_carousel_track">
-            <div class="wzh_slide">
-              <div class="wzh_slide_cover wzh_cover_0">
-                <img class="wzh_icon" src="images/icons/wb-book.svg" alt="">
-              </div>
-              <div class="wzh_slide_info">
-                <div class="wzh_slide_name">正在加载词书…</div>
-                <div class="wzh_slide_desc">词书数据来自 /api/wb/books 接口</div>
-              </div>
-            </div>
-          </div>
-          <div id="wzh_dots" class="wzh_dots"></div>
-        </div>
-      </section>
-
-      <!-- 分类与推荐词书 -->
-      <section class="wzh_section">
-        <div class="wzh_section_head">
-          <h2 class="wzh_section_title">
-            <img class="wzh_icon" src="images/icons/wb-star.svg" alt="">推荐词书
-          </h2>
-          <span id="wzh_book_count" class="wzh_section_more">共 0 本</span>
-        </div>
-        <div id="wzh_category_tabs" class="wzh_tabs">
-          <span class="wzh_chip wzh_chip_active">全部</span>
-        </div>
-        <div id="wzh_book_grid" class="wzh_book_grid">
-          <div class="wzh_inline_loading"><span class="wzh_spinner"></span>正在加载推荐词书…</div>
-        </div>
-      </section>
-
-      <div class="wzh_footer_note">
-        王子涵 · 0807 · 高级网页设计<br>
-        原生 HTML / CSS / JavaScript · 数据来自 /api/wb 接口
-      </div>
-    </main>
+  <!-- 供首页脚本读取的隐藏元素 -->
+  <div class="wzh_hidden">
+    <span id="wzh_greet_avatar">W</span>
   </div>
 </div>
 
 <script src="js/wzh_wb_common.js?v=20261210f"></script>
-<script src="js/wzh_study.js?v=20261210f"></script>
+<script src="js/wzh_study.js?v=20261210g"></script>
 <script>
 /**
- * 功能名称：启动封面淡出
- * 功能简介：同一会话只展示一次启动封面；900ms 后加淡出类并移除节点，
- *           避免遮挡首页操作。
- */
-(function () {
-  'use strict';
-  var wzh_splash = document.getElementById('wzh_splash');
-  if (!wzh_splash) return;
-  var wzh_shown = false;
-  try { wzh_shown = sessionStorage.getItem('wzh_splash_shown') === '1'; } catch (wzh_err) { wzh_shown = false; }
-  if (wzh_shown) {
-    wzh_splash.parentNode.removeChild(wzh_splash);
-    return;
-  }
-  try { sessionStorage.setItem('wzh_splash_shown', '1'); } catch (wzh_err) { /* 忽略存储异常 */ }
-  window.setTimeout(function () {
-    wzh_splash.classList.add('wzh_st_splash_out');
-    window.setTimeout(function () {
-      if (wzh_splash.parentNode) wzh_splash.parentNode.removeChild(wzh_splash);
-    }, 500);
-  }, 900);
-})();
-</script>
-<script>
-/**
- * 功能名称：首页沉浸区渲染
- * 功能简介：先读取词书列表，再渲染 Learn / Review 数量、待复习红点与签到日期；
- *           点击签到按钮写入当天签到记录。
+ * 功能名称：首页数据渲染
+ * 功能简介：读取词书与学习记录后填充 Learn / Review 数量、待复习徽标与签到日期；
+ *           点击签到卡写入当天签到记录。
  */
 window.wzh_st_load_books().then(function () {
   window.wzh_st_render_home();
@@ -235,6 +74,5 @@ window.wzh_st_load_books().then(function () {
   if (wzh_checkin_btn) wzh_checkin_btn.addEventListener('click', window.wzh_st_checkin);
 })();
 </script>
-<script src="js/wzh_wb_index.js"></script>
 </body>
 </html>

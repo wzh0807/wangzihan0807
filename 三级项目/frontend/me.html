@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!--
+  姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：个人中心页
+  功能简介：按截图还原头像、用户名、未开通大会员、酷币与装备卡片，
+             以及外观 & 沉浸场景、学习偏好、更多设置三个入口。
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f3edf0">
+<title>个人中心 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-user.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wangzihan.css">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210g">
+</head>
+<body class="wzh_body wzh_me_screen">
+
+<div class="wzh_me">
+  <header class="wzh_me_topbar">
+    <a href="index.html" aria-label="返回首页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
+    </a>
+    <button class="wzh_me_mail" id="wzh_me_mail" type="button" aria-label="消息">
+      <img src="images/icons/wzh-mail.svg" alt="">
+      <b class="wzh_me_mail_badge">9</b>
+    </button>
+  </header>
+
+  <div class="wzh_me_avatar">
+    <img src="images/icons/wzh-avatar-cat.svg" alt="头像">
+  </div>
+  <div class="wzh_me_name" id="wzh_me_name">…</div>
+  <button class="wzh_me_member" id="wzh_me_member" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#8b8489" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 19 6v5.6c0 4-3 7.1-7 8.9-4-1.8-7-4.9-7-8.9V6l7-2.5Z"/></svg>
+    未开通大会员 ›
+  </button>
+
+  <div class="wzh_me_cards">
+    <button class="wzh_me_card" id="wzh_me_coin" type="button" style="text-align:left">
+      <span class="wzh_me_card_head">酷币 <em>›</em></span>
+      <span class="wzh_me_coin"><i>¥</i><b>710</b></span>
+    </button>
+    <button class="wzh_me_card" id="wzh_me_equip" type="button" style="text-align:left">
+      <span class="wzh_me_card_head">装备 <em>0/8 ›</em></span>
+      <span class="wzh_me_equip">
+        <span><img src="images/icons/wb-word.svg" alt=""></span>
+        <span><img src="images/icons/wb-book.svg" alt=""></span>
+        <span><img src="images/icons/wzh-review.svg" alt=""></span>
+        <span><img src="images/icons/wb-stack.svg" alt=""></span>
+        <span><img src="images/icons/wzh-report.svg" alt=""></span>
+      </span>
+    </button>
+  </div>
+
+  <div class="wzh_me_menu">
+    <a class="wzh_me_menu_row" href="index.html">
+      <span class="wzh_me_menu_icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4fbfa8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.8 3.4-3.5 3.4h-1.7a2 2 0 0 0-1.4 3.4c.6.6.3 2.2-2.4 2.2Z"/><circle cx="7.6" cy="12" r="1.1"/><circle cx="10.4" cy="8.2" r="1.1"/><circle cx="15" cy="8.6" r="1.1"/></svg>
+      </span>
+      <span>外观 &amp; 沉浸场景</span>
+      <em>›</em>
+    </a>
+    <a class="wzh_me_menu_row" href="settings.html#pref">
+      <span class="wzh_me_menu_icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#b28ce0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h7M15 8h5M4 16h4M12 16h8"/><circle cx="13" cy="8" r="2.1"/><circle cx="10" cy="16" r="2.1"/></svg>
+      </span>
+      <span>学习偏好</span>
+      <em>›</em>
+    </a>
+    <a class="wzh_me_menu_row" href="settings.html">
+      <span class="wzh_me_menu_icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#5c9dea" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3.6v1.7M12 18.7v1.7M4.8 12H3.1M20.9 12h-1.7M6.9 6.9 5.7 5.7M18.3 18.3l-1.2-1.2M17.1 6.9l1.2-1.2M5.7 18.3l1.2-1.2"/></svg>
+      </span>
+      <span>更多设置</span>
+      <em>›</em>
+    </a>
+  </div>
+</div>
+
+<script src="js/wzh_wb_common.js?v=20261210f"></script>
+<script>
+/**
+ * 功能名称：个人中心初始化
+ * 功能简介：读取本地登录用户填充用户名；酷币、装备、会员、消息为示意入口，
+ *           点击时给出中文提示，不做额外跳转。
+ */
+(function () {
+  'use strict';
+
+  var wzh_user = window.wzh_wb_user_get();
+  var wzh_name_el = document.getElementById('wzh_me_name');
+  if (wzh_name_el) {
+    var wzh_show = wzh_user && (wzh_user.nickname || wzh_user.username);
+    wzh_name_el.textContent = wzh_show || '349995019';
+  }
+
+  /**
+   * 功能名称：绑定示意入口提示
+   * 功能简介：为指定 id 的按钮绑定点击 toast，提示该功能尚未开放数据。
+   */
+  function wzh_bind_tip(wzh_id, wzh_tip) {
+    var wzh_el = document.getElementById(wzh_id);
+    if (!wzh_el) return;
+    wzh_el.addEventListener('click', function () {
+      window.wzh_wb_toast(wzh_tip, 'info');
+    });
+  }
+  wzh_bind_tip('wzh_me_mail', '暂无新消息');
+  wzh_bind_tip('wzh_me_member', '尚未开通大会员');
+  wzh_bind_tip('wzh_me_coin', '酷币可在签到与测验中积累');
+  wzh_bind_tip('wzh_me_equip', '完成学习任务可解锁装备');
+})();
+</script>
+</body>
+</html>

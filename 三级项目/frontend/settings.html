@@ -4,196 +4,366 @@
 <meta charset="UTF-8">
 <!--
   姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
-  功能名称：学习设置页
-  功能简介：配置发音口音与语速、夜间主题、每日提醒、默认每日新词数，
-             并支持清除本机学习记录；设置保存在 localStorage 并对全站生效。
+  功能名称：我的学习 / 学习偏好页
+  功能简介：按截图还原分段切换：我的学习展示设备、学习计划进度与学习统计；
+             学习偏好为白卡分组列表，发音、节奏、助记与题型开关保存在本机。
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f5f1e9">
-<title>设置 · 词蓝单词</title>
+<meta name="theme-color" content="#f4f3f6">
+<title>我的学习 · 词蓝单词</title>
 <link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_theme_paper.css">
-<link rel="stylesheet" href="css/wzh_study.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210g">
 </head>
 <body class="wzh_body wzh_settings_screen">
 
-<div class="wzh_app">
-  <div class="wzh_st_page">
-    <div class="wzh_st_topbar">
-      <a class="wzh_st_close" href="profile.html" aria-label="返回个人中心">×</a>
-      <div class="wzh_st_topbar_title">设置</div>
+<div class="wzh_set">
+  <header class="wzh_set_topbar">
+    <a class="wzh_flat_bar_btn" href="me.html" aria-label="返回个人中心">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>
+    </a>
+    <div class="wzh_set_tabs" id="wzh_set_tabs">
+      <button class="wzh_set_tab_on" type="button" data-wzh-tab="learn">我的学习</button>
+      <button type="button" data-wzh-tab="pref">学习偏好</button>
+    </div>
+    <button class="wzh_flat_bar_btn" id="wzh_set_scan" type="button" aria-label="扫一扫">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M20 8.5V6a2 2 0 0 0-2-2h-2.5M4 15.5V18a2 2 0 0 0 2 2h2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5"/><path d="M3.4 12h17.2"/></svg>
+    </button>
+  </header>
+
+  <!-- 面板一：我的学习 -->
+  <section class="wzh_set_tab_panel wzh_set_tab_show" id="wzh_set_panel_learn">
+    <div class="wzh_set_label">设备</div>
+    <div class="wzh_set_device">
+      <span class="wzh_set_device_pic">
+        <svg viewBox="0 0 40 30" width="34" height="26" fill="none" stroke="#b3aca6" stroke-width="1.4" stroke-linecap="round"><rect x="4" y="4" width="32" height="22" rx="3"/><circle cx="14" cy="13" r="1.2"/><circle cx="26" cy="13" r="1.2"/><path d="M15 18c1.7 1.6 3.2 1.6 5 0"/><path d="M4 22h32"/></svg>
+      </span>
+      <div class="wzh_set_device_text">
+        <b>不背单词机</b>
+        <span>BDDC-Dot-One</span>
+      </div>
+      <em>›</em>
     </div>
 
-    <section class="wzh_st_settings_group">
-      <div class="wzh_st_setting_row">
-        <div class="wzh_st_setting_name">发音口音<span>单词与例句的默认朗读口音</span></div>
-        <div class="wzh_st_seg" id="wzh_set_accent">
-          <button type="button" data-wzh-accent="us">美音</button>
-          <button type="button" data-wzh-accent="uk">英音</button>
-        </div>
-      </div>
-      <div class="wzh_st_setting_row">
-        <div class="wzh_st_setting_name">朗读语速<span>语速越快，单位时间复习越多</span></div>
-        <div class="wzh_st_seg" id="wzh_set_rate">
-          <button type="button" data-wzh-rate="0.7">慢</button>
-          <button type="button" data-wzh-rate="0.9">标准</button>
-          <button type="button" data-wzh-rate="1.1">快</button>
-        </div>
-      </div>
-    </section>
+    <div class="wzh_set_label_row">
+      <div class="wzh_set_label">计划</div>
+      <a class="wzh_set_pill" href="list.html">换本词书</a>
+    </div>
 
-    <section class="wzh_st_settings_group">
-      <div class="wzh_st_setting_row">
-        <div class="wzh_st_setting_name">夜间主题<span>深色背景，适合睡前学习</span></div>
-        <button class="wzh_st_switch" id="wzh_set_theme" type="button" aria-label="切换夜间主题"></button>
-      </div>
-      <div class="wzh_st_setting_row">
-        <div class="wzh_st_setting_name">每日学习提醒<span>当天未完成学习时提示一次</span></div>
-        <button class="wzh_st_switch" id="wzh_set_remind" type="button" aria-label="切换每日提醒"></button>
-      </div>
-      <div class="wzh_st_setting_row">
-        <div class="wzh_st_setting_name">提醒时间<span>每天在这个时间提醒学习</span></div>
-        <input class="wzh_input" id="wzh_set_time" type="time" style="width:112px;min-height:38px;padding:0 10px">
-      </div>
-      <div class="wzh_st_setting_row">
-        <div class="wzh_st_setting_name">默认每日新词<span>新建学习计划时的初始值</span></div>
-        <div class="wzh_st_seg" id="wzh_set_new">
-          <button type="button" data-wzh-new="10">10</button>
-          <button type="button" data-wzh-new="20">20</button>
-          <button type="button" data-wzh-new="30">30</button>
+    <div class="wzh_set_plan">
+      <div class="wzh_set_plan_book">
+        <div class="wzh_set_cover">
+          <b id="wzh_plan_cover_name">正在读取词书</b>
+          <em></em>
+        </div>
+        <div class="wzh_set_plan_rows">
+          <div class="wzh_set_plan_title">配套真题词组 <em>⋮</em></div>
+          <div class="wzh_set_plus">+</div>
         </div>
       </div>
-    </section>
+      <div class="wzh_set_check"><i></i>生词本 <b id="wzh_plan_wordbook">0</b></div>
+      <div class="wzh_set_progress"><i id="wzh_plan_bar" style="width:0%"></i></div>
+      <div class="wzh_set_progress_text">
+        <span>已学习 <b id="wzh_plan_learned">0/0</b></span>
+        <em id="wzh_plan_remain">剩余 0 天</em>
+      </div>
+      <div class="wzh_set_daily">
+        <span>每日新学 <b id="wzh_plan_daily">10</b> 词</span>
+        <button id="wzh_plan_adjust" type="button">调整</button>
+      </div>
+    </div>
 
-    <section class="wzh_st_settings_group">
-      <a class="wzh_st_setting_row wzh_st_link_row" href="report.html">
-        <div class="wzh_st_setting_name">学习报告<span>打卡日历、词书进度与正确率</span></div>
-        <span class="wzh_menu_arrow">›</span>
-      </a>
-      <a class="wzh_st_setting_row wzh_st_link_row" href="calendar.html">
-        <div class="wzh_st_setting_name">打卡日历<span>按月查看学习记录</span></div>
-        <span class="wzh_menu_arrow">›</span>
-      </a>
-      <button class="wzh_st_setting_row wzh_st_link_row" id="wzh_set_clear" type="button" style="width:100%;text-align:left;color:var(--wzh_red)">
-        <div class="wzh_st_setting_name">清除学习记录<span>删除本机学习进度与打卡，不影响账号</span></div>
-        <span class="wzh_menu_arrow">›</span>
+    <div class="wzh_set_label_row">
+      <div class="wzh_set_label">统计</div>
+      <span class="wzh_set_pill">晒成绩</span>
+    </div>
+
+    <div class="wzh_set_overview">
+      <div class="wzh_set_overview_head">概览 <em>›</em></div>
+      <div class="wzh_set_stats">
+        <div>
+          <div class="wzh_set_stat_name"><i style="color:#f0a13c">≡</i>今日学习&amp;复习</div>
+          <div class="wzh_set_stat_value"><span id="wzh_stat_today">0</span><small>词</small></div>
+        </div>
+        <div>
+          <div class="wzh_set_stat_name"><i style="color:#ef6b6b">⌁</i>累计学习</div>
+          <div class="wzh_set_stat_value"><span id="wzh_stat_total">0</span><small>词</small></div>
+        </div>
+        <div>
+          <div class="wzh_set_stat_name"><i style="color:#e8b03a">◔</i>今日时长</div>
+          <div class="wzh_set_stat_value"><span id="wzh_stat_today_min">0</span><small>分钟</small></div>
+        </div>
+        <div>
+          <div class="wzh_set_stat_name"><i style="color:#ef6b6b">◷</i>累计时长</div>
+          <div class="wzh_set_stat_value"><span id="wzh_stat_total_min">0</span><small>分钟</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 面板二：学习偏好 -->
+  <section class="wzh_set_tab_panel" id="wzh_set_panel_pref">
+    <div class="wzh_set_group">
+      <button class="wzh_set_row" id="wzh_pref_remind" type="button">
+        <span>学习提醒</span><span class="wzh_set_val" id="wzh_pref_remind_val">智能提醒</span>
       </button>
-    </section>
-
-    <div class="wzh_footer_note" style="margin-top:22px">
-      词蓝单词 · 王子涵 0807 · 设置仅保存在本机
     </div>
-  </div>
+
+    <div class="wzh_set_group">
+      <button class="wzh_set_row" id="wzh_pref_accent" type="button">
+        <span>单词发音类型</span><span class="wzh_set_val" id="wzh_pref_accent_val">美式</span>
+      </button>
+      <button class="wzh_set_row" id="wzh_pref_autospeak" type="button">
+        <span>自动发音</span><span class="wzh_set_val" id="wzh_pref_autospeak_val">全部开启</span>
+      </button>
+    </div>
+
+    <div class="wzh_set_group">
+      <button class="wzh_set_row" id="wzh_pref_spell" type="button">
+        <span>拼写</span><span class="wzh_set_val" id="wzh_pref_spell_val">学习、复习拼写提示</span>
+      </button>
+    </div>
+
+    <div class="wzh_set_group">
+      <button class="wzh_set_row" id="wzh_pref_pace" type="button">
+        <span>学习节奏</span><span class="wzh_set_val" id="wzh_pref_pace_val">10 词/小结</span>
+      </button>
+      <button class="wzh_set_row" id="wzh_pref_review" type="button">
+        <span>复习节奏</span><span class="wzh_set_val" id="wzh_pref_review_val">20 词/组</span>
+      </button>
+    </div>
+
+    <div class="wzh_set_group">
+      <button class="wzh_set_row" id="wzh_pref_listen" type="button">
+        <span>听音选义题型</span>
+        <span class="wzh_set_switch" id="wzh_pref_listen_sw"></span>
+      </button>
+      <button class="wzh_set_row" id="wzh_pref_order" type="button">
+        <span>助记顺序</span><span class="wzh_set_val">词组搭配 - 特殊变形 - 派生 - 词根 - 笔…</span>
+      </button>
+      <div class="wzh_set_row">
+        <span>拆分助记<span class="wzh_set_sub">学习时自动拆分单词</span></span>
+        <button class="wzh_set_switch wzh_set_switch_on" id="wzh_pref_split" type="button" aria-label="拆分助记"></button>
+      </div>
+      <div class="wzh_set_row">
+        <span>混淆项辨析<span class="wzh_set_sub">显示选择题错误选项词义</span></span>
+        <button class="wzh_set_switch wzh_set_switch_on" id="wzh_pref_confuse" type="button" aria-label="混淆项辨析"></button>
+      </div>
+    </div>
+
+    <div class="wzh_set_group">
+      <button class="wzh_set_row" id="wzh_pref_more" type="button">
+        <span>更多学习偏好</span><em>›</em>
+      </button>
+    </div>
+  </section>
 </div>
 
 <script src="js/wzh_wb_common.js?v=20261210f"></script>
-<script src="js/wzh_study.js?v=20261210f"></script>
+<script src="js/wzh_word_memory.js?v=20261210f"></script>
+<script src="js/wzh_study.js?v=20261210g"></script>
 <script>
 /**
- * 功能名称：设置页初始化
- * 功能简介：读取本地设置并高亮当前选项；点击口音/语速/新词数、开关主题与提醒、
- *           清除学习记录时立即保存并给出中文反馈。
+ * 功能名称：学习页初始化
+ * 功能简介：切换“我的学习 / 学习偏好”两个面板，渲染计划进度与统计，
+ *           并把发音、节奏、助记、题型开关写入本机设置。
  */
 (function () {
   'use strict';
 
   var wzh_settings = window.wzh_st_settings_get();
+  var wzh_prefs = window.wzh_st_prefs_get();
 
   /**
-   * 功能名称：高亮分段选项
-   * 功能简介：把容器内 data 属性等于当前值的按钮加选中类，其余移除。
+   * 功能名称：文本填充
+   * 功能简介：按 id 写入文字，节点缺失时跳过。
    */
-  function wzh_paint_seg(wzh_id, wzh_attr, wzh_value) {
-    var wzh_box = document.getElementById(wzh_id);
-    if (!wzh_box) return;
-    Array.prototype.forEach.call(wzh_box.children, function (wzh_btn) {
-      var wzh_on = wzh_btn.getAttribute(wzh_attr) === String(wzh_value);
-      wzh_btn.classList.toggle('wzh_st_seg_on', wzh_on);
+  function wzh_fill(wzh_id, wzh_text) {
+    var wzh_el = document.getElementById(wzh_id);
+    if (wzh_el) wzh_el.textContent = wzh_text;
+  }
+
+  /* ---------- 分段切换 ---------- */
+  var wzh_tabs = document.getElementById('wzh_set_tabs');
+
+  /**
+   * 功能名称：切换面板
+   * 功能简介：给选中的 tab 加高亮类，显示对应面板并隐藏另一个。
+   */
+  function wzh_switch_tab(wzh_name) {
+    Array.prototype.forEach.call(wzh_tabs.children, function (wzh_btn) {
+      wzh_btn.classList.toggle('wzh_set_tab_on', wzh_btn.getAttribute('data-wzh-tab') === wzh_name);
     });
+    document.getElementById('wzh_set_panel_learn').classList.toggle('wzh_set_tab_show', wzh_name === 'learn');
+    document.getElementById('wzh_set_panel_pref').classList.toggle('wzh_set_tab_show', wzh_name === 'pref');
   }
+
+  wzh_tabs.addEventListener('click', function (wzh_event) {
+    var wzh_btn = wzh_event.target.closest('[data-wzh-tab]');
+    if (wzh_btn) wzh_switch_tab(wzh_btn.getAttribute('data-wzh-tab'));
+  });
+  if (location.hash === '#pref') wzh_switch_tab('pref');
+
+  document.getElementById('wzh_set_scan').addEventListener('click', function () {
+    window.wzh_wb_toast('扫一扫暂未开放', 'info');
+  });
+
+  /* ---------- 我的学习 ---------- */
+  var wzh_plan = window.wzh_st_plan_get();
+
+  // 生词本数量
+  wzh_fill('wzh_plan_wordbook', Object.keys(window.wzh_mem_wordbook_get()).length);
 
   /**
-   * 功能名称：刷新开关状态
-   * 功能简介：按当前设置给主题、提醒开关加/去开启类。
+   * 功能名称：渲染学习计划
+   * 功能简介：读取计划中的词书与单词，计算已学词数、进度条与剩余天数，
+   *           同时更新统计概览。
    */
-  function wzh_paint_switch() {
-    var wzh_theme = document.getElementById('wzh_set_theme');
-    var wzh_remind = document.getElementById('wzh_set_remind');
-    if (wzh_theme) wzh_theme.classList.toggle('wzh_st_switch_on', wzh_settings.theme === 'night');
-    if (wzh_remind) wzh_remind.classList.toggle('wzh_st_switch_on', wzh_settings.remind);
-  }
-
-  /**
-   * 功能名称：保存并提示
-   * 功能简介：把当前设置写回本地存储并弹出 toast，保证页面状态与存储一致。
-   */
-  function wzh_persist(wzh_message) {
-    wzh_settings = window.wzh_st_settings_save(wzh_settings);
-    wzh_paint_switch();
-    window.wzh_wb_toast(wzh_message || '设置已保存', 'success');
-  }
-
-  wzh_paint_seg('wzh_set_accent', 'data-wzh-accent', wzh_settings.accent);
-  wzh_paint_seg('wzh_set_rate', 'data-wzh-rate', wzh_settings.rate);
-  wzh_paint_seg('wzh_set_new', 'data-wzh-new', wzh_settings.newPerDay);
-  wzh_paint_switch();
-
-  document.getElementById('wzh_set_accent').addEventListener('click', function (wzh_event) {
-    var wzh_btn = wzh_event.target.closest('[data-wzh-accent]');
-    if (!wzh_btn) return;
-    wzh_settings.accent = wzh_btn.getAttribute('data-wzh-accent');
-    wzh_persist('已切换为' + (wzh_settings.accent === 'uk' ? '英音' : '美音'));
-    wzh_paint_seg('wzh_set_accent', 'data-wzh-accent', wzh_settings.accent);
-  });
-
-  document.getElementById('wzh_set_rate').addEventListener('click', function (wzh_event) {
-    var wzh_btn = wzh_event.target.closest('[data-wzh-rate]');
-    if (!wzh_btn) return;
-    wzh_settings.rate = Number(wzh_btn.getAttribute('data-wzh-rate'));
-    wzh_persist('语速已调整');
-    wzh_paint_seg('wzh_set_rate', 'data-wzh-rate', wzh_settings.rate);
-  });
-
-  document.getElementById('wzh_set_new').addEventListener('click', function (wzh_event) {
-    var wzh_btn = wzh_event.target.closest('[data-wzh-new]');
-    if (!wzh_btn) return;
-    wzh_settings.newPerDay = Number(wzh_btn.getAttribute('data-wzh-new'));
-    wzh_persist('默认新词数已改为 ' + wzh_settings.newPerDay);
-    wzh_paint_seg('wzh_set_new', 'data-wzh-new', wzh_settings.newPerDay);
-  });
-
-  document.getElementById('wzh_set_theme').addEventListener('click', function () {
-    wzh_settings.theme = wzh_settings.theme === 'night' ? 'paper' : 'night';
-    wzh_persist(wzh_settings.theme === 'night' ? '已开启夜间主题' : '已切换回纸质主题');
-  });
-
-  document.getElementById('wzh_set_remind').addEventListener('click', function () {
-    wzh_settings.remind = !wzh_settings.remind;
-    wzh_persist(wzh_settings.remind ? '已开启每日提醒' : '已关闭每日提醒');
-  });
-
-  // 提醒时间：改变后保存到本地设置
-  var wzh_time_input = document.getElementById('wzh_set_time');
-  if (wzh_time_input) {
-    wzh_time_input.value = wzh_settings.remindTime || '20:00';
-    wzh_time_input.addEventListener('change', function () {
-      wzh_settings.remindTime = wzh_time_input.value || '20:00';
-      wzh_persist('提醒时间已设为 ' + wzh_settings.remindTime);
+  Promise.all([window.wzh_st_load_books(), window.wzh_st_load_words()]).then(function (wzh_res) {
+    var wzh_books = wzh_res[0] || [];
+    var wzh_words = wzh_res[1] || [];
+    var wzh_book = null;
+    wzh_books.forEach(function (wzh_item) {
+      if (wzh_plan && String(wzh_item.id) === String(wzh_plan.bookId)) wzh_book = wzh_item;
     });
-  }
+    if (!wzh_book && wzh_books.length) wzh_book = wzh_books[0];
 
-  document.getElementById('wzh_set_clear').addEventListener('click', function () {
-    if (!window.confirm('确定清除本机学习记录吗？收藏与账号不受影响。')) return;
-    try {
-      localStorage.removeItem('wzh_study_records');
-      localStorage.removeItem('wzh_study_days');
-      localStorage.removeItem('wzh_study_plan');
-    } catch (wzh_err) {
-      console.error('[settings] 清除失败', wzh_err);
+    var wzh_records = window.wzh_st_records_get();
+    var wzh_book_ids = {};
+    wzh_words.forEach(function (wzh_word) {
+      if (wzh_book && String(wzh_word.book_id) === String(wzh_book.id)) wzh_book_ids[String(wzh_word.id)] = true;
+    });
+    var wzh_learned = Object.keys(wzh_records).filter(function (wzh_id) {
+      return wzh_book_ids[wzh_id];
+    }).length;
+    var wzh_total = Number((wzh_book && wzh_book.total_words) || Object.keys(wzh_book_ids).length || 0);
+    var wzh_daily = (wzh_plan && wzh_plan.newPerDay) || wzh_settings.newPerDay || 10;
+
+    if (wzh_book) wzh_fill('wzh_plan_cover_name', wzh_book.name || '在学词书');
+    wzh_fill('wzh_plan_learned', wzh_learned + '/' + wzh_total);
+    wzh_fill('wzh_plan_daily', wzh_daily);
+    wzh_fill('wzh_plan_remain', '剩余 ' + Math.ceil(Math.max(0, wzh_total - wzh_learned) / Math.max(1, wzh_daily)) + '天');
+    var wzh_bar = document.getElementById('wzh_plan_bar');
+    if (wzh_bar) wzh_bar.style.width = (wzh_total ? Math.min(100, Math.round(wzh_learned / wzh_total * 100)) : 0) + '%';
+
+    var wzh_days = window.wzh_st_days_get();
+    var wzh_now = new Date();
+    var wzh_key = wzh_now.getFullYear() + '-' +
+      (wzh_now.getMonth() + 1 < 10 ? '0' : '') + (wzh_now.getMonth() + 1) + '-' +
+      (wzh_now.getDate() < 10 ? '0' : '') + wzh_now.getDate();
+    var wzh_today = wzh_days[wzh_key] || {};
+    var wzh_today_words = (Number(wzh_today.new) || 0) + (Number(wzh_today.review) || 0);
+    var wzh_total_words = Object.keys(wzh_records).length;
+
+    wzh_fill('wzh_stat_today', wzh_today_words);
+    wzh_fill('wzh_stat_total', wzh_total_words);
+    wzh_fill('wzh_stat_today_min', wzh_today_words ? Math.max(1, Math.round(wzh_today_words * 0.4)) : 0);
+    wzh_fill('wzh_stat_total_min', Math.round(wzh_total_words * 3));
+  }).catch(function (wzh_err) {
+    console.error('[我的学习] 计划数据读取失败', wzh_err);
+  });
+
+  // 调整每日新词：10 → 20 → 30 循环，同时写回学习计划
+  document.getElementById('wzh_plan_adjust').addEventListener('click', function () {
+    var wzh_next = ({ 10: 20, 20: 30, 30: 10 })[Number(document.getElementById('wzh_plan_daily').textContent)] || 10;
+    wzh_fill('wzh_plan_daily', wzh_next);
+    wzh_settings.newPerDay = wzh_next;
+    window.wzh_st_settings_save(wzh_settings);
+    if (wzh_plan) {
+      wzh_plan.newPerDay = wzh_next;
+      window.wzh_st_plan_save(wzh_plan);
     }
-    window.wzh_wb_toast('学习记录已清除', 'success');
+    window.wzh_wb_toast('每日新学已改为 ' + wzh_next + ' 词', 'success');
+  });
+
+  /* ---------- 学习偏好 ---------- */
+  /**
+   * 功能名称：刷新偏好文案
+   * 功能简介：把当前设置与偏好回填到每一行的右侧文字和开关状态。
+   */
+  function wzh_paint_prefs() {
+    wzh_fill('wzh_pref_remind_val', wzh_settings.remind ? '智能提醒' : '已关闭');
+    wzh_fill('wzh_pref_accent_val', wzh_settings.accent === 'uk' ? '英式' : '美式');
+    wzh_fill('wzh_pref_autospeak_val', wzh_prefs.autoSpeak ? '全部开启' : '已关闭');
+    wzh_fill('wzh_pref_spell_val', wzh_prefs.spellHint ? '学习、复习拼写提示' : '已关闭');
+    wzh_fill('wzh_pref_pace_val', wzh_settings.newPerDay + ' 词/小结');
+    wzh_fill('wzh_pref_review_val', wzh_prefs.reviewLimit + ' 词/组');
+    document.getElementById('wzh_pref_listen_sw').classList.toggle('wzh_set_switch_on', wzh_prefs.listenType);
+    document.getElementById('wzh_pref_split').classList.toggle('wzh_set_switch_on', wzh_prefs.splitMnemonic);
+    document.getElementById('wzh_pref_confuse').classList.toggle('wzh_set_switch_on', wzh_prefs.confuse);
+  }
+  wzh_paint_prefs();
+
+  /**
+   * 功能名称：保存设置与偏好
+   * 功能简介：分别写回设置与偏好存储，并刷新界面文字。
+   */
+  function wzh_save_all(wzh_tip) {
+    wzh_settings = window.wzh_st_settings_save(wzh_settings);
+    wzh_prefs = window.wzh_st_prefs_save(wzh_prefs);
+    wzh_paint_prefs();
+    window.wzh_wb_toast(wzh_tip || '已保存', 'success');
+  }
+
+  document.getElementById('wzh_pref_remind').addEventListener('click', function () {
+    wzh_settings.remind = !wzh_settings.remind;
+    wzh_save_all(wzh_settings.remind ? '已开启学习提醒' : '已关闭学习提醒');
+  });
+
+  document.getElementById('wzh_pref_accent').addEventListener('click', function () {
+    wzh_settings.accent = wzh_settings.accent === 'uk' ? 'us' : 'uk';
+    wzh_save_all('已切换为' + (wzh_settings.accent === 'uk' ? '英式' : '美式') + '发音');
+  });
+
+  document.getElementById('wzh_pref_autospeak').addEventListener('click', function () {
+    wzh_prefs.autoSpeak = !wzh_prefs.autoSpeak;
+    wzh_save_all(wzh_prefs.autoSpeak ? '已开启自动发音' : '已关闭自动发音');
+  });
+
+  document.getElementById('wzh_pref_spell').addEventListener('click', function () {
+    wzh_prefs.spellHint = !wzh_prefs.spellHint;
+    wzh_save_all(wzh_prefs.spellHint ? '已开启拼写提示' : '已关闭拼写提示');
+  });
+
+  document.getElementById('wzh_pref_pace').addEventListener('click', function () {
+    var wzh_next = ({ 10: 20, 20: 30, 30: 10 })[wzh_settings.newPerDay] || 10;
+    wzh_settings.newPerDay = wzh_next;
+    if (wzh_plan) {
+      wzh_plan.newPerDay = wzh_next;
+      window.wzh_st_plan_save(wzh_plan);
+    }
+    wzh_save_all('学习节奏改为 ' + wzh_next + ' 词/小结');
+  });
+
+  document.getElementById('wzh_pref_review').addEventListener('click', function () {
+    wzh_prefs.reviewLimit = ({ 20: 40, 40: 60, 60: 20 })[wzh_prefs.reviewLimit] || 20;
+    if (wzh_plan) {
+      wzh_plan.reviewLimit = wzh_prefs.reviewLimit;
+      window.wzh_st_plan_save(wzh_plan);
+    }
+    wzh_save_all('复习节奏改为 ' + wzh_prefs.reviewLimit + ' 词/组');
+  });
+
+  document.getElementById('wzh_pref_listen').addEventListener('click', function () {
+    wzh_prefs.listenType = !wzh_prefs.listenType;
+    wzh_save_all(wzh_prefs.listenType ? '已开启听音选义题型' : '已关闭听音选义题型');
+  });
+
+  document.getElementById('wzh_pref_split').addEventListener('click', function () {
+    wzh_prefs.splitMnemonic = !wzh_prefs.splitMnemonic;
+    wzh_save_all(wzh_prefs.splitMnemonic ? '已开启拆分助记' : '已关闭拆分助记');
+  });
+
+  document.getElementById('wzh_pref_confuse').addEventListener('click', function () {
+    wzh_prefs.confuse = !wzh_prefs.confuse;
+    wzh_save_all(wzh_prefs.confuse ? '已开启混淆项辨析' : '已关闭混淆项辨析');
+  });
+
+  document.getElementById('wzh_pref_order').addEventListener('click', function () {
+    window.wzh_wb_toast('助记顺序暂不可调整', 'info');
+  });
+  document.getElementById('wzh_pref_more').addEventListener('click', function () {
+    window.wzh_wb_toast('更多学习偏好正在完善', 'info');
   });
 })();
 </script>

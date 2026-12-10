@@ -3,208 +3,173 @@
 <head>
 <meta charset="UTF-8">
 <!--
-  姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
-  功能名称：个人中心页
-  功能简介：未登录立即跳转登录页；展示昵称、用户名、角色、学习统计与收藏分页，
-             并提供关于项目、全栈演示与退出登录入口。
+  姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  功能名称：我的内容页
+  功能简介：按截图还原随身听 / 听写快捷模块与在学词书、近日已学、全部已学、
+             单词本、句库、笔记六行入口，数量取自本机学习记录。
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#2472f2">
-<title>个人中心 · 词蓝单词</title>
-<link rel="icon" href="images/icons/wb-user.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f3f6">
+<title>我的内容 · 词蓝单词</title>
+<link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_theme_paper.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210g">
 </head>
-<body class="wzh_body wzh_profile_screen">
+<body class="wzh_body wzh_content_screen">
 
-<div class="wzh_app">
-  <div class="wzh_page">
-    <header id="wzh_page_head" class="wzh_page_head">
-      <div class="wzh_head_inner">
-        <a class="wzh_head_btn" href="index.html" aria-label="返回首页">
-          <img class="wzh_icon" src="images/icons/wb-home.svg" alt="">
-        </a>
-        <div class="wzh_head_title">我的内容</div>
-        <div class="wzh_head_actions">
-          <a class="wzh_head_btn" href="about.html" aria-label="关于项目">
-            <img class="wzh_icon" src="images/icons/wb-stack.svg" alt="">
-          </a>
-        </div>
+<div class="wzh_content">
+  <header class="wzh_flat_topbar">
+    <a class="wzh_flat_bar_btn" href="index.html" aria-label="返回首页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>
+    </a>
+    <div class="wzh_flat_title">我的内容</div>
+    <a class="wzh_flat_bar_btn" href="xuetang.html" aria-label="不背学堂">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 18h5.6M10 21h4"/><path d="M12 3a5.6 5.6 0 0 0-3.2 10.2c.6.5.9 1.2.9 1.9v.9h4.6v-.9c0-.7.3-1.4.9-1.9A5.6 5.6 0 0 0 12 3Z"/></svg>
+    </a>
+  </header>
+
+  <!-- 随身听 / 听写 模块 -->
+  <div class="wzh_content_modules">
+    <section class="wzh_mod wzh_mod_warm">
+      <div class="wzh_mod_head">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="#b4713d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h2.4v5H5a1 1 0 0 1-1-1v-4ZM20 14h-2.4v5H19a1 1 0 0 0 1-1v-4Z"/></svg></i>
+        随身听
       </div>
-    </header>
-
-    <main>
-      <section class="wzh_profile_hero wzh_reveal">
-        <div class="wzh_profile_top">
-          <div id="wzh_profile_avatar" class="wzh_profile_avatar">W</div>
-          <div class="wzh_profile_info">
-            <div class="wzh_profile_name">
-              <span id="wzh_profile_name">正在读取…</span>
-              <span id="wzh_profile_role" class="wzh_role_badge">普通用户</span>
-            </div>
-            <div id="wzh_profile_username" class="wzh_profile_username">@loading</div>
-          </div>
-        </div>
-        <div class="wzh_profile_quote">
-          <span class="wzh_breath_dot"></span>
-          今天也在稳步前进，收藏的每个单词都会成为底气。
-        </div>
-      </section>
-
-      <!-- 复习 / 测验快捷卡 -->
-      <div class="wzh_profile_modules wzh_reveal">
-        <a class="wzh_profile_module wzh_profile_module_warm" href="review.html">
-          <b>复习</b>
-          <span id="wzh_profile_due">0 词到期</span>
+      <div class="wzh_mod_row">
+        <a class="wzh_mod_cell" href="review.html">
+          <b>回顾</b><span>0 词</span><i class="wzh_mod_play"></i>
         </a>
-        <a class="wzh_profile_module wzh_profile_module_cool" href="test.html">
-          <b>听写测验</b>
-          <span>选择 + 拼写 + 听写</span>
+        <a class="wzh_mod_cell" href="study.html">
+          <b>预习</b><span>20 词</span><i class="wzh_mod_play"></i>
         </a>
       </div>
+    </section>
 
-      <section id="wzh_profile_stats" class="wzh_stat_grid wzh_reveal wzh_reveal_d1">
-        <div class="wzh_stat_card">
-          <span class="wzh_stat_icon"><img class="wzh_icon" src="images/icons/wb-star.svg" alt=""></span>
-          <span>
-            <span id="wzh_profile_fav_count" class="wzh_stat_num">0</span>
-            <span class="wzh_stat_name">收藏单词</span>
-          </span>
-        </div>
-        <div class="wzh_stat_card">
-          <span class="wzh_stat_icon wzh_stat_icon_accent"><img class="wzh_icon" src="images/icons/wb-word.svg" alt=""></span>
-          <span>
-            <span id="wzh_profile_word_count" class="wzh_stat_num">0</span>
-            <span class="wzh_stat_name">词库单词</span>
-          </span>
-        </div>
-        <div class="wzh_stat_card">
-          <span class="wzh_stat_icon wzh_stat_icon_green"><img class="wzh_icon" src="images/icons/wb-book.svg" alt=""></span>
-          <span>
-            <span id="wzh_profile_book_count" class="wzh_stat_num">0</span>
-            <span class="wzh_stat_name">收录词书</span>
-          </span>
-        </div>
-        <div class="wzh_stat_card">
-          <span class="wzh_stat_icon wzh_stat_icon_purple"><img class="wzh_icon" src="images/icons/wb-user.svg" alt=""></span>
-          <span>
-            <span id="wzh_profile_user_count" class="wzh_stat_num">0</span>
-            <span class="wzh_stat_name">注册用户</span>
-          </span>
-        </div>
-      </section>
-
-      <div class="wzh_menu_list wzh_reveal wzh_reveal_d2">
-        <a id="wzh_profile_admin" class="wzh_menu_item wzh_hidden" href="admin-login.html">
-          <span class="wzh_menu_icon"><img class="wzh_icon" src="images/icons/wb-star.svg" alt=""></span>
-          <span class="wzh_menu_text">后台管理<span class="wzh_menu_desc"> 词书 / 单词 / 用户</span></span>
-          <span class="wzh_menu_arrow">›</span>
-        </a>
-        <a class="wzh_menu_item" href="report.html">
-          <span class="wzh_menu_icon"><img class="wzh_icon" src="images/icons/wzh-report.svg" alt=""></span>
-          <span class="wzh_menu_text">学习报告<span class="wzh_menu_desc"> 打卡 / 进度 / 正确率</span></span>
-          <span class="wzh_menu_arrow">›</span>
-        </a>
-        <a class="wzh_menu_item" href="test.html">
-          <span class="wzh_menu_icon"><img class="wzh_icon" src="images/icons/wzh-review.svg" alt=""></span>
-          <span class="wzh_menu_text">单词测验<span class="wzh_menu_desc"> 选择 + 拼写</span></span>
-          <span class="wzh_menu_arrow">›</span>
-        </a>
-        <a class="wzh_menu_item" href="wordbook.html">
-          <span class="wzh_menu_icon"><img class="wzh_icon" src="images/icons/wb-star.svg" alt=""></span>
-          <span class="wzh_menu_text">生词本与笔记<span class="wzh_menu_desc"> 生词 / 自建词书 / 笔记</span></span>
-          <span class="wzh_menu_arrow">›</span>
-        </a>
-        <a class="wzh_menu_item" href="calendar.html">
-          <span class="wzh_menu_icon"><img class="wzh_icon" src="images/icons/wzh-review.svg" alt=""></span>
-          <span class="wzh_menu_text">打卡日历<span class="wzh_menu_desc"> 按月查看学习记录</span></span>
-          <span class="wzh_menu_arrow">›</span>
-        </a>
-        <a class="wzh_menu_item" href="settings.html">
-          <span class="wzh_menu_icon"><img class="wzh_icon" src="images/icons/wb-stack.svg" alt=""></span>
-          <span class="wzh_menu_text">设置<span class="wzh_menu_desc"> 发音 / 主题 / 提醒</span></span>
-          <span class="wzh_menu_arrow">›</span>
-        </a>
-        <a class="wzh_menu_item" href="about.html">
-          <span class="wzh_menu_icon"><img class="wzh_icon" src="images/icons/wb-stack.svg" alt=""></span>
-          <span class="wzh_menu_text">关于项目<span class="wzh_menu_desc"> 技术栈与接口清单</span></span>
-          <span class="wzh_menu_arrow">›</span>
-        </a>
-        <a class="wzh_menu_item" href="fullstack.html">
-          <span class="wzh_menu_icon"><img class="wzh_icon" src="images/icons/wb-book.svg" alt=""></span>
-          <span class="wzh_menu_text">全栈演示<span class="wzh_menu_desc"> 原全栈首页备份</span></span>
-          <span class="wzh_menu_arrow">›</span>
-        </a>
-        <button id="wzh_profile_logout" class="wzh_menu_item" type="button" style="width:100%;color:var(--wzh_red)">
-          <span class="wzh_menu_icon"><img class="wzh_icon" src="images/icons/wb-user.svg" alt=""></span>
-          <span class="wzh_menu_text">退出登录<span class="wzh_menu_desc"> 清除本机 token</span></span>
-          <span class="wzh_menu_arrow">›</span>
-        </button>
+    <section class="wzh_mod wzh_mod_cool">
+      <div class="wzh_mod_head">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="#3f9aa6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5V8.2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7.3"/><path d="M7 17.8h10"/><path d="M8.6 11.6h6.8"/><path d="M8.6 14.4h4.2"/></svg></i>
+        听写
       </div>
-
-      <section class="wzh_section">
-        <div class="wzh_section_head">
-          <h2 class="wzh_section_title">
-            <img class="wzh_icon" src="images/icons/wb-star.svg" alt="">我的收藏
-          </h2>
-          <span id="wzh_fav_total" class="wzh_section_more">共 0 个</span>
-        </div>
-        <div id="wzh_fav_list" class="wzh_fav_list">
-          <div class="wzh_skeleton_list">
-            <div class="wzh_skeleton"><div class="wzh_skeleton_row">
-              <span class="wzh_skeleton_lines">
-                <span class="wzh_skeleton_line wzh_w40"></span>
-                <span class="wzh_skeleton_line wzh_w70"></span>
-              </span>
-            </div></div>
-            <div class="wzh_skeleton"><div class="wzh_skeleton_row">
-              <span class="wzh_skeleton_lines">
-                <span class="wzh_skeleton_line wzh_w40"></span>
-                <span class="wzh_skeleton_line wzh_w70"></span>
-              </span>
-            </div></div>
-          </div>
-        </div>
-        <div id="wzh_fav_pager" class="wzh_pager wzh_hidden">
-          <button id="wzh_fav_prev" class="wzh_pager_btn" type="button">上一页</button>
-          <span id="wzh_fav_pager_info" class="wzh_pager_info">第 <b>1</b> / 1 页</span>
-          <button id="wzh_fav_next" class="wzh_pager_btn" type="button">下一页</button>
-        </div>
-      </section>
-
-      <div class="wzh_footer_note">
-        登录鉴权 /api/wb/auth/me · 收藏接口 /api/wb/favorites
+      <div class="wzh_mod_row">
+        <a class="wzh_mod_cell" href="test.html">
+          <b>单元测</b><span>0 词</span><i class="wzh_mod_play"></i>
+        </a>
+        <a class="wzh_mod_cell" href="test.html">
+          <b>随堂测</b><span>0 词</span><i class="wzh_mod_play"></i>
+        </a>
       </div>
-    </main>
+    </section>
+  </div>
+
+  <!-- 在学词书 -->
+  <div class="wzh_group">
+    <a class="wzh_group_row" href="list.html">
+      <span class="wzh_group_icon wzh_icon_teal"><img src="images/icons/wb-book.svg" alt=""></span>
+      <span class="wzh_group_text">在学词书</span>
+      <span class="wzh_group_value" id="wzh_content_book_words">0 词</span>
+      <span class="wzh_group_arrow">›</span>
+    </a>
+  </div>
+
+  <!-- 学习足迹 -->
+  <div class="wzh_group">
+    <a class="wzh_group_row" href="report.html">
+      <span class="wzh_group_icon wzh_icon_amber"><img src="images/icons/wzh-calendar.svg" alt=""></span>
+      <span class="wzh_group_text">近日已学</span>
+      <span class="wzh_group_value" id="wzh_content_recent">最近没有学习</span>
+      <span class="wzh_group_arrow">›</span>
+    </a>
+    <a class="wzh_group_row" href="wordbook.html">
+      <span class="wzh_group_icon wzh_icon_green"><img src="images/icons/wb-star.svg" alt=""></span>
+      <span class="wzh_group_text">全部已学</span>
+      <span class="wzh_group_value" id="wzh_content_learned">0 词</span>
+      <span class="wzh_group_arrow">›</span>
+    </a>
+  </div>
+
+  <!-- 单词本 / 句库 / 笔记 -->
+  <div class="wzh_group">
+    <a class="wzh_group_row" href="wordbook.html">
+      <span class="wzh_group_icon wzh_icon_blue"><img src="images/icons/wb-book.svg" alt=""></span>
+      <span class="wzh_group_text">单词本</span>
+      <span class="wzh_group_value" id="wzh_content_books">0 本</span>
+      <span class="wzh_group_arrow">›</span>
+    </a>
+    <button class="wzh_group_row" id="wzh_content_sentences" type="button" style="width:100%">
+      <span class="wzh_group_icon wzh_icon_blue"><img src="images/icons/wb-stack.svg" alt=""></span>
+      <span class="wzh_group_text">句库</span>
+      <span class="wzh_group_value">0 句</span>
+      <span class="wzh_group_arrow">›</span>
+    </button>
+    <a class="wzh_group_row" href="wordbook.html#notes">
+      <span class="wzh_group_icon wzh_icon_blue"><img src="images/icons/wb-word.svg" alt=""></span>
+      <span class="wzh_group_text">笔记</span>
+      <span class="wzh_group_value" id="wzh_content_notes">0 条</span>
+      <span class="wzh_group_arrow">›</span>
+    </a>
   </div>
 </div>
 
 <script src="js/wzh_wb_common.js?v=20261210f"></script>
+<script src="js/wzh_word_memory.js?v=20261210f"></script>
+<script src="js/wzh_study.js?v=20261210g"></script>
 <script>
 /**
- * 功能名称：生词本到期数量
- * 功能简介：读取本地学习记录，统计下次复习日期不晚于今天的单词数，
- *           写入“复习”快捷卡的说明文字。
+ * 功能名称：我的内容数量渲染
+ * 功能简介：读取在学词书、学习记录、生词本、单词本与笔记的本地数据，
+ *           填充每行右侧的数量或状态文字；句库暂未接入数据，点击给出提示。
  */
 (function () {
   'use strict';
-  try {
-    var wzh_records = JSON.parse(localStorage.getItem('wzh_study_records') || '{}');
-    var wzh_now = new Date();
-    var wzh_today = wzh_now.getFullYear() + '-' +
-      (wzh_now.getMonth() + 1 < 10 ? '0' : '') + (wzh_now.getMonth() + 1) + '-' +
-      (wzh_now.getDate() < 10 ? '0' : '') + wzh_now.getDate();
-    var wzh_due = Object.keys(wzh_records).filter(function (wzh_id) {
-      return String(wzh_records[wzh_id].due || '') <= wzh_today;
-    }).length;
-    var wzh_due_el = document.getElementById('wzh_profile_due');
-    if (wzh_due_el) wzh_due_el.textContent = wzh_due + ' 词到期';
-  } catch (wzh_err) {
-    console.error('[profile] 到期数量读取失败', wzh_err);
+
+  /**
+   * 功能名称：写入数量文字
+   * 功能简介：按元素 id 找到节点并替换文本，节点不存在时直接跳过。
+   */
+  function wzh_fill(wzh_id, wzh_text) {
+    var wzh_el = document.getElementById(wzh_id);
+    if (wzh_el) wzh_el.textContent = wzh_text;
+  }
+
+  // 全部已学 = 已有学习记录的单词数
+  var wzh_records = window.wzh_st_records_get();
+  var wzh_ids = Object.keys(wzh_records);
+  wzh_fill('wzh_content_learned', wzh_ids.length + ' 词');
+
+  // 近日已学 = 最近一条记录日期
+  if (wzh_ids.length) {
+    var wzh_last = wzh_ids.map(function (wzh_id) {
+      return String(wzh_records[wzh_id].lastAt || '');
+    }).sort().pop();
+    wzh_fill('wzh_content_recent', '最近 ' + wzh_last);
+  }
+
+  // 单词本、笔记、生词本数量来自本地记忆模块
+  var wzh_books = window.wzh_mem_books_get();
+  wzh_fill('wzh_content_books', Object.keys(wzh_books).length + ' 本');
+  wzh_fill('wzh_content_notes', Object.keys(window.wzh_mem_notes_get()).length + ' 条');
+
+  // 在学词书：取学习计划里的词书总词数
+  var wzh_plan = window.wzh_st_plan_get();
+  window.wzh_st_load_books().then(function (wzh_list) {
+    var wzh_book = null;
+    (wzh_list || []).forEach(function (wzh_item) {
+      if (wzh_plan && String(wzh_item.id) === String(wzh_plan.bookId)) wzh_book = wzh_item;
+    });
+    if (!wzh_book && wzh_list && wzh_list.length) wzh_book = wzh_list[0];
+    if (wzh_book) wzh_fill('wzh_content_book_words', (Number(wzh_book.total_words) || 0) + ' 词');
+  }).catch(function (wzh_err) {
+    console.error('[我的内容] 词书读取失败', wzh_err);
+  });
+
+  // 句库暂未接入数据，点击时提示
+  var wzh_sentence_btn = document.getElementById('wzh_content_sentences');
+  if (wzh_sentence_btn) {
+    wzh_sentence_btn.addEventListener('click', function () {
+      window.wzh_wb_toast('句库暂无内容', 'info');
+    });
   }
 })();
 </script>
-<script src="js/wzh_wb_profile.js?v=20261210a"></script>
 </body>
 </html>

@@ -14,6 +14,7 @@
   var wzh_st_KEY_RECORDS = 'wzh_study_records';
   var wzh_st_KEY_DAYS = 'wzh_study_days';
   var wzh_st_KEY_SETTINGS = 'wzh_study_settings';
+  var wzh_st_KEY_PREFS = 'wzh_study_prefs';
 
   // 简化的间隔重复阶梯：0/1/2/4/7/15/30 天
   var wzh_st_INTERVALS = [0, 1, 2, 4, 7, 15, 30];
@@ -198,6 +199,40 @@
     var wzh_set = wzh_settings || wzh_st_settings_get();
     if (!wzh_doc.body) return;
     wzh_doc.body.classList.toggle('wzh_theme_night', wzh_set.theme === 'night');
+  }
+
+  /**
+   * 功能名称：读取学习偏好
+   * 功能简介：返回自动发音、拼写提示、听音选义题型、拆分助记、混淆项辨析
+   *           与复习节奏；缺省为开启自动发音与助记、关闭听音选义。
+   */
+  function wzh_st_prefs_get() {
+    var wzh_saved = wzh_st_read(wzh_st_KEY_PREFS, {}) || {};
+    return {
+      autoSpeak: wzh_saved.autoSpeak !== false,
+      spellHint: wzh_saved.spellHint !== false,
+      listenType: wzh_saved.listenType === true,
+      splitMnemonic: wzh_saved.splitMnemonic !== false,
+      confuse: wzh_saved.confuse !== false,
+      reviewLimit: Number(wzh_saved.reviewLimit) || 20
+    };
+  }
+
+  /**
+   * 功能名称：保存学习偏好
+   * 功能简介：规范化后写入 localStorage，返回保存后的偏好对象。
+   */
+  function wzh_st_prefs_save(wzh_prefs) {
+    var wzh_safe = {
+      autoSpeak: wzh_prefs.autoSpeak !== false,
+      spellHint: wzh_prefs.spellHint !== false,
+      listenType: wzh_prefs.listenType === true,
+      splitMnemonic: wzh_prefs.splitMnemonic !== false,
+      confuse: wzh_prefs.confuse !== false,
+      reviewLimit: Number(wzh_prefs.reviewLimit) || 20
+    };
+    wzh_st_write(wzh_st_KEY_PREFS, wzh_safe);
+    return wzh_safe;
   }
 
   /**
@@ -569,7 +604,9 @@
     wzh_revealed: false,
     wzh_done_new: 0,
     wzh_done_review: 0,
-    wzh_mode: 'study'
+    wzh_mode: 'study',
+    wzh_spell_open: false,
+    wzh_undo: null
   };
 
   function wzh_st_by_id(wzh_id) {
@@ -667,6 +704,8 @@
         wzh_done_new: 0,
         wzh_done_review: 0,
         wzh_mode: 'study',
+        wzh_spell_open: false,
+        wzh_undo: null,
         wzh_plan: wzh_plan,
         wzh_book: wzh_book,
         wzh_started_at: Date.now()
@@ -699,11 +738,19 @@
     wzh_root.innerHTML =
       '<div class="wzh_st_topbar">' +
       '<a class="wzh_st_close" href="index.html" aria-label="退出学习">‹</a>' +
-      '<span class="wzh_st_counter" id="wzh_st_counter">1 / ' + wzh_state.wzh_queue.length + '</span>' +
-      '<div class="wzh_st_topbar_title"></div>' +
-      '<button class="wzh_st_counter" id="wzh_st_plan_edit" type="button" style="border:0;background:none;font-size:16px;letter-spacing:2px;color:var(--wzh_text)">⋯</button>' +
+      '<span class="wzh_st_counter" id="wzh_st_counter">0/' + wzh_state.wzh_queue.length + '</span>' +
+      '<div class="wzh_st_toolbar">' +
+      '<button class="wzh_st_tool" id="wzh_st_undo" type="button" aria-label="撤销">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M5 9.6h8.7a5.2 5.2 0 0 1 0 10.4H9.4"/><path d="M8.8 5.4 4.6 9.6l4.2 4.2"/></svg></button>' +
+      '<button class="wzh_st_tool" id="wzh_st_fav" type="button" aria-label="收藏">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="m12 4.4 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 10l5.4-.8L12 4.4Z"/></svg></button>' +
+      '<button class="wzh_st_tool wzh_st_tool_text" id="wzh_st_abc" type="button" aria-label="拼写练习">abc</button>' +
+      '<button class="wzh_st_tool wzh_st_tool_text" id="wzh_st_spell" type="button" aria-label="拼写提示">拼</button>' +
+      '<button class="wzh_st_tool wzh_st_tool_text" id="wzh_st_plan_edit" type="button" aria-label="更多">⋯</button>' +
       '</div>' +
-      '<div class="wzh_st_progress"><i class="wzh_st_progress_fill" id="wzh_st_progress"></i></div>' +
+      '</div>' +
       '<section class="wzh_st_card" id="wzh_st_card"></section>' +
       '<div id="wzh_st_actions"></div>';
 
@@ -712,6 +759,10 @@
         wzh_st_render_plan(wzh_books, wzh_st_plan_get());
       });
     });
+    wzh_doc.getElementById('wzh_st_undo').addEventListener('click', wzh_st_undo);
+    wzh_doc.getElementById('wzh_st_fav').addEventListener('click', wzh_st_toggle_favorite);
+    wzh_doc.getElementById('wzh_st_abc').addEventListener('click', wzh_st_toggle_spell);
+    wzh_doc.getElementById('wzh_st_spell').addEventListener('click', wzh_st_show_spell_hint);
 
     // 用 onclick 赋值而不是 addEventListener，避免多次渲染后重复绑定
     wzh_root.onclick = wzh_st_on_click;
@@ -767,9 +818,7 @@
     if (!wzh_card || !wzh_actions) return;
 
     var wzh_counter = wzh_st_by_id('wzh_st_counter');
-    if (wzh_counter) wzh_counter.textContent = (wzh_state.wzh_index + 1) + ' / ' + wzh_state.wzh_queue.length;
-    var wzh_progress = wzh_st_by_id('wzh_st_progress');
-    if (wzh_progress) wzh_progress.style.width = Math.round((wzh_state.wzh_index / wzh_state.wzh_queue.length) * 100) + '%';
+    if (wzh_counter) wzh_counter.textContent = wzh_state.wzh_index + '/' + wzh_state.wzh_queue.length;
 
     wzh_card.innerHTML =
       wzh_st_card_html(wzh_word) +
@@ -781,6 +830,7 @@
 
     if (!wzh_state.wzh_revealed) {
       wzh_actions.innerHTML =
+        (wzh_state.wzh_spell_open ? wzh_st_spell_box_html() : '') +
         '<button class="wzh_st_answer_btn" id="wzh_st_reveal_btn" type="button">看答案' +
         '<span class="wzh_st_answer_line"></span></button>';
       var wzh_reveal_btn = wzh_st_by_id('wzh_st_reveal_btn');
@@ -790,6 +840,7 @@
           wzh_st_render_current();
         });
       }
+      wzh_st_bind_spell_box();
     } else {
       wzh_actions.innerHTML =
         '<div class="wzh_st_grades">' +
@@ -800,8 +851,8 @@
         '<div class="wzh_st_hint">上滑或右滑 = 认识 · 下滑或左滑 = 不认识</div>';
     }
 
-    // 自动朗读一次单词，帮助建立听觉记忆
-    if (!wzh_state.wzh_spoken) {
+    // 自动朗读一次单词，帮助建立听觉记忆；可在学习偏好中关闭
+    if (!wzh_state.wzh_spoken && wzh_st_prefs_get().autoSpeak) {
       wzh_state.wzh_spoken = true;
       wzh_st_speak(wzh_word.word, 'us');
     }
@@ -849,6 +900,142 @@
   }
 
   /**
+   * 功能名称：拼写练习框
+   * 功能简介：返回输入框与“检查”按钮的 HTML，供顶栏 abc 按钮展开使用。
+   */
+  function wzh_st_spell_box_html() {
+    return '<div class="wzh_st_spell_box">' +
+      '<input class="wzh_st_spell_input" id="wzh_st_spell_input" type="text" autocomplete="off" ' +
+      'autocapitalize="off" spellcheck="false" placeholder="拼写这个单词">' +
+      '<button class="wzh_st_spell_check" id="wzh_st_spell_check" type="button">检查</button>' +
+      '</div>';
+  }
+
+  /**
+   * 功能名称：绑定拼写练习
+   * 功能简介：为输入框绑定回车与按钮检查事件，并自动聚焦。
+   */
+  function wzh_st_bind_spell_box() {
+    var wzh_input = wzh_st_by_id('wzh_st_spell_input');
+    var wzh_btn = wzh_st_by_id('wzh_st_spell_check');
+    if (!wzh_input || !wzh_btn) return;
+    wzh_btn.addEventListener('click', wzh_st_check_spelling);
+    wzh_input.addEventListener('keydown', function (wzh_event) {
+      if (wzh_event.key === 'Enter') {
+        wzh_event.preventDefault();
+        wzh_st_check_spelling();
+      }
+    });
+    wzh_input.focus();
+  }
+
+  /**
+   * 功能名称：检查拼写
+   * 功能简介：忽略大小写比较输入与当前单词，正确时清空输入，错误时提示正确拼写。
+   */
+  function wzh_st_check_spelling() {
+    var wzh_state = wzh_st_study_state;
+    var wzh_item = wzh_state.wzh_queue[wzh_state.wzh_index];
+    var wzh_input = wzh_st_by_id('wzh_st_spell_input');
+    if (!wzh_item || !wzh_input) return;
+    var wzh_value = String(wzh_input.value || '').trim();
+    if (!wzh_value) {
+      wzh_wb_toast('先输入拼写再检查', 'info');
+      return;
+    }
+    var wzh_answer = String(wzh_item.wzh_word.word || '');
+    if (wzh_value.toLowerCase() === wzh_answer.toLowerCase()) {
+      wzh_wb_toast('拼写正确', 'success');
+      wzh_input.value = '';
+    } else {
+      wzh_wb_toast('拼写有误，正确拼写是 ' + wzh_answer, 'error');
+    }
+  }
+
+  /**
+   * 功能名称：切换拼写练习
+   * 功能简介：展开或收起拼写输入框，并重新渲染卡片使输入框出现位置一致。
+   */
+  function wzh_st_toggle_spell() {
+    var wzh_state = wzh_st_study_state;
+    if (wzh_state.wzh_revealed) {
+      wzh_wb_toast('先回到未揭示状态再拼写', 'info');
+      return;
+    }
+    wzh_state.wzh_spell_open = !wzh_state.wzh_spell_open;
+    wzh_st_render_current();
+  }
+
+  /**
+   * 功能名称：拼写提示
+   * 功能简介：用首字母加下划线展示单词长度，帮助回忆拼写。
+   */
+  function wzh_st_show_spell_hint() {
+    var wzh_state = wzh_st_study_state;
+    var wzh_item = wzh_state.wzh_queue[wzh_state.wzh_index];
+    if (!wzh_item) return;
+    var wzh_word = String(wzh_item.wzh_word.word || '');
+    var wzh_mask = wzh_word.split('').map(function (wzh_char, wzh_index) {
+      return wzh_index === 0 ? wzh_char : '_';
+    }).join(' ');
+    wzh_wb_toast(wzh_word.length + ' 个字母：' + wzh_mask, 'info');
+  }
+
+  /**
+   * 功能名称：收藏当前单词
+   * 功能简介：调用 /favorites/toggle 切换收藏状态，点亮顶栏星标并给出提示。
+   */
+  function wzh_st_toggle_favorite() {
+    var wzh_state = wzh_st_study_state;
+    var wzh_item = wzh_state.wzh_queue[wzh_state.wzh_index];
+    if (!wzh_item) return;
+    if (typeof wzh_win.wzh_wb_is_login === 'function' && !wzh_win.wzh_wb_is_login()) {
+      wzh_wb_toast('请先登录后再收藏单词', 'info');
+      return;
+    }
+    wzh_win.wzh_wb_post('/favorites/toggle', { word_id: wzh_item.wzh_word.id }).then(function (wzh_data) {
+      var wzh_on = !!(wzh_data && wzh_data.favorited);
+      var wzh_btn = wzh_st_by_id('wzh_st_fav');
+      if (wzh_btn) wzh_btn.classList.toggle('wzh_st_tool_on', wzh_on);
+      wzh_wb_toast(wzh_on ? '已加入收藏' : '已取消收藏', 'success');
+    }).catch(function (wzh_err) {
+      console.error('[wzh_study] 收藏失败', wzh_err);
+      wzh_wb_toast('收藏失败，请稍后重试', 'error');
+    });
+  }
+
+  /**
+   * 功能名称：撤销上一次反馈
+   * 功能简介：恢复上一词的记忆记录与当天统计快照，回到该词重新作答；
+   *           没有可撤销的操作时给出提示。
+   */
+  function wzh_st_undo() {
+    var wzh_state = wzh_st_study_state;
+    var wzh_snap = wzh_state.wzh_undo;
+    if (!wzh_snap) {
+      wzh_wb_toast('没有可以撤销的操作', 'info');
+      return;
+    }
+    var wzh_records = wzh_st_records_get();
+    if (wzh_snap.wzh_prev) wzh_records[wzh_snap.wzh_key] = wzh_snap.wzh_prev;
+    else delete wzh_records[wzh_snap.wzh_key];
+    wzh_st_write(wzh_st_KEY_RECORDS, wzh_records);
+    wzh_st_write(wzh_st_KEY_DAYS, wzh_snap.wzh_days);
+
+    wzh_state.wzh_index = wzh_snap.wzh_index;
+    wzh_state.wzh_done_new = wzh_snap.wzh_done_new;
+    wzh_state.wzh_done_review = wzh_snap.wzh_done_review;
+    wzh_state.wzh_queue = wzh_state.wzh_queue.slice(0, wzh_snap.wzh_queue_len);
+    wzh_state.wzh_revealed = false;
+    wzh_state.wzh_spoken = false;
+    wzh_state.wzh_undo = null;
+
+    wzh_st_render_study_shell();
+    wzh_st_render_current();
+    wzh_wb_toast('已撤销上一次操作', 'success');
+  }
+
+  /**
    * 功能名称：提交当前单词的记忆反馈
    * 功能简介：写入记录与当天统计、推进队列；选择“不认识”时把单词追加到队尾再练一次，
    *           队列走完则显示结算面板。
@@ -857,6 +1044,19 @@
     var wzh_state = wzh_st_study_state;
     var wzh_item = wzh_state.wzh_queue[wzh_state.wzh_index];
     if (!wzh_item || !wzh_grade) return;
+
+    // 记录反馈前的快照，供顶栏撤销按钮恢复
+    var wzh_key = String(wzh_item.wzh_word.id);
+    var wzh_before = wzh_st_records_get();
+    wzh_state.wzh_undo = {
+      wzh_index: wzh_state.wzh_index,
+      wzh_key: wzh_key,
+      wzh_prev: wzh_before[wzh_key] || null,
+      wzh_days: wzh_st_days_get(),
+      wzh_done_new: wzh_state.wzh_done_new,
+      wzh_done_review: wzh_state.wzh_done_review,
+      wzh_queue_len: wzh_state.wzh_queue.length
+    };
 
     var wzh_is_new = wzh_item.wzh_mode === 'new';
     wzh_st_record(wzh_item.wzh_word.id, wzh_grade);
@@ -871,6 +1071,7 @@
     wzh_state.wzh_index += 1;
     wzh_state.wzh_revealed = false;
     wzh_state.wzh_spoken = false;
+    wzh_state.wzh_spell_open = false;
 
     if (wzh_state.wzh_index >= wzh_state.wzh_queue.length) {
       wzh_st_render_finish('学习完成', '今天的单词都过了一遍，记得明天回来复习。');
@@ -1021,7 +1222,9 @@
       wzh_shuffled[wzh_j] = wzh_tmp;
     }
     var wzh_picked = wzh_shuffled.slice(0, 10);
-    var wzh_types = ['en2cn', 'cn2en', 'spell', 'listen', 'listen2cn'];
+    // 听音选义题型由学习偏好控制，关闭时只出四种基础题型
+    var wzh_types = ['en2cn', 'cn2en', 'spell', 'listen'];
+    if (wzh_st_prefs_get().listenType) wzh_types.push('listen2cn');
 
     return wzh_picked.map(function (wzh_word, wzh_idx) {
       var wzh_type = wzh_types[wzh_idx % wzh_types.length];
@@ -1546,6 +1749,8 @@
   wzh_win.wzh_st_speak_sequence = wzh_st_speak_sequence;
   wzh_win.wzh_st_settings_get = wzh_st_settings_get;
   wzh_win.wzh_st_settings_save = wzh_st_settings_save;
+  wzh_win.wzh_st_prefs_get = wzh_st_prefs_get;
+  wzh_win.wzh_st_prefs_save = wzh_st_prefs_save;
   wzh_win.wzh_st_apply_theme = wzh_st_apply_theme;
   wzh_win.wzh_st_load_words = wzh_st_load_words;
   wzh_win.wzh_st_load_books = wzh_st_load_books;
