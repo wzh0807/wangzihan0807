@@ -189,6 +189,9 @@
 
       localStorage.setItem('wzh_admin_token', wzh_data.token);
       localStorage.setItem('wzh_admin_user', JSON.stringify(wzh_user));
+      // 同步前台登录态，使 App「我的」页能识别并展示管理员身份
+      localStorage.setItem('wzh_wb_token', wzh_data.token);
+      localStorage.setItem('wzh_wb_user', JSON.stringify(wzh_user));
       console.log('[admin-login] 管理员登录成功：', wzh_user);
 
       wzh_showMsg('登录成功，正在进入后台…', 'ok');

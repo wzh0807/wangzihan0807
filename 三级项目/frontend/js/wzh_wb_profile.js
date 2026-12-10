@@ -43,7 +43,27 @@
     if (wzh_avatar) wzh_avatar.textContent = wzh_initial;
     if (wzh_name_el) wzh_name_el.textContent = wzh_name;
     if (wzh_username_el) wzh_username_el.textContent = '@' + (wzh_user.username || 'unknown');
-    if (wzh_role_el) wzh_role_el.textContent = wzh_role;
+    if (wzh_role_el) {
+      wzh_role_el.textContent = wzh_role;
+      wzh_role_el.classList.toggle('wzh_role_admin', wzh_user.role === 'admin');
+    }
+
+    // 管理员才显示「后台管理」入口；有后台 token 时直接进后台，否则先去后台登录
+    var wzh_admin_entry = wzh_by_id('wzh_profile_admin');
+    if (wzh_admin_entry) {
+      if (wzh_user.role === 'admin') {
+        var wzh_has_admin_token = false;
+        try {
+          wzh_has_admin_token = !!localStorage.getItem('wzh_admin_token');
+        } catch (wzh_err) {
+          wzh_has_admin_token = false;
+        }
+        wzh_admin_entry.setAttribute('href', wzh_has_admin_token ? 'admin.html' : 'admin-login.html');
+        wzh_admin_entry.classList.remove('wzh_hidden');
+      } else {
+        wzh_admin_entry.classList.add('wzh_hidden');
+      }
+    }
   }
 
   /**

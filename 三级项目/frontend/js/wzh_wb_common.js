@@ -1593,9 +1593,9 @@
     var wzh_user = {
       id: 1,
       username: wzh_username,
-      nickname: wzh_username === 'demo' ? '演示用户' : wzh_username,
+      nickname: wzh_username === 'demo' ? '演示用户' : (wzh_username === 'admin' ? '管理员' : wzh_username),
       avatar: null,
-      role: 'user'
+      role: wzh_username === 'admin' ? 'admin' : 'user'
     };
     var wzh_token = 'demo-token-' + encodeURIComponent(wzh_username);
     wzh_wb_token_set(wzh_token);

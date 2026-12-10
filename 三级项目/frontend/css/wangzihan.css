@@ -1643,6 +1643,11 @@ input, select, textarea { outline: none; }
   background: rgba(255, 255, 255, .22);
   border: 1px solid rgba(255, 255, 255, .3);
 }
+.wzh_role_badge.wzh_role_admin {
+  background: #ffe1a6;
+  color: #8a5300;
+  border-color: #ffd07a;
+}
 .wzh_profile_quote {
   position: relative;
   z-index: 1;
