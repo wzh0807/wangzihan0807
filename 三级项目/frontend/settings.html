@@ -42,6 +42,11 @@
 
   <!-- 面板一：我的学习 -->
   <section class="wzh_set_tab_panel wzh_set_tab_show" id="wzh_set_panel_learn">
+    <div class="wzh_set_label_row" id="wzh_set_account_row">
+      <div class="wzh_set_label">账号</div>
+      <a class="wzh_set_pill" id="wzh_set_login_entry" href="login.html?redirect=settings.html">登录 / 注册</a>
+    </div>
+
     <div class="wzh_set_label_row">
       <div class="wzh_set_label">计划</div>
       <a class="wzh_set_pill" href="list.html">换本词书</a>
@@ -182,6 +187,12 @@
 
   var wzh_settings = window.wzh_st_settings_get();
   var wzh_prefs = window.wzh_st_prefs_get();
+
+  // 账号入口：未登录时显示「登录 / 注册」，已登录则隐藏
+  var wzh_login_row = document.getElementById('wzh_set_account_row');
+  if (wzh_login_row && typeof window.wzh_wb_is_login === 'function' && window.wzh_wb_is_login()) {
+    wzh_login_row.hidden = true;
+  }
 
   /**
    * 功能名称：文本填充
