@@ -959,6 +959,17 @@
 - 说明：把当前用户全部未读消息置为已读，返回本次更新条数
 - 响应示例：`{ "code": 0, "msg": "全部消息已读", "data": { "updated": 2, "unread": 0 } }`
 
+## 2026-12-14 新增：单词四选一答案选项
+
+### GET /api/wb/words/quiz
+- 请求参数：query `id`（单词 id，必填），示例 `/api/wb/words/quiz?id=w001`
+- 说明：按单词生成四选一释义题；正确项来自该词释义（词性 + 简短释义），
+  干扰项从其他单词随机抽取，选项顺序随机打乱，固定返回 4 项
+- 响应示例：
+  `{ "code": 0, "msg": "ok", "data": { "word_id": "w001", "word": "benefit", "options": [ { "key": "A", "meaning": "adj. 根本的", "correct": false }, { "key": "B", "meaning": "n. 利益，好处", "correct": true }, { "key": "C", "meaning": "n. 校园", "correct": false }, { "key": "D", "meaning": "n. 交通", "correct": false } ] } }`
+- 错误示例：`{ "code": -1, "msg": "缺少单词 id", "data": null }`
+- 修改时间：2026-12-14
+
 ## 测试数据准备
 
 接口联调前可先按 `backend/wzh_database.md` 中「学习进度与词汇记忆 14 张表」一节的测试数据 SQL，

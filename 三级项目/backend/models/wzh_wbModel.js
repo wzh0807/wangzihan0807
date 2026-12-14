@@ -312,6 +312,26 @@ function wzh_findRelatedWords(wzh_bookId, wzh_excludeId, wzh_limit) {
 }
 
 /**
+ * 功能名称：wzh_findQuizDistractors
+ * 功能简介：随机取若干条其他单词的释义，作为四选一题目的干扰项；
+ *           排除当前单词，优先使用 meaning_short，没有则回退 meaning。
+ */
+function wzh_findQuizDistractors(wzh_excludeId, wzh_limit) {
+  var wzh_n = parseInt(wzh_limit, 10);
+  if (!Number.isFinite(wzh_n) || wzh_n < 1) {
+    wzh_n = 12;
+  }
+  return wzh_query([
+    'SELECT id, word, pos, meaning, meaning_short',
+    '  FROM wzh_wb_word',
+    ' WHERE id <> ?',
+    "   AND COALESCE(NULLIF(TRIM(meaning_short), ''), NULLIF(TRIM(meaning), '')) IS NOT NULL",
+    ' ORDER BY RAND()',
+    ' LIMIT ?'
+  ].join(' '), [wzh_excludeId || '', wzh_n]);
+}
+
+/**
  * 功能名称：wzh_createWord
  * 功能简介：插入一个单词；pos/derivatives/examples 由控制器序列化为 JSON 字符串后传入。
  */
@@ -729,6 +749,7 @@ module.exports = {
   wzh_findWordById: wzh_findWordById,
   wzh_findWordByText: wzh_findWordByText,
   wzh_findRelatedWords: wzh_findRelatedWords,
+  wzh_findQuizDistractors: wzh_findQuizDistractors,
   wzh_createWord: wzh_createWord,
   wzh_updateWord: wzh_updateWord,
   wzh_deleteWord: wzh_deleteWord,

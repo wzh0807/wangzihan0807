@@ -1182,6 +1182,59 @@ body.wzh_study_screen .wzh_st_speak img { width: 12px; height: 12px; }
   color: rgba(58, 42, 74, .55);
   letter-spacing: .2px;
 }
+.wzh_st_quiz {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 14px;
+}
+.wzh_st_quiz_loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .4);
+  border: 1px solid rgba(255, 255, 255, .38);
+  font-size: 12.5px;
+  color: rgba(58, 42, 74, .55);
+}
+.wzh_st_option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 13px 16px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, .46);
+  background: rgba(255, 255, 255, .44);
+  color: #2b2438;
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.45;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.wzh_st_option b {
+  flex: 0 0 auto;
+  font-weight: 700;
+  color: rgba(58, 42, 74, .5);
+}
+.wzh_st_option:active { transform: scale(.995); }
+.wzh_st_option_correct {
+  border-color: #2fbf8f;
+  background: rgba(63, 205, 150, .22);
+}
+.wzh_st_option_correct b { color: #199a71; }
+.wzh_st_option_wrong {
+  border-color: #f0708a;
+  background: rgba(255, 110, 135, .18);
+}
+.wzh_st_option_wrong b { color: #d63a5c; }
+.wzh_st_option:disabled { cursor: default; }
 .wzh_st_meaning_list {
   display: flex;
   flex-direction: column;

@@ -656,6 +656,142 @@
   }
 
   /**
+   * 功能名称：生成选项文本
+   * 功能简介：把单词转成「词性. 简短释义」的选项文本，与答案接口保持同一格式。
+   */
+  function wzh_st_quiz_text(wzh_word) {
+    var wzh_pos = wzh_st_array(wzh_word.pos).map(function (wzh_item) {
+      return typeof wzh_item === 'string' ? wzh_item : (wzh_item.pos || wzh_item.name || '');
+    }).filter(Boolean);
+    var wzh_text = String(wzh_word.meaning_short || wzh_word.meaning || '暂无释义')
+      .split(/[；;]/)[0].trim();
+    if (!wzh_text) wzh_text = '暂无释义';
+    return (wzh_pos.length ? wzh_pos[0] + '. ' : '') + wzh_text;
+  }
+
+  /**
+   * 功能名称：本地生成四个选项
+   * 功能简介：接口不可用时，从本地词表随机取三个其他单词的释义作为干扰项，
+   *           与正确释义一起打乱，保证仍有四选一可用。
+   */
+  function wzh_st_local_quiz(wzh_word) {
+    var wzh_correct = wzh_st_quiz_text(wzh_word);
+    var wzh_list = wzh_st_ALL_WORDS || [];
+    var wzh_pool = wzh_list.filter(function (wzh_item) {
+      return String(wzh_item.id) !== String(wzh_word.id);
+    });
+    var wzh_options = [{ meaning: wzh_correct, correct: true }];
+    var wzh_used = {};
+    wzh_used[wzh_correct] = true;
+
+    while (wzh_options.length < 4 && wzh_pool.length) {
+      var wzh_pick = Math.floor(Math.random() * wzh_pool.length);
+      var wzh_candidate = wzh_pool.splice(wzh_pick, 1)[0];
+      var wzh_text = wzh_st_quiz_text(wzh_candidate);
+      if (!wzh_text || wzh_used[wzh_text]) continue;
+      wzh_used[wzh_text] = true;
+      wzh_options.push({ meaning: wzh_text, correct: false });
+    }
+
+    for (var wzh_i = wzh_options.length - 1; wzh_i > 0; wzh_i -= 1) {
+      var wzh_j = Math.floor(Math.random() * (wzh_i + 1));
+      var wzh_tmp = wzh_options[wzh_i];
+      wzh_options[wzh_i] = wzh_options[wzh_j];
+      wzh_options[wzh_j] = wzh_tmp;
+    }
+
+    var wzh_keys = ['A', 'B', 'C', 'D'];
+    return wzh_options.map(function (wzh_opt, wzh_index) {
+      return { key: wzh_keys[wzh_index], meaning: wzh_opt.meaning, correct: wzh_opt.correct };
+    });
+  }
+
+  /**
+   * 功能名称：拉取答案选项
+   * 功能简介：调用 /api/wb/words/quiz 取四选一选项；同一单词只请求一次，
+   *           失败时使用本地词表兜底，渲染完成后自动重绘当前卡片。
+   */
+  function wzh_st_load_quiz(wzh_word) {
+    var wzh_state = wzh_st_study_state;
+    if (!wzh_word || !wzh_word.id) return;
+    if (String(wzh_state.wzh_quiz_word_id) === String(wzh_word.id) && wzh_state.wzh_quiz_options.length) return;
+
+    wzh_state.wzh_quiz_word_id = String(wzh_word.id);
+    wzh_state.wzh_quiz_options = [];
+    wzh_state.wzh_quiz_picked = '';
+    wzh_state.wzh_quiz_loading = true;
+
+    /** 功能名称：刷新选项渲染；功能简介：确认仍是当前单词且未揭示时重绘卡片。 */
+    function wzh_st_apply_quiz() {
+      wzh_state.wzh_quiz_loading = false;
+      var wzh_now = wzh_state.wzh_queue[wzh_state.wzh_index];
+      if (!wzh_now || String(wzh_now.wzh_word.id) !== String(wzh_word.id) || wzh_state.wzh_revealed) return;
+      wzh_st_render_current();
+    }
+
+    wzh_wb_get('/words/quiz', { id: wzh_word.id }).then(function (wzh_data) {
+      var wzh_options = (wzh_data && wzh_data.options) || [];
+      if (wzh_options.length !== 4) throw new Error('选项数量异常');
+      wzh_state.wzh_quiz_options = wzh_options;
+      wzh_st_apply_quiz();
+    }).catch(function (wzh_err) {
+      console.error('[wzh_study] 答案选项接口不可用，使用本地词表生成', wzh_err);
+      wzh_state.wzh_quiz_options = wzh_st_local_quiz(wzh_word);
+      wzh_st_apply_quiz();
+    });
+  }
+
+  /**
+   * 功能名称：渲染四选一选项
+   * 功能简介：未揭示时可点击选择；揭示后显示正确项与选错项的对错配色，
+   *           并禁用点击，避免重复作答。
+   */
+  function wzh_st_quiz_html() {
+    var wzh_state = wzh_st_study_state;
+    if (wzh_state.wzh_quiz_loading) {
+      return '<div class="wzh_st_quiz"><div class="wzh_st_quiz_loading">' +
+        '<span class="wzh_spinner"></span>正在生成选项…</div></div>';
+    }
+    var wzh_options = wzh_state.wzh_quiz_options || [];
+    if (!wzh_options.length) {
+      return '<div class="wzh_st_quiz"><div class="wzh_st_quiz_loading">暂无选项，可直接「看答案」</div></div>';
+    }
+    var wzh_revealed = wzh_state.wzh_revealed;
+    var wzh_picked = wzh_state.wzh_quiz_picked;
+
+    return '<div class="wzh_st_quiz">' + wzh_options.map(function (wzh_opt) {
+      var wzh_class = 'wzh_st_option';
+      if (wzh_revealed && wzh_opt.correct) wzh_class += ' wzh_st_option_correct';
+      if (wzh_revealed && wzh_picked === wzh_opt.key && !wzh_opt.correct) wzh_class += ' wzh_st_option_wrong';
+      return '<button class="' + wzh_class + '" type="button" data-wzh-option="' +
+        wzh_wb_escape(wzh_opt.key) + '"' + (wzh_revealed ? ' disabled' : '') + '>' +
+        '<b>' + wzh_wb_escape(wzh_opt.key) + '</b>' +
+        '<span>' + wzh_wb_escape(wzh_opt.meaning) + '</span></button>';
+    }).join('') + '</div>';
+  }
+
+  /**
+   * 功能名称：选择答案
+   * 功能简介：记录所选选项并揭示答案，给出对错提示；错误时保留正确项高亮。
+   */
+  function wzh_st_choose_option(wzh_key) {
+    var wzh_state = wzh_st_study_state;
+    if (wzh_state.wzh_revealed) return;
+    var wzh_option = null;
+    wzh_state.wzh_quiz_options.forEach(function (wzh_item) {
+      if (wzh_item.key === wzh_key) wzh_option = wzh_item;
+    });
+    if (!wzh_option) return;
+
+    wzh_state.wzh_quiz_picked = wzh_key;
+    wzh_state.wzh_revealed = true;
+    wzh_st_render_current();
+    wzh_wb_toast(wzh_option.correct ? '回答正确：' + wzh_option.meaning : '回答错误，正确释义已高亮',
+      wzh_option.correct ? 'success' : 'error');
+  }
+
+
+  /**
    * 功能名称：渲染释义块
    * 功能简介：把释义按分号拆成多条，配合词性渲染成参考界面里的半透明释义块；
    *           词性不足时沿用第一个词性。
@@ -761,7 +897,11 @@
     wzh_done_review: 0,
     wzh_mode: 'study',
     wzh_spell_open: false,
-    wzh_undo: null
+    wzh_undo: null,
+    wzh_quiz_word_id: '',
+    wzh_quiz_options: [],
+    wzh_quiz_picked: '',
+    wzh_quiz_loading: false
   };
 
   function wzh_st_by_id(wzh_id) {
@@ -876,7 +1016,11 @@
         wzh_undo: null,
         wzh_plan: wzh_plan,
         wzh_book: wzh_book,
-        wzh_started_at: Date.now()
+        wzh_started_at: Date.now(),
+        wzh_quiz_word_id: '',
+        wzh_quiz_options: [],
+        wzh_quiz_picked: '',
+        wzh_quiz_loading: false
       };
       if (!wzh_queue.list.length) {
         wzh_st_render_finish('今天的学习已完成', '新词已达标，也没有到期复习，明天再来吧。');
@@ -995,11 +1139,13 @@
 
     wzh_card.innerHTML =
       wzh_st_card_html(wzh_word) +
-      '<div class="wzh_st_recall_hint">先回想词义再选择，想不起来「看答案」</div>' +
-      wzh_st_meanings_html(wzh_word) +
+      '<div class="wzh_st_recall_hint">' +
+      (wzh_state.wzh_revealed ? '对照正确释义，选择记忆档位' : '从四个释义中选出正确的一项，或点「看答案」') +
+      '</div>' +
+      wzh_st_quiz_html() +
       '<div class="wzh_st_reveal_area' + (wzh_state.wzh_revealed ? ' wzh_st_reveal_anim' : '') +
       '" id="wzh_st_reveal">' +
-      (wzh_state.wzh_revealed ? wzh_st_detail_html(wzh_word) : '') + '</div>';
+      (wzh_state.wzh_revealed ? wzh_st_meanings_html(wzh_word) + wzh_st_detail_html(wzh_word) : '') + '</div>';
 
     if (!wzh_state.wzh_revealed) {
       wzh_actions.innerHTML =
@@ -1022,6 +1168,11 @@
         '<button class="wzh_st_grade wzh_st_grade_known" type="button" data-wzh-grade="known">认识<small>按间隔复习</small></button>' +
         '</div>' +
         '<div class="wzh_st_hint">上滑或右滑 = 认识 · 下滑或左滑 = 不认识</div>';
+    }
+
+    // 未揭示时拉取该词的四选一选项（接口失败时用本地词表兜底）
+    if (!wzh_state.wzh_revealed) {
+      wzh_st_load_quiz(wzh_word);
     }
 
     // 自动朗读一次单词，帮助建立听觉记忆；可在学习偏好中关闭
@@ -1059,16 +1210,17 @@
       return;
     }
 
+    // 四选一选项：只在未揭示时可点，选中后立即判对错并揭示答案
+    var wzh_option_btn = wzh_event.target.closest('[data-wzh-option]');
+    if (wzh_option_btn) {
+      wzh_st_choose_option(wzh_option_btn.getAttribute('data-wzh-option'));
+      return;
+    }
+
     var wzh_grade_btn = wzh_event.target.closest('[data-wzh-grade]');
     if (wzh_grade_btn) {
       wzh_st_grade_current(wzh_grade_btn.getAttribute('data-wzh-grade'));
       return;
-    }
-
-    // 点击卡片空白处也可揭示释义，减少对按钮的依赖
-    if (wzh_event.target.closest('.wzh_st_card') && !wzh_st_study_state.wzh_revealed) {
-      wzh_st_study_state.wzh_revealed = true;
-      wzh_st_render_current();
     }
   }
 
@@ -1381,7 +1533,11 @@
         wzh_done_review: 0,
         wzh_mode: 'review',
         wzh_plan: wzh_plan,
-        wzh_book: null
+        wzh_book: null,
+        wzh_quiz_word_id: '',
+        wzh_quiz_options: [],
+        wzh_quiz_picked: '',
+        wzh_quiz_loading: false
       };
       wzh_st_render_study_shell();
       var wzh_title = wzh_doc.querySelector('.wzh_st_topbar_title');

@@ -171,6 +171,83 @@ async function wzh_wordDetail(wzh_req, wzh_res) {
 }
 
 /**
+ * 功能名称：wzh_quizOptionText
+ * 功能简介：把一条单词记录转成四选一选项文本：词性 + 简短释义，
+ *           没有简短释义时取完整释义的第一段。
+ */
+function wzh_quizOptionText(wzh_row) {
+  var wzh_pos = wzh_parseJsonArray(wzh_row.pos);
+  var wzh_label = '';
+  if (wzh_pos.length) {
+    var wzh_first = wzh_pos[0];
+    wzh_label = typeof wzh_first === 'string' ? wzh_first : (wzh_first.pos || wzh_first.name || '');
+  }
+  var wzh_text = String(wzh_row.meaning_short || wzh_row.meaning || '').split(/[；;]/)[0].trim();
+  if (!wzh_text) wzh_text = '暂无释义';
+  return (wzh_label ? wzh_label + '. ' : '') + wzh_text;
+}
+
+/**
+ * 功能名称：wzh_wordsQuiz
+ * 功能简介：GET /api/wb/words/quiz，按单词 id 生成四选一释义题：
+ *           正确项来自该词释义，干扰项从其他单词随机抽取，选项顺序随机。
+ */
+async function wzh_wordsQuiz(wzh_req, wzh_res) {
+  var wzh_id = String(wzh_req.query.id || '').trim();
+  if (!wzh_id) {
+    return wzh_res.json({ code: -1, msg: '缺少单词 id', data: null });
+  }
+
+  try {
+    var wzh_row = await wzh_model.wzh_findWordById(wzh_id);
+    if (!wzh_row) {
+      return wzh_res.json({ code: -1, msg: '单词不存在：' + wzh_id, data: null });
+    }
+
+    var wzh_correct = wzh_quizOptionText(wzh_row);
+    var wzh_candidates = await wzh_model.wzh_findQuizDistractors(wzh_row.id, 12);
+    var wzh_options = [{ wzh_text: wzh_correct, wzh_correct: true }];
+    var wzh_used = {};
+    wzh_used[wzh_correct] = true;
+
+    wzh_candidates.forEach(function (wzh_item) {
+      if (wzh_options.length >= 4) return;
+      var wzh_text = wzh_quizOptionText(wzh_item);
+      if (!wzh_text || wzh_used[wzh_text]) return;
+      wzh_used[wzh_text] = true;
+      wzh_options.push({ wzh_text: wzh_text, wzh_correct: false });
+    });
+
+    // 打乱选项顺序，正确答案位置不固定
+    for (var wzh_i = wzh_options.length - 1; wzh_i > 0; wzh_i -= 1) {
+      var wzh_j = Math.floor(Math.random() * (wzh_i + 1));
+      var wzh_tmp = wzh_options[wzh_i];
+      wzh_options[wzh_i] = wzh_options[wzh_j];
+      wzh_options[wzh_j] = wzh_tmp;
+    }
+
+    var wzh_keys = ['A', 'B', 'C', 'D'];
+    wzh_res.json({
+      code: 0,
+      msg: 'ok',
+      data: {
+        word_id: wzh_row.id,
+        word: wzh_row.word,
+        options: wzh_options.map(function (wzh_opt, wzh_index) {
+          return {
+            key: wzh_keys[wzh_index],
+            meaning: wzh_opt.wzh_text,
+            correct: wzh_opt.wzh_correct
+          };
+        })
+      }
+    });
+  } catch (wzh_err) {
+    wzh_res.json({ code: -1, msg: '答案选项生成失败：' + wzh_err.message, data: null });
+  }
+}
+
+/**
  * 功能名称：wzh_stats
  * 功能简介：GET /api/wb/stats，返回单词、词书、用户、收藏四类总量。
  */
@@ -530,6 +607,7 @@ module.exports = {
   wzh_studyWords: wzh_studyWords,
   wzh_wordsSearch: wzh_wordsSearch,
   wzh_wordDetail: wzh_wordDetail,
+  wzh_wordsQuiz: wzh_wordsQuiz,
   wzh_stats: wzh_stats,
   wzh_aiExplain: wzh_aiExplain,
   wzh_register: wzh_register,

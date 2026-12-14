@@ -22,6 +22,8 @@ wzh_wbPublicRouter.get('/books', wzh_ctrl.wzh_books);
 wzh_wbPublicRouter.get('/words/list', wzh_ctrl.wzh_wordsList);
 wzh_wbPublicRouter.get('/words/study', wzh_ctrl.wzh_studyWords);
 wzh_wbPublicRouter.get('/words/detail', wzh_ctrl.wzh_wordDetail);
+// 四选一答案选项：学习页/详情页点击「看答案」前拉取
+wzh_wbPublicRouter.get('/words/quiz', wzh_ctrl.wzh_wordsQuiz);
 wzh_wbPublicRouter.get('/words/search', wzh_ctrl.wzh_wordsSearch);
 wzh_wbPublicRouter.get('/stats', wzh_ctrl.wzh_stats);
 wzh_wbPublicRouter.post('/ai/explain', wzh_ctrl.wzh_aiExplain);
