@@ -760,9 +760,9 @@
     var wzh_picked = wzh_state.wzh_quiz_picked;
 
     return '<div class="wzh_st_quiz">' + wzh_options.map(function (wzh_opt) {
-      var wzh_class = 'wzh_st_option';
-      if (wzh_revealed && wzh_opt.correct) wzh_class += ' wzh_st_option_correct';
-      if (wzh_revealed && wzh_picked === wzh_opt.key && !wzh_opt.correct) wzh_class += ' wzh_st_option_wrong';
+      var wzh_class = 'wzh_st_qopt';
+      if (wzh_revealed && wzh_opt.correct) wzh_class += ' wzh_st_qopt_correct';
+      if (wzh_revealed && wzh_picked === wzh_opt.key && !wzh_opt.correct) wzh_class += ' wzh_st_qopt_wrong';
       return '<button class="' + wzh_class + '" type="button" data-wzh-option="' +
         wzh_wb_escape(wzh_opt.key) + '"' + (wzh_revealed ? ' disabled' : '') + '>' +
         '<b>' + wzh_wb_escape(wzh_opt.key) + '</b>' +

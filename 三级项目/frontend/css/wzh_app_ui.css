@@ -1199,7 +1199,8 @@ body.wzh_study_screen .wzh_st_speak img { width: 12px; height: 12px; }
   font-size: 12.5px;
   color: rgba(58, 42, 74, .55);
 }
-.wzh_st_option {
+/* 四选一选项独立命名 wzh_st_qopt，避免覆盖学习计划里的 wzh_st_option 胶囊按钮 */
+.wzh_st_qopt {
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -1218,23 +1219,23 @@ body.wzh_study_screen .wzh_st_speak img { width: 12px; height: 12px; }
   -webkit-backdrop-filter: blur(8px);
   transition: background .15s, border-color .15s, transform .1s;
 }
-.wzh_st_option b {
+.wzh_st_qopt b {
   flex: 0 0 auto;
   font-weight: 700;
   color: rgba(58, 42, 74, .5);
 }
-.wzh_st_option:active { transform: scale(.995); }
-.wzh_st_option_correct {
+.wzh_st_qopt:active { transform: scale(.995); }
+.wzh_st_qopt_correct {
   border-color: #2fbf8f;
   background: rgba(63, 205, 150, .22);
 }
-.wzh_st_option_correct b { color: #199a71; }
-.wzh_st_option_wrong {
+.wzh_st_qopt_correct b { color: #199a71; }
+.wzh_st_qopt_wrong {
   border-color: #f0708a;
   background: rgba(255, 110, 135, .18);
 }
-.wzh_st_option_wrong b { color: #d63a5c; }
-.wzh_st_option:disabled { cursor: default; }
+.wzh_st_qopt_wrong b { color: #d63a5c; }
+.wzh_st_qopt:disabled { cursor: default; }
 .wzh_st_meaning_list {
   display: flex;
   flex-direction: column;
