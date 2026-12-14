@@ -6,6 +6,8 @@
  *           分类下拉与统计概览；仅供 role='admin' 的登录用户调用。
  */
 
+const wzh_fs = require('fs');
+const wzh_path = require('path');
 const wzh_model = require('../models/wzh_wbModel');
 const { wzh_hashPassword } = require('../config/wzh_auth');
 
@@ -536,7 +538,53 @@ async function wzh_adminStatsOverview(wzh_req, wzh_res) {
   }
 }
 
+/**
+ * 功能名称：wzh_adminUploadImage
+ * 功能简介：接收前端以 Base64 提交的图片（data:image/xxx;base64,...），
+ *           校验格式与体积后写入 frontend/images/word/ 并返回相对路径，
+ *           供词书封面等字段直接使用；仅管理员可调用。
+ */
+function wzh_adminUploadImage(wzh_req, wzh_res) {
+  try {
+    var wzh_dataUrl = String((wzh_req.body && wzh_req.body.data) || '');
+    var wzh_match = wzh_dataUrl.match(/^data:image\/([a-zA-Z0-9.+-]+);base64,([\s\S]+)$/);
+    if (!wzh_match) {
+      wzh_res.json({ code: -1, msg: '图片数据格式不正确，请重新选择文件', data: null });
+      return;
+    }
+
+    var wzh_ext = wzh_match[1].toLowerCase();
+    if (wzh_ext === 'jpeg') wzh_ext = 'jpg';
+    if (wzh_ext === 'svg+xml') wzh_ext = 'svg';
+    if (['png', 'jpg', 'gif', 'webp', 'svg'].indexOf(wzh_ext) === -1) {
+      wzh_res.json({ code: -1, msg: '仅支持 png / jpg / gif / webp / svg 图片', data: null });
+      return;
+    }
+
+    var wzh_buffer = Buffer.from(wzh_match[2], 'base64');
+    if (!wzh_buffer.length) {
+      wzh_res.json({ code: -1, msg: '图片内容为空，请重新选择', data: null });
+      return;
+    }
+    if (wzh_buffer.length > 3 * 1024 * 1024) {
+      wzh_res.json({ code: -1, msg: '图片超过 3MB，请压缩后再上传', data: null });
+      return;
+    }
+
+    var wzh_dir = wzh_path.join(__dirname, '..', '..', 'frontend', 'images', 'word');
+    wzh_fs.mkdirSync(wzh_dir, { recursive: true });
+    var wzh_fileName = 'cover-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6) + '.' + wzh_ext;
+    wzh_fs.writeFileSync(wzh_path.join(wzh_dir, wzh_fileName), wzh_buffer);
+    console.log('[admin] 图片已保存：images/word/' + wzh_fileName);
+
+    wzh_res.json({ code: 0, msg: 'ok', data: { url: 'images/word/' + wzh_fileName } });
+  } catch (wzh_err) {
+    wzh_res.json({ code: -1, msg: '图片保存失败：' + wzh_err.message, data: null });
+  }
+}
+
 module.exports = {
+  wzh_adminUploadImage: wzh_adminUploadImage,
   wzh_adminWords: wzh_adminWords,
   wzh_adminCreateWord: wzh_adminCreateWord,
   wzh_adminUpdateWord: wzh_adminUpdateWord,

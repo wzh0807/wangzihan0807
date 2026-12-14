@@ -58,6 +58,7 @@ var wzh_wbAdminRouter = wzh_express.Router();
 wzh_wbAdminRouter.use(wzh_requireAdmin);
 
 // 单词管理
+wzh_wbAdminRouter.post('/upload', wzh_adminCtrl.wzh_adminUploadImage);
 wzh_wbAdminRouter.get('/words', wzh_adminCtrl.wzh_adminWords);
 wzh_wbAdminRouter.post('/words', wzh_adminCtrl.wzh_adminCreateWord);
 wzh_wbAdminRouter.put('/words/:id', wzh_adminCtrl.wzh_adminUpdateWord);

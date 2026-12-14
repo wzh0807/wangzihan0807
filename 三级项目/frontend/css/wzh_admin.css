@@ -1249,3 +1249,36 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* 图片字段：路径输入 + 从电脑选图按钮 + 预览 */
+.wzh_cover_pick {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.wzh_cover_pick .wzh_input { flex: 1 1 auto; }
+.wzh_cover_btn {
+  flex: 0 0 auto;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(226, 112, 42, .45);
+  background: rgba(226, 112, 42, .1);
+  color: #c9561c;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wzh_cover_btn:hover { background: rgba(226, 112, 42, .18); }
+.wzh_cover_box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+  min-height: 62px;
+  border: 1px dashed rgba(120, 110, 130, .35);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .55);
+}
+.wzh_cover_box img { max-height: 76px; max-width: 100%; border-radius: 8px; }
+.wzh_cover_box em { font-size: 12.5px; font-style: normal; color: rgba(90, 80, 100, .55); }

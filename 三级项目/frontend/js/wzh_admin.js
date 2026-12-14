@@ -1387,7 +1387,23 @@
     if (wzh_field.placeholder) wzh_attrs += ' placeholder="' + wzh_escape(wzh_field.placeholder) + '"';
 
     var wzh_control;
-    if (wzh_type === 'select') {
+    if (wzh_type === 'image') {
+      // 图片字段：既可手动填相对路径，也可直接从电脑选择图片上传
+      var wzh_has_cover = !!String(wzh_value || '').trim();
+      wzh_control =
+        '<span class="wzh_cover_pick">' +
+          '<input class="wzh_input" id="' + wzh_id + '" name="' + wzh_field.key + '" type="text" value="' +
+            wzh_escape(wzh_value) + '"' +
+            (wzh_field.placeholder ? ' placeholder="' + wzh_escape(wzh_field.placeholder) + '"' : '') + '>' +
+          '<button class="wzh_cover_btn" type="button" data-wzh-pick="' + wzh_field.key + '">选择图片</button>' +
+          '<input class="wzh_cover_file" type="file" accept="image/*" data-wzh-file="' + wzh_field.key + '" hidden>' +
+        '</span>' +
+        '<span class="wzh_cover_box" data-wzh-preview="' + wzh_field.key + '">' +
+          (wzh_has_cover
+            ? '<img src="' + wzh_escape(wzh_value) + '" alt="图片预览">'
+            : '<em>未选择图片</em>') +
+        '</span>';
+    } else if (wzh_type === 'select') {
       var wzh_options = (wzh_field.options || []).map(function (wzh_option) {
         var wzh_selected = String(wzh_option.value) === String(wzh_value == null ? '' : wzh_value)
           ? ' selected'
@@ -1412,6 +1428,73 @@
   }
 
   /**
+   * 功能名称：wzh_readImageFile
+   * 功能简介：把本地图片文件读成 data:image/... 的 Base64 字符串，供上传接口使用。
+   */
+  function wzh_readImageFile(wzh_file) {
+    return new Promise(function (wzh_resolve, wzh_reject) {
+      var wzh_reader = new FileReader();
+      wzh_reader.onload = function () { wzh_resolve(String(wzh_reader.result || '')); };
+      wzh_reader.onerror = function () { wzh_reject(new Error('读取本地图片失败')); };
+      wzh_reader.readAsDataURL(wzh_file);
+    });
+  }
+
+  /**
+   * 功能名称：wzh_shrinkImage
+   * 功能简介：把大于 500KB 的位图按最长边 900px 等比缩小并转成 JPEG，
+   *           避免上传体积过大；SVG 与已很小的图片原样返回。
+   */
+  function wzh_shrinkImage(wzh_file, wzh_dataUrl) {
+    if (wzh_file.size <= 500 * 1024 || wzh_file.type === 'image/svg+xml') {
+      return Promise.resolve(wzh_dataUrl);
+    }
+    return new Promise(function (wzh_resolve) {
+      var wzh_img = new Image();
+      wzh_img.onload = function () {
+        var wzh_scale = Math.min(1, 900 / Math.max(wzh_img.width, wzh_img.height));
+        var wzh_canvas = document.createElement('canvas');
+        wzh_canvas.width = Math.round(wzh_img.width * wzh_scale);
+        wzh_canvas.height = Math.round(wzh_img.height * wzh_scale);
+        wzh_canvas.getContext('2d').drawImage(wzh_img, 0, 0, wzh_canvas.width, wzh_canvas.height);
+        try {
+          wzh_resolve(wzh_canvas.toDataURL('image/jpeg', 0.85));
+        } catch (wzh_err) {
+          wzh_resolve(wzh_dataUrl);
+        }
+      };
+      wzh_img.onerror = function () { wzh_resolve(wzh_dataUrl); };
+      wzh_img.src = wzh_dataUrl;
+    });
+  }
+
+  /**
+   * 功能名称：wzh_pickImage
+   * 功能简介：把用户从电脑选中的图片上传到后台，成功后将返回的相对路径
+   *           写进对应输入框并刷新预览，失败时在弹窗内提示原因。
+   */
+  async function wzh_pickImage(wzh_key, wzh_file) {
+    var wzh_input = wzh_$('wzh_f_' + wzh_key);
+    var wzh_box = document.querySelector('[data-wzh-preview="' + wzh_key + '"]');
+    try {
+      if (wzh_box) wzh_box.innerHTML = '<em>上传中…</em>';
+      var wzh_dataUrl = await wzh_readImageFile(wzh_file);
+      wzh_dataUrl = await wzh_shrinkImage(wzh_file, wzh_dataUrl);
+      var wzh_data = await wzh_request('/api/admin/wb/upload', {
+        method: 'POST',
+        body: { name: wzh_file.name, data: wzh_dataUrl }
+      });
+      if (wzh_input) wzh_input.value = wzh_data.url;
+      if (wzh_box) wzh_box.innerHTML = '<img src="' + wzh_escape(wzh_data.url) + '" alt="图片预览">';
+      wzh_toast('图片已上传：' + wzh_data.url, 'success');
+    } catch (wzh_err) {
+      console.error('[admin] 图片上传失败：', wzh_err);
+      if (wzh_box) wzh_box.innerHTML = '<em>上传失败</em>';
+      wzh_toast(wzh_err.message || '图片上传失败', 'error');
+    }
+  }
+
+  /**
    * 功能名称：wzh_openForm
    * 功能简介：打开新增/编辑弹窗，按字段配置渲染表单并回填值，清空上一次错误提示，
    *           同时锁定背景滚动、自动聚焦第一个可编辑控件。
@@ -1423,6 +1506,20 @@
       var wzh_value = wzh_options.values ? wzh_options.values[wzh_field.key] : '';
       return wzh_buildField(wzh_field, wzh_value);
     }).join('');
+
+    // 图片字段：点「选择图片」打开系统文件选择框，选完立即上传并回填路径
+    wzh_el.formFields.onclick = function (wzh_event) {
+      var wzh_btn = wzh_event.target.closest('[data-wzh-pick]');
+      if (!wzh_btn) return;
+      wzh_event.preventDefault();
+      var wzh_file = wzh_el.formFields.querySelector('[data-wzh-file="' + wzh_btn.getAttribute('data-wzh-pick') + '"]');
+      if (wzh_file) wzh_file.click();
+    };
+    wzh_el.formFields.onchange = function (wzh_event) {
+      var wzh_file_input = wzh_event.target.closest('[data-wzh-file]');
+      if (!wzh_file_input || !wzh_file_input.files || !wzh_file_input.files[0]) return;
+      wzh_pickImage(wzh_file_input.getAttribute('data-wzh-file'), wzh_file_input.files[0]);
+    };
 
     wzh_el.formError.textContent = '';
     wzh_el.formError.classList.remove('wzh_form_error_show');
@@ -1666,7 +1763,7 @@
       { key: 'name', label: '词书名称', type: 'text', required: true, placeholder: '如 四级核心词汇' },
       { key: 'category_id', label: '所属分类', type: 'select', options: wzh_categoryOptions },
       { key: 'level', label: '级别', type: 'text', placeholder: '如 CET-4 / 高中' },
-      { key: 'cover', label: '封面地址', type: 'text', full: true, placeholder: '如 images/word/cover-1.svg' },
+      { key: 'cover', label: '封面图片', type: 'image', full: true, placeholder: '可从电脑选择，或填 images/word/cover-1.svg' },
       { key: 'tags', label: '标签', type: 'text', note: '多个标签用逗号分隔' },
       { key: 'total_words', label: '总词数', type: 'number', min: 0, step: 1 },
       { key: 'learned', label: '已学词数', type: 'number', min: 0, step: 1 },
