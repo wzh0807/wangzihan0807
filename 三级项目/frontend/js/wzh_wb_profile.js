@@ -58,7 +58,7 @@
         } catch (wzh_err) {
           wzh_has_admin_token = false;
         }
-        wzh_admin_entry.setAttribute('href', wzh_has_admin_token ? 'admin.html' : 'admin-login.html');
+        wzh_admin_entry.setAttribute('href', wzh_has_admin_token ? 'admin.html' : 'login.html');
         wzh_admin_entry.classList.remove('wzh_hidden');
       } else {
         wzh_admin_entry.classList.add('wzh_hidden');

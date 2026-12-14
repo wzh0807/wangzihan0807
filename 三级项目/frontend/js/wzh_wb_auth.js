@@ -161,8 +161,33 @@
     }).then(function (wzh_data) {
       wzh_wb_btn_loading(wzh_submit, false, '登录');
       if (!wzh_wb_login_save(wzh_data)) throw new Error('登录响应缺少 token');
+      var wzh_user = wzh_data.user || {};
+      var wzh_is_admin = wzh_user.role === 'admin';
+
+      // 管理员走独立后台：写入后台登录态，跳过前台 redirect，直接进入管理界面
+      if (wzh_is_admin) {
+        try {
+          wzh_win.localStorage.setItem('wzh_admin_token', wzh_data.token);
+          wzh_win.localStorage.setItem('wzh_admin_user', JSON.stringify(wzh_user));
+        } catch (wzh_storeErr) {
+          console.error('[wzh_wb_auth] 后台登录态写入失败', wzh_storeErr);
+        }
+        wzh_wb_toast('管理员登录成功，正在进入后台', 'success');
+        wzh_win.setTimeout(function () {
+          wzh_win.location.href = 'admin.html';
+        }, 600);
+        return;
+      }
+
       wzh_wb_toast('登录成功，欢迎回来', 'success');
       var wzh_target = wzh_wb_safe_redirect('profile.html');
+      // 普通账号登录时清掉可能残留的后台登录态，保证两种界面互不串用
+      try {
+        wzh_win.localStorage.removeItem('wzh_admin_token');
+        wzh_win.localStorage.removeItem('wzh_admin_user');
+      } catch (wzh_cleanErr) {
+        console.error('[wzh_wb_auth] 清理后台登录态失败', wzh_cleanErr);
+      }
       wzh_win.setTimeout(function () {
         wzh_win.location.href = wzh_target;
       }, 600);
@@ -270,6 +295,11 @@
   function wzh_init() {
     wzh_wb_render_nav('');
     wzh_sync_links();
+
+    // 后台令牌过期时会跳回统一登录页并带 expired=1，这里给出中文提示
+    if (wzh_win.location.search.indexOf('expired=1') !== -1) {
+      wzh_wb_toast('登录状态已失效，请重新登录', 'info');
+    }
 
     var wzh_login_form = wzh_by_id('wzh_login_form');
     var wzh_register_form = wzh_by_id('wzh_register_form');

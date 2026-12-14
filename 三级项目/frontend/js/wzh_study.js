@@ -4,22 +4,28 @@
  * 功能名称：背单词学习引擎
  * 功能简介：实现不背单词式学习闭环——学习计划、卡片学习（发音/例句/词根）、
  *           认识/模糊/不认识三档反馈、间隔重复复习队列、学习打卡统计、
- *           四选一与拼写测验、学习报告渲染。学习记录保存在 localStorage，
- *           单词内容来自 /api/wb/words/study（静态托管时使用内置演示数据）。
+ *           四选一与拼写测验、学习报告渲染。学习计划、记忆记录、每日统计、
+ *           设置与偏好全部通过 /api/wb/state 与 /api/wb/study/* 读写 MySQL；
+ *           单词内容来自 /api/wb/words/study（静态托管时使用内置演示词表）。
  */
 (function (wzh_doc, wzh_win) {
   'use strict';
-
-  var wzh_st_KEY_PLAN = 'wzh_study_plan';
-  var wzh_st_KEY_RECORDS = 'wzh_study_records';
-  var wzh_st_KEY_DAYS = 'wzh_study_days';
-  var wzh_st_KEY_SETTINGS = 'wzh_study_settings';
-  var wzh_st_KEY_PREFS = 'wzh_study_prefs';
 
   // 简化的间隔重复阶梯：0/1/2/4/7/15/30 天
   var wzh_st_INTERVALS = [0, 1, 2, 4, 7, 15, 30];
   var wzh_st_ALL_WORDS = null;
   var wzh_st_ALL_BOOKS = null;
+  var wzh_st_state_loaded = false;
+
+  // MySQL 状态快照到达后置位，并顺手应用一次主题
+  if (wzh_win.wzh_state_ready && typeof wzh_win.wzh_state_ready.then === 'function') {
+    wzh_win.wzh_state_ready.then(function () {
+      wzh_st_state_loaded = true;
+      wzh_st_apply_theme();
+    });
+  } else {
+    wzh_st_state_loaded = true;
+  }
 
   /* ---------- 基础工具 ---------- */
 
@@ -53,40 +59,61 @@
   }
 
   /**
-   * 功能名称：读取本地 JSON
-   * 功能简介：读取 localStorage 指定键并解析，异常或空值时返回 fallback。
+   * 功能名称：读取状态快照
+   * 功能简介：返回 wzh_wb_common.js 维护的 MySQL 状态缓存（GET /api/wb/state），
+   *           学习计划、记忆记录、每日统计、设置与偏好都直接读写这份快照。
    */
-  function wzh_st_read(wzh_key, wzh_fallback) {
-    try {
-      var wzh_raw = wzh_win.localStorage.getItem(wzh_key);
-      if (!wzh_raw) return wzh_fallback;
-      var wzh_val = JSON.parse(wzh_raw);
-      return wzh_val || wzh_fallback;
-    } catch (wzh_err) {
-      console.error('[wzh_study] 读取本地数据失败：' + wzh_key, wzh_err);
-      return wzh_fallback;
-    }
+  function wzh_st_state() {
+    return typeof wzh_win.wzh_state_get === 'function' ? wzh_win.wzh_state_get() : {};
   }
 
   /**
-   * 功能名称：写入本地 JSON
-   * 功能简介：把对象序列化写入 localStorage，并同步一份到 wzh_wb_token 之外的学习键。
+   * 功能名称：等待状态就绪
+   * 功能简介：返回公共脚本的 wzh_state_ready Promise；页面初始化先等它完成，
+   *           避免在 MySQL 快照到达前按空数据渲染。
    */
-  function wzh_st_write(wzh_key, wzh_value) {
-    try {
-      wzh_win.localStorage.setItem(wzh_key, JSON.stringify(wzh_value));
-    } catch (wzh_err) {
-      console.error('[wzh_study] 写入本地数据失败：' + wzh_key, wzh_err);
-      wzh_wb_toast('本地存储不可用，学习记录可能无法保存', 'error');
+  function wzh_st_ready() {
+    var wzh_promise = wzh_win.wzh_state_ready;
+    return wzh_promise && typeof wzh_promise.then === 'function' ? wzh_promise : Promise.resolve(wzh_st_state());
+  }
+
+  /**
+   * 功能名称：是否未登录
+   * 功能简介：本地没有 token 或状态加载识别为未登录时返回 true，
+   *           学习页据此展示登录引导，而不是把空记录当成真实进度。
+   */
+  function wzh_st_is_guest() {
+    if (typeof wzh_win.wzh_wb_is_login !== 'function' || !wzh_win.wzh_wb_is_login()) return true;
+    return typeof wzh_win.wzh_state_is_guest === 'function' ? wzh_win.wzh_state_is_guest() : false;
+  }
+
+  /**
+   * 功能名称：提交学习数据
+   * 功能简介：把学习计划、记录、统计、设置等变更写入 MySQL；
+   *           未登录时直接跳过，失败只打印日志并提示，不阻断页面交互。
+   */
+  function wzh_st_sync(wzh_method, wzh_path, wzh_body) {
+    if (wzh_st_is_guest()) return Promise.resolve(null);
+    var wzh_request = null;
+    if (wzh_method === 'PUT' && typeof wzh_win.wzh_wb_put === 'function') {
+      wzh_request = wzh_win.wzh_wb_put(wzh_path, wzh_body || {});
+    } else if (typeof wzh_win.wzh_wb_post === 'function') {
+      wzh_request = wzh_win.wzh_wb_post(wzh_path, wzh_body || {});
     }
+    if (!wzh_request) return Promise.resolve(null);
+    return wzh_request.catch(function (wzh_err) {
+      console.error('[wzh_study] 写入 MySQL 失败：' + wzh_path, wzh_err);
+      wzh_wb_toast('学习数据保存失败：' + (wzh_err.message || '请稍后重试'), 'error');
+      return null;
+    });
   }
 
   /**
    * 功能名称：读取学习计划
-   * 功能简介：返回 { bookId, newPerDay, reviewLimit }，未设置时返回 null。
+   * 功能简介：从 MySQL 快照返回 { bookId, newPerDay, reviewLimit }，未设置时返回 null。
    */
   function wzh_st_plan_get() {
-    var wzh_plan = wzh_st_read(wzh_st_KEY_PLAN, null);
+    var wzh_plan = wzh_st_state().plan;
     if (!wzh_plan || !wzh_plan.bookId) return null;
     return {
       bookId: String(wzh_plan.bookId),
@@ -97,7 +124,7 @@
 
   /**
    * 功能名称：保存学习计划
-   * 功能简介：规范化后写入 localStorage，返回保存后的计划对象。
+   * 功能简介：规范化后写入内存快照并 PUT /study/plan 保存到 MySQL，返回保存后的计划对象。
    */
   function wzh_st_plan_save(wzh_plan) {
     var wzh_safe = {
@@ -105,22 +132,25 @@
       newPerDay: Number(wzh_plan.newPerDay) || 20,
       reviewLimit: Number(wzh_plan.reviewLimit) || 60
     };
-    wzh_st_write(wzh_st_KEY_PLAN, wzh_safe);
+    wzh_st_state().plan = wzh_safe;
+    wzh_st_sync('PUT', '/study/plan', wzh_safe);
     return wzh_safe;
   }
 
   /**
    * 功能名称：读取全部学习记录
-   * 功能简介：返回 { 单词id: { stage, due, firstAt, lastAt, reviews, lapses } }。
+   * 功能简介：从 MySQL 快照返回 { 单词id: { stage, due, firstAt, lastAt, reviews, lapses } }。
    */
   function wzh_st_records_get() {
-    return wzh_st_read(wzh_st_KEY_RECORDS, {});
+    var wzh_records = wzh_st_state().records;
+    return wzh_records || {};
   }
 
   /**
    * 功能名称：记录一次记忆反馈
    * 功能简介：按认识/模糊/不认识更新单词的记忆阶段与下次复习日期，
-   *           同时累加当天的学习统计；返回更新后的记录。
+   *           累加当天的学习统计；先更新快照让界面立即响应，
+   *           再分别 POST /study/record 与 /study/day 持久化到 MySQL。
    */
   function wzh_st_record(wzh_word_id, wzh_grade) {
     var wzh_records = wzh_st_records_get();
@@ -148,19 +178,19 @@
       reviews: (wzh_old ? Number(wzh_old.reviews) || 0 : 0) + 1,
       lapses: (wzh_old ? Number(wzh_old.lapses) || 0 : 0) + (wzh_grade === 'forgot' ? 1 : 0)
     };
-    wzh_st_write(wzh_st_KEY_RECORDS, wzh_records);
 
+    wzh_st_sync('POST', '/study/record', { wordId: wzh_key, record: wzh_records[wzh_key] });
     wzh_st_day_add(wzh_is_new ? 'new' : 'review', wzh_grade === 'known');
     return wzh_records[wzh_key];
   }
 
   /**
    * 功能名称：读取学习设置
-   * 功能简介：返回 { accent, rate, theme, remind, newPerDay }，缺省为美音、0.9 语速、
-   *           纸质主题、每日提醒开启、每日 20 词；未设置时自动补默认值。
+   * 功能简介：从 MySQL 快照返回 { accent, rate, theme, remind, remindTime, newPerDay }，
+   *           缺省为美音、0.9 语速、纸质主题、每日提醒开启、每日 20 词。
    */
   function wzh_st_settings_get() {
-    var wzh_saved = wzh_st_read(wzh_st_KEY_SETTINGS, {}) || {};
+    var wzh_saved = wzh_st_state().settings || {};
     return {
       accent: wzh_saved.accent === 'uk' ? 'uk' : 'us',
       rate: Number(wzh_saved.rate) || 0.9,
@@ -173,8 +203,8 @@
 
   /**
    * 功能名称：保存学习设置
-   * 功能简介：规范化设置并写入 localStorage，同时立即应用夜间主题；
-   *           返回保存后的设置对象。
+   * 功能简介：规范化设置后写入内存快照并 PUT /study/settings 保存到 MySQL，
+   *           同时立即应用夜间主题；返回保存后的设置对象。
    */
   function wzh_st_settings_save(wzh_settings) {
     var wzh_safe = {
@@ -185,7 +215,8 @@
       remindTime: /^\d{2}:\d{2}$/.test(wzh_settings.remindTime || '') ? wzh_settings.remindTime : '20:00',
       newPerDay: Number(wzh_settings.newPerDay) || 20
     };
-    wzh_st_write(wzh_st_KEY_SETTINGS, wzh_safe);
+    wzh_st_state().settings = wzh_safe;
+    wzh_st_sync('PUT', '/study/settings', wzh_safe);
     wzh_st_apply_theme(wzh_safe);
     return wzh_safe;
   }
@@ -193,7 +224,7 @@
   /**
    * 功能名称：应用主题
    * 功能简介：按设置给 body 加/去 wzh_theme_night 类，实现夜间阅读模式；
-   *           不传参数时读取本地设置。
+   *           不传参数时读取 MySQL 快照中的设置。
    */
   function wzh_st_apply_theme(wzh_settings) {
     var wzh_set = wzh_settings || wzh_st_settings_get();
@@ -203,11 +234,11 @@
 
   /**
    * 功能名称：读取学习偏好
-   * 功能简介：返回自动发音、拼写提示、听音选义题型、拆分助记、混淆项辨析
-   *           与复习节奏；缺省为开启自动发音与助记、关闭听音选义。
+   * 功能简介：从 MySQL 快照返回自动发音、拼写提示、听音选义题型、拆分助记、
+   *           混淆项辨析与复习节奏；缺省为开启自动发音与助记、关闭听音选义。
    */
   function wzh_st_prefs_get() {
-    var wzh_saved = wzh_st_read(wzh_st_KEY_PREFS, {}) || {};
+    var wzh_saved = wzh_st_state().prefs || {};
     return {
       autoSpeak: wzh_saved.autoSpeak !== false,
       spellHint: wzh_saved.spellHint !== false,
@@ -220,7 +251,7 @@
 
   /**
    * 功能名称：保存学习偏好
-   * 功能简介：规范化后写入 localStorage，返回保存后的偏好对象。
+   * 功能简介：规范化后写入内存快照并 PUT /study/prefs 保存到 MySQL，返回保存后的偏好对象。
    */
   function wzh_st_prefs_save(wzh_prefs) {
     var wzh_safe = {
@@ -231,21 +262,41 @@
       confuse: wzh_prefs.confuse !== false,
       reviewLimit: Number(wzh_prefs.reviewLimit) || 20
     };
-    wzh_st_write(wzh_st_KEY_PREFS, wzh_safe);
+    wzh_st_state().prefs = wzh_safe;
+    wzh_st_sync('PUT', '/study/prefs', wzh_safe);
     return wzh_safe;
   }
 
   /**
    * 功能名称：读取每日统计
-   * 功能简介：返回 { 'YYYY-MM-DD': { new, review, known, quizTotal, quizRight } }。
+   * 功能简介：从 MySQL 快照返回 { 'YYYY-MM-DD': { new, review, known, quizTotal, quizRight } }。
    */
   function wzh_st_days_get() {
-    return wzh_st_read(wzh_st_KEY_DAYS, {});
+    var wzh_days = wzh_st_state().days;
+    return wzh_days || {};
+  }
+
+  /**
+   * 功能名称：保存当天统计到 MySQL
+   * 功能简介：把今天这一行的绝对计数整体提交到 POST /study/day，
+   *           重复提交幂等，不会重复累加。
+   */
+  function wzh_st_day_flush(wzh_day) {
+    var wzh_body = {
+      date: wzh_st_today(),
+      new: Number(wzh_day.new) || 0,
+      review: Number(wzh_day.review) || 0,
+      known: Number(wzh_day.known) || 0,
+      quizTotal: Number(wzh_day.quizTotal) || 0,
+      quizRight: Number(wzh_day.quizRight) || 0
+    };
+    wzh_st_sync('POST', '/study/day', { day: wzh_body });
   }
 
   /**
    * 功能名称：累加当天统计
-   * 功能简介：new/review 计数加一，认识时 known 加一；没有当天记录时自动初始化。
+   * 功能简介：new/review 计数加一，认识时 known 加一；没有当天记录时自动初始化，
+   *           更新快照后立即同步到 MySQL。
    */
   function wzh_st_day_add(wzh_kind, wzh_known) {
     var wzh_days = wzh_st_days_get();
@@ -254,12 +305,12 @@
     wzh_day[wzh_kind] = (Number(wzh_day[wzh_kind]) || 0) + 1;
     if (wzh_kind !== 'quiz' && wzh_known) wzh_day.known = (Number(wzh_day.known) || 0) + 1;
     wzh_days[wzh_key] = wzh_day;
-    wzh_st_write(wzh_st_KEY_DAYS, wzh_days);
+    wzh_st_day_flush(wzh_day);
   }
 
   /**
    * 功能名称：写入测验结果
-   * 功能简介：把一次测验的题数与答对数累加到当天统计。
+   * 功能简介：把一次测验的题数与答对数累加到当天统计，并同步到 MySQL。
    */
   function wzh_st_day_add_quiz(wzh_total, wzh_right) {
     var wzh_days = wzh_st_days_get();
@@ -268,7 +319,7 @@
     wzh_day.quizTotal = (Number(wzh_day.quizTotal) || 0) + wzh_total;
     wzh_day.quizRight = (Number(wzh_day.quizRight) || 0) + wzh_right;
     wzh_days[wzh_key] = wzh_day;
-    wzh_st_write(wzh_st_KEY_DAYS, wzh_days);
+    wzh_st_day_flush(wzh_day);
   }
 
   /**
@@ -468,7 +519,10 @@
    */
   function wzh_st_load_words() {
     if (wzh_st_ALL_WORDS) return Promise.resolve(wzh_st_ALL_WORDS);
-    return wzh_wb_get('/words/study', {}).then(function (wzh_data) {
+    // 先等 MySQL 状态快照到达，保证自定义词书与后续队列使用同一份数据
+    return wzh_st_ready().then(function () {
+      return wzh_wb_get('/words/study', {});
+    }).then(function (wzh_data) {
       var wzh_api_words = Array.isArray(wzh_data) ? wzh_data : ((wzh_data && wzh_data.list) || []);
       // 合并用户自建词书里的单词，让自定义词书也能进入学习队列
       var wzh_custom = typeof wzh_win.wzh_mem_custom_words === 'function' ? wzh_win.wzh_mem_custom_words() : [];
@@ -489,7 +543,10 @@
    */
   function wzh_st_load_books() {
     if (wzh_st_ALL_BOOKS) return Promise.resolve(wzh_st_ALL_BOOKS);
-    return wzh_wb_get('/books', {}).then(function (wzh_data) {
+    // 先等 MySQL 状态快照到达，保证自定义词书来自数据库而不是空缓存
+    return wzh_st_ready().then(function () {
+      return wzh_wb_get('/books', {});
+    }).then(function (wzh_data) {
       var wzh_api_books = Array.isArray(wzh_data) ? wzh_data : [];
       // 追加本地自建词书，便于在学习计划里直接选择
       var wzh_custom = typeof wzh_win.wzh_mem_books_get === 'function' ? wzh_win.wzh_mem_books_get() : [];
@@ -672,6 +729,27 @@
   /* ---------- 学习页 ---------- */
 
   /**
+   * 功能名称：登录引导
+   * 功能简介：未登录时在学习页输出提示卡与「去登录」按钮，
+   *           redirect 使用当前页面地址，登录后可回到原页面继续学习。
+   */
+  function wzh_st_render_login(wzh_root) {
+    if (!wzh_root) return;
+    var wzh_here = typeof wzh_win.wzh_wb_current_page === 'function'
+      ? wzh_win.wzh_wb_current_page()
+      : 'index.html';
+    wzh_root.innerHTML =
+      '<section class="wzh_st_finish">' +
+      '<div class="wzh_st_finish_mark">锁</div>' +
+      '<div class="wzh_st_finish_title">请先登录</div>' +
+      '<div class="wzh_st_finish_sub">学习计划与记忆记录保存在 MySQL，登录后可跨设备同步。</div>' +
+      '<a class="wzh_btn wzh_btn_primary wzh_btn_block" href="login.html?redirect=' +
+      encodeURIComponent(wzh_here) + '" style="margin-top:18px">去登录</a>' +
+      '<a class="wzh_btn wzh_btn_ghost wzh_btn_block" href="index.html" style="margin-top:10px">回首页</a>' +
+      '</section>';
+  }
+
+  /**
    * 功能名称：学习页状态
    * 功能简介：保存当前队列、索引、是否已揭示与统计，供事件处理读写。
    */
@@ -768,6 +846,14 @@
    * 功能简介：读取计划与全部单词，构造复习+新词队列；无计划时显示计划面板。
    */
   function wzh_st_start_study() {
+    // 首次进入时等待 MySQL 快照到达，避免把「未设置计划」误判成空计划
+    if (!wzh_st_state_loaded) {
+      wzh_st_ready().then(function () {
+        wzh_st_state_loaded = true;
+        wzh_st_start_study();
+      });
+      return;
+    }
     var wzh_plan = wzh_st_plan_get();
     Promise.all([wzh_st_load_words(), wzh_st_load_books()]).then(function (wzh_res) {
       var wzh_words = wzh_res[0] || [];
@@ -1106,8 +1192,18 @@
     var wzh_records = wzh_st_records_get();
     if (wzh_snap.wzh_prev) wzh_records[wzh_snap.wzh_key] = wzh_snap.wzh_prev;
     else delete wzh_records[wzh_snap.wzh_key];
-    wzh_st_write(wzh_st_KEY_RECORDS, wzh_records);
-    wzh_st_write(wzh_st_KEY_DAYS, wzh_snap.wzh_days);
+
+    // 撤销同样要写回 MySQL：有旧记录则整行覆盖，没有则删除该行
+    if (wzh_snap.wzh_prev) {
+      wzh_st_sync('POST', '/study/record', { wordId: wzh_snap.wzh_key, record: wzh_snap.wzh_prev });
+    } else if (typeof wzh_win.wzh_wb_del === 'function' && !wzh_st_is_guest()) {
+      wzh_win.wzh_wb_del('/study/record/' + encodeURIComponent(wzh_snap.wzh_key)).catch(function (wzh_err) {
+        console.error('[wzh_study] 撤销记录失败', wzh_err);
+      });
+    }
+    var wzh_days = wzh_st_days_get();
+    wzh_days[wzh_st_today()] = wzh_snap.wzh_days[wzh_st_today()] || { new: 0, review: 0, known: 0, quizTotal: 0, quizRight: 0 };
+    wzh_st_day_flush(wzh_days[wzh_st_today()]);
 
     wzh_state.wzh_index = wzh_snap.wzh_index;
     wzh_state.wzh_done_new = wzh_snap.wzh_done_new;
@@ -1217,6 +1313,10 @@
    * 功能简介：等待公共脚本就绪后开始学习流程。
    */
   function wzh_st_init_study() {
+    if (wzh_st_is_guest()) {
+      wzh_st_render_login(wzh_st_by_id('wzh_st_root'));
+      return;
+    }
     wzh_st_start_study();
   }
 
@@ -1228,6 +1328,10 @@
    */
   function wzh_st_init_review() {
     var wzh_root = wzh_st_by_id('wzh_st_root');
+    if (wzh_st_is_guest()) {
+      wzh_st_render_login(wzh_root);
+      return;
+    }
     if (wzh_root) wzh_root.innerHTML = '<div class="wzh_inline_loading" style="padding-top:50px"><span class="wzh_spinner"></span>正在整理复习队列…</div>';
 
     Promise.all([wzh_st_load_words(), wzh_st_load_books()]).then(function (wzh_res) {
@@ -1354,6 +1458,10 @@
    */
   function wzh_st_init_test() {
     var wzh_root = wzh_st_by_id('wzh_st_root');
+    if (wzh_st_is_guest()) {
+      wzh_st_render_login(wzh_root);
+      return;
+    }
     if (wzh_root) wzh_root.innerHTML = '<div class="wzh_inline_loading" style="padding-top:50px"><span class="wzh_spinner"></span>正在出题…</div>';
 
     wzh_st_load_words().then(function (wzh_words) {
@@ -1603,6 +1711,10 @@
   function wzh_st_init_report() {
     var wzh_root = wzh_st_by_id('wzh_st_root');
     if (!wzh_root) return;
+    if (wzh_st_is_guest()) {
+      wzh_st_render_login(wzh_root);
+      return;
+    }
     wzh_root.innerHTML = '<div class="wzh_inline_loading" style="padding-top:50px"><span class="wzh_spinner"></span>正在统计学习数据…</div>';
 
     Promise.all([wzh_st_load_words(), wzh_st_load_books()]).then(function (wzh_res) {
@@ -1722,7 +1834,7 @@
    * 功能简介：读取计划与本地统计，输出今日新学进度、待复习数、连续打卡，
    *           并提供开始学习 / 开始复习按钮；无计划时引导制定计划。
    */
-  function wzh_st_render_today(wzh_id) {
+  function wzh_st_paint_today(wzh_id) {
     var wzh_el = wzh_doc.getElementById(wzh_id || 'wzh_st_today');
     if (!wzh_el) return;
     var wzh_plan = wzh_st_plan_get();
@@ -1762,6 +1874,20 @@
       '</div>';
   }
 
+  /**
+   * 功能名称：渲染首页今日任务卡
+   * 功能简介：先按当前快照渲染一次，待 MySQL 状态到达后再刷新一次，
+   *           保证首页进度、待复习数与连续打卡与数据库一致。
+   */
+  function wzh_st_render_today(wzh_id) {
+    wzh_st_paint_today(wzh_id);
+    if (wzh_win.wzh_state_ready && typeof wzh_win.wzh_state_ready.then === 'function') {
+      wzh_win.wzh_state_ready.then(function () {
+        wzh_st_paint_today(wzh_id);
+      });
+    }
+  }
+
   /* ---------- 沉浸式首页 ---------- */
 
   /**
@@ -1777,7 +1903,7 @@
    * 功能简介：计算今日剩余新词与待复习数，填充 Learn / Review 卡片与红点徽标，
    *           并显示签到按钮的日期与今日签到状态。
    */
-  function wzh_st_render_home() {
+  function wzh_st_paint_home() {
     var wzh_plan = wzh_st_plan_get();
     var wzh_stats = wzh_st_today_stats();
     var wzh_due = wzh_st_due_count();
@@ -1793,11 +1919,10 @@
       wzh_badge_el.classList.toggle('wzh_st_hidden', !wzh_due);
     }
 
-    // 头像首字母取本地登录用户昵称
+    // 头像首字母取登录用户昵称（用户信息由登录接口返回并缓存在本地）
     var wzh_avatar_el = wzh_doc.getElementById('wzh_greet_avatar');
     if (wzh_avatar_el) {
-      var wzh_user = null;
-      try { wzh_user = JSON.parse(wzh_win.localStorage.getItem('wzh_wb_user') || 'null'); } catch (wzh_err) { wzh_user = null; }
+      var wzh_user = typeof wzh_win.wzh_wb_user_get === 'function' ? wzh_win.wzh_wb_user_get() : null;
       var wzh_name = (wzh_user && (wzh_user.nickname || wzh_user.username)) || 'W';
       wzh_avatar_el.textContent = String(wzh_name).trim().charAt(0).toUpperCase() || 'W';
     }
@@ -1811,17 +1936,28 @@
   }
 
   /**
+   * 功能名称：渲染首页沉浸区
+   * 功能简介：先按当前快照渲染一次，待 MySQL 状态到达后再刷新一次，
+   *           让 Learn / Review 数量与真实学习记录一致。
+   */
+  function wzh_st_render_home() {
+    wzh_st_paint_home();
+    if (wzh_win.wzh_state_ready && typeof wzh_win.wzh_state_ready.then === 'function') {
+      wzh_win.wzh_state_ready.then(function () {
+        wzh_st_paint_home();
+      });
+    }
+  }
+
+  /**
    * 功能名称：刷新签到按钮
-   * 功能简介：读取 wzh_study_checkin，若今天已签到则显示“已签到”并降低透明度。
+   * 功能简介：读取 MySQL 快照中的打卡日期数组，若今天已签到则显示“已签到”并降低透明度。
    */
   function wzh_st_paint_checkin() {
     var wzh_btn = wzh_doc.getElementById('wzh_checkin');
     if (!wzh_btn) return;
-    var wzh_done = false;
-    try {
-      var wzh_raw = JSON.parse(wzh_win.localStorage.getItem('wzh_study_checkin') || 'null');
-      wzh_done = !!(wzh_raw && wzh_raw.date === wzh_st_today());
-    } catch (wzh_err) { wzh_done = false; }
+    var wzh_checkins = wzh_st_state().checkins || [];
+    var wzh_done = wzh_checkins.indexOf(wzh_st_today()) !== -1;
     wzh_btn.classList.toggle('wzh_checkin_done', wzh_done);
     var wzh_title = wzh_btn.querySelector('b');
     if (wzh_title) wzh_title.textContent = wzh_done ? '已签到' : '签到';
@@ -1829,22 +1965,29 @@
 
   /**
    * 功能名称：签到
-   * 功能简介：记录当天签到日期；当天重复点击只提示，不重复写入。
+   * 功能简介：把今天加入 MySQL 快照的打卡数组并 POST /checkin 写入数据库；
+   *           当天重复点击只提示，不重复写入。
    */
   function wzh_st_checkin() {
-    var wzh_key = 'wzh_study_checkin';
     var wzh_today = wzh_st_today();
-    var wzh_old = null;
-    try { wzh_old = JSON.parse(wzh_win.localStorage.getItem(wzh_key) || 'null'); } catch (wzh_err) { wzh_old = null; }
-    if (wzh_old && wzh_old.date === wzh_today) {
+    var wzh_checkins = wzh_st_state().checkins || [];
+
+    if (wzh_checkins.indexOf(wzh_today) !== -1) {
       wzh_wb_toast('今天已经签到过了', 'info');
       return;
     }
-    try {
-      wzh_win.localStorage.setItem(wzh_key, JSON.stringify({ date: wzh_today }));
-    } catch (wzh_err) {
-      console.error('[wzh_study] 签到写入失败', wzh_err);
+    if (wzh_st_is_guest()) {
+      wzh_wb_toast('请先登录后再签到', 'info');
+      if (typeof wzh_win.wzh_wb_go_login === 'function') wzh_win.wzh_wb_go_login();
+      return;
     }
+
+    wzh_checkins.push(wzh_today);
+    wzh_st_state().checkins = wzh_checkins;
+    wzh_st_sync('POST', '/checkin', { day: wzh_today }).then(function (wzh_data) {
+      if (wzh_data && Array.isArray(wzh_data.checkins)) wzh_st_state().checkins = wzh_data.checkins;
+      wzh_st_paint_checkin();
+    });
     wzh_st_paint_checkin();
     wzh_wb_toast('签到成功', 'success');
   }

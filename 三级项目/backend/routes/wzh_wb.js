@@ -10,6 +10,7 @@ const wzh_express = require('express');
 const wzh_ctrl = require('../controllers/wzh_wbController');
 const wzh_adminCtrl = require('../controllers/wzh_wbAdminController');
 const wzh_vocabCtrl = require('../controllers/wzh_vocabController');
+const { wzh_progressRouter } = require('./wzh_progress');
 const { wzh_requireAuth, wzh_requireAdmin } = require('../config/wzh_auth');
 
 /* ---------------- 前台 /api/wb ---------------- */
@@ -38,6 +39,15 @@ wzh_wbPublicRouter.post('/auth/logout', wzh_requireAuth, wzh_ctrl.wzh_logout);
 // 收藏（需登录）
 wzh_wbPublicRouter.post('/favorites/toggle', wzh_requireAuth, wzh_ctrl.wzh_favoriteToggle);
 wzh_wbPublicRouter.get('/favorites', wzh_requireAuth, wzh_ctrl.wzh_favorites);
+
+// 站内消息（需登录）：列表 + 单条已读 + 全部已读
+wzh_wbPublicRouter.get('/messages', wzh_requireAuth, wzh_ctrl.wzh_messages);
+wzh_wbPublicRouter.post('/messages/read-all', wzh_requireAuth, wzh_ctrl.wzh_readAllMessages);
+wzh_wbPublicRouter.post('/messages/:id/read', wzh_requireAuth, wzh_ctrl.wzh_readMessage);
+
+// 学习进度与词汇记忆（需登录）：state / study / checkin / wordbook / mastered / notes /
+// custom-books / history / game，鉴权在 wzh_progress 路由内部统一挂载
+wzh_wbPublicRouter.use(wzh_progressRouter);
 
 /* ---------------- 后台 /api/admin/wb ---------------- */
 var wzh_wbAdminRouter = wzh_express.Router();

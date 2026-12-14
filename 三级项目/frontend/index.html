@@ -13,7 +13,7 @@
 <title>词蓝单词 · 首页</title>
 <link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210o">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261213b">
 </head>
 <body class="wzh_body wzh_home_screen">
 
@@ -32,6 +32,17 @@
     <img src="images/icons/wzh-avatar-cat.svg" alt="">
   </a>
 
+  <!-- 签到入口：毛玻璃卡片，点击签到；已签到则进入打卡日历 -->
+  <button class="wzh_home_checkin" id="wzh_home_checkin" type="button" aria-label="今日签到">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="3"/>
+      <path d="M3.5 9.5h17M8 3.4v3.2M16 3.4v3.2"/>
+      <path d="m8.4 14.2 2.3 2.3 4.5-4.6"/>
+    </svg>
+    <b id="wzh_home_checkin_label">签到</b>
+    <span id="wzh_home_checkin_date">12/13 Sun.</span>
+  </button>
+
   <h1 class="wzh_home_word">Ferris wheel</h1>
 
   <div class="wzh_home_cards">
@@ -42,7 +53,7 @@
   <nav class="wzh_home_nav" aria-label="底部导航">
     <a href="xuetang.html" aria-label="不背学堂"><img src="images/icons/wzh-nav-learn.svg" alt=""></a>
     <a href="profile.html" aria-label="我的内容"><img src="images/icons/wzh-nav-content.svg" alt=""></a>
-    <a href="me.html" aria-label="个人中心"><img src="images/icons/wzh-nav-me.svg" alt=""></a>
+    <a href="settings.html" aria-label="设置"><img src="images/icons/wzh-nav-me.svg" alt=""></a>
   </nav>
 
   <!-- 页面入口清单（隐藏，仅满足站点入口约定） -->
@@ -130,6 +141,68 @@ window.wzh_st_load_books().then(function () {
       x: wzh_gx - 7, y: wzh_gy - 8, width: 14, height: 16, rx: 7,
       fill: '#cfe0f5', stroke: '#6f9ed6', 'stroke-width': 2, opacity: '.85'
     }));
+  }
+})();
+/**
+ * 功能名称：首页签到入口
+ * 功能简介：读取 MySQL 快照里的打卡日期，显示今天的「签到 / 已签到」状态与日期；
+ *           未签到点击直接写入签到记录，已签到点击进入打卡日历查看本月记录。
+ */
+(function () {
+  'use strict';
+
+  var wzh_btn = document.getElementById('wzh_home_checkin');
+  var wzh_label = document.getElementById('wzh_home_checkin_label');
+  var wzh_date = document.getElementById('wzh_home_checkin_date');
+  var wzh_week = ['Sun.', 'Mon.', 'Tue.', 'Wed.', 'Thu.', 'Fri.', 'Sat.'];
+  var wzh_done = false;
+  if (!wzh_btn) return;
+
+  /**
+   * 功能名称：本地日期键
+   * 功能简介：返回 YYYY-MM-DD，用于与数据库中的打卡日期比较。
+   */
+  function wzh_home_day_key() {
+    var wzh_now = new Date();
+    var wzh_m = wzh_now.getMonth() + 1;
+    var wzh_d = wzh_now.getDate();
+    return wzh_now.getFullYear() + '-' + (wzh_m < 10 ? '0' + wzh_m : wzh_m) + '-' + (wzh_d < 10 ? '0' + wzh_d : wzh_d);
+  }
+
+  /**
+   * 功能名称：渲染签到卡片
+   * 功能简介：写入日期与星期，并按快照中的打卡数组切换「签到 / 已签到」文案。
+   */
+  function wzh_home_paint_checkin(wzh_state) {
+    var wzh_now = new Date();
+    wzh_date.textContent = (wzh_now.getMonth() + 1) + '/' + wzh_now.getDate() + ' ' + wzh_week[wzh_now.getDay()];
+    var wzh_list = (wzh_state && wzh_state.checkins) || [];
+    wzh_done = wzh_list.indexOf(wzh_home_day_key()) !== -1;
+    wzh_label.textContent = wzh_done ? '已签到' : '签到';
+    wzh_btn.classList.toggle('wzh_home_checkin_done', wzh_done);
+  }
+
+  wzh_btn.addEventListener('click', function () {
+    if (wzh_done) {
+      window.location.href = 'calendar.html';
+      return;
+    }
+    if (typeof window.wzh_wb_is_login === 'function' && !window.wzh_wb_is_login()) {
+      window.wzh_wb_toast('请先登录后再签到', 'info');
+      if (typeof window.wzh_wb_go_login === 'function') window.wzh_wb_go_login();
+      return;
+    }
+    window.wzh_st_checkin();
+    wzh_done = true;
+    wzh_label.textContent = '已签到';
+    wzh_btn.classList.add('wzh_home_checkin_done');
+  });
+
+  wzh_home_paint_checkin(null);
+  if (window.wzh_state_ready && typeof window.wzh_state_ready.then === 'function') {
+    window.wzh_state_ready.then(wzh_home_paint_checkin).catch(function (wzh_err) {
+      console.error('[index] 签到状态读取失败', wzh_err);
+    });
   }
 })();
 </script>

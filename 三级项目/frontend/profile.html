@@ -151,39 +151,51 @@
     if (wzh_el) wzh_el.textContent = wzh_text;
   }
 
-  // 全部已学 = 已有学习记录的单词数
-  var wzh_records = window.wzh_st_records_get();
-  var wzh_ids = Object.keys(wzh_records);
-  wzh_fill('wzh_content_learned', wzh_ids.length + ' 词');
+  /**
+   * 功能名称：渲染我的内容数量
+   * 功能简介：从 MySQL 状态快照读取已学、单词本、笔记、句库与在学词书数量并写入页面；
+   *           状态快照到达前后各调用一次，避免首屏显示 0。
+   */
+  function wzh_paint_profile() {
+    // 全部已学 = 已有学习记录的单词数
+    var wzh_records = window.wzh_st_records_get();
+    var wzh_ids = Object.keys(wzh_records);
+    wzh_fill('wzh_content_learned', wzh_ids.length + ' 词');
 
-  // 近日已学 = 最近一条记录日期
-  if (wzh_ids.length) {
-    var wzh_last = wzh_ids.map(function (wzh_id) {
-      return String(wzh_records[wzh_id].lastAt || '');
-    }).sort().pop();
-    wzh_fill('wzh_content_recent', '最近 ' + wzh_last);
+    // 近日已学 = 最近一条记录日期
+    if (wzh_ids.length) {
+      var wzh_last = wzh_ids.map(function (wzh_id) {
+        return String(wzh_records[wzh_id].lastAt || '');
+      }).sort().pop();
+      wzh_fill('wzh_content_recent', '最近 ' + wzh_last);
+    }
+
+    // 单词本、笔记、生词本数量来自 MySQL 记忆数据
+    var wzh_books = window.wzh_mem_books_get();
+    wzh_fill('wzh_content_books', Object.keys(wzh_books).length + ' 本');
+    wzh_fill('wzh_content_notes', Object.keys(window.wzh_mem_notes_get()).length + ' 条');
+
+    // 在学词书：取学习计划里的词书总词数
+    var wzh_plan = window.wzh_st_plan_get();
+    window.wzh_st_load_books().then(function (wzh_list) {
+      var wzh_book = null;
+      (wzh_list || []).forEach(function (wzh_item) {
+        if (wzh_plan && String(wzh_item.id) === String(wzh_plan.bookId)) wzh_book = wzh_item;
+      });
+      if (!wzh_book && wzh_list && wzh_list.length) wzh_book = wzh_list[0];
+      if (wzh_book) wzh_fill('wzh_content_book_words', (Number(wzh_book.total_words) || 0) + ' 词');
+    }).catch(function (wzh_err) {
+      console.error('[我的内容] 词书读取失败', wzh_err);
+    });
+
+    // 句库数量来自 MySQL 句库数据
+    wzh_fill('wzh_content_sentences_count', window.wzh_mem_sentences_get().length + ' 句');
   }
 
-  // 单词本、笔记、生词本数量来自本地记忆模块
-  var wzh_books = window.wzh_mem_books_get();
-  wzh_fill('wzh_content_books', Object.keys(wzh_books).length + ' 本');
-  wzh_fill('wzh_content_notes', Object.keys(window.wzh_mem_notes_get()).length + ' 条');
-
-  // 在学词书：取学习计划里的词书总词数
-  var wzh_plan = window.wzh_st_plan_get();
-  window.wzh_st_load_books().then(function (wzh_list) {
-    var wzh_book = null;
-    (wzh_list || []).forEach(function (wzh_item) {
-      if (wzh_plan && String(wzh_item.id) === String(wzh_plan.bookId)) wzh_book = wzh_item;
-    });
-    if (!wzh_book && wzh_list && wzh_list.length) wzh_book = wzh_list[0];
-    if (wzh_book) wzh_fill('wzh_content_book_words', (Number(wzh_book.total_words) || 0) + ' 词');
-  }).catch(function (wzh_err) {
-    console.error('[我的内容] 词书读取失败', wzh_err);
-  });
-
-  // 句库数量来自本地句库数据
-  wzh_fill('wzh_content_sentences_count', window.wzh_mem_sentences_get().length + ' 句');
+  wzh_paint_profile();
+  if (window.wzh_state_ready && typeof window.wzh_state_ready.then === 'function') {
+    window.wzh_state_ready.then(wzh_paint_profile);
+  }
 })();
 </script>
 <script src="js/wzh_nav_back.js?v=20261210a"></script>

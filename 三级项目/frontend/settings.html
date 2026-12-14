@@ -13,7 +13,7 @@
 <title>我的学习 · 词蓝单词</title>
 <link rel="icon" href="images/icons/wb-word.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210o">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261213c">
 </head>
 <body class="wzh_body wzh_settings_screen">
 
@@ -26,25 +26,22 @@
       <button class="wzh_set_tab_on" type="button" data-wzh-tab="learn">我的学习</button>
       <button type="button" data-wzh-tab="pref">学习偏好</button>
     </div>
-    <button class="wzh_flat_bar_btn" id="wzh_set_scan" type="button" aria-label="扫一扫">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M20 8.5V6a2 2 0 0 0-2-2h-2.5M4 15.5V18a2 2 0 0 0 2 2h2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5"/><path d="M3.4 12h17.2"/></svg>
+    <button class="wzh_flat_bar_btn" id="wzh_set_gear" type="button" aria-label="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <g stroke-width="1.6">
+          <rect x="3.2" y="4.4" width="12.2" height="10.8" rx="2.2"/>
+          <path d="m5.4 12.2 2.4-2.4 1.9 1.8 2.2-2.4"/>
+        </g>
+        <g stroke-width="1.35">
+          <circle cx="17.3" cy="16.7" r="2.25"/>
+          <path d="M20.1 16.7h1.05M19.28 15.88l.74.74M17.3 14.05v1.05M15.32 15.88l-.74.74M14.5 16.7h-1.05M15.32 17.52l-.74.74M17.3 19.35v1.05M19.28 17.52l.74.74"/>
+        </g>
+      </svg>
     </button>
   </header>
 
   <!-- 面板一：我的学习 -->
   <section class="wzh_set_tab_panel wzh_set_tab_show" id="wzh_set_panel_learn">
-    <div class="wzh_set_label">设备</div>
-    <div class="wzh_set_device">
-      <span class="wzh_set_device_pic">
-        <svg viewBox="0 0 40 30" width="34" height="26" fill="none" stroke="#b3aca6" stroke-width="1.4" stroke-linecap="round"><rect x="4" y="4" width="32" height="22" rx="3"/><circle cx="14" cy="13" r="1.2"/><circle cx="26" cy="13" r="1.2"/><path d="M15 18c1.7 1.6 3.2 1.6 5 0"/><path d="M4 22h32"/></svg>
-      </span>
-      <div class="wzh_set_device_text">
-        <b>不背单词机</b>
-        <span>BDDC-Dot-One</span>
-      </div>
-      <em>›</em>
-    </div>
-
     <div class="wzh_set_label_row">
       <div class="wzh_set_label">计划</div>
       <a class="wzh_set_pill" href="list.html">换本词书</a>
@@ -82,22 +79,34 @@
       <div class="wzh_set_overview_head">概览 <em>›</em></div>
       <div class="wzh_set_stats">
         <div>
-          <div class="wzh_set_stat_name"><i style="color:#f0a13c">≡</i>今日学习&amp;复习</div>
+          <div class="wzh_set_stat_name"><i style="color:#f0a13c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V4"/><path d="M5 5h9.5l-2 3.6H5"/></svg></i>今日学习&amp;复习</div>
           <div class="wzh_set_stat_value"><span id="wzh_stat_today">0</span><small>词</small></div>
         </div>
         <div>
-          <div class="wzh_set_stat_name"><i style="color:#ef6b6b">⌁</i>累计学习</div>
+          <div class="wzh_set_stat_name"><i style="color:#ef6b6b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v15h16"/><path d="M6.5 15.5l3.7-3.7 2.8 2.8 5-5.6"/></svg></i>累计学习</div>
           <div class="wzh_set_stat_value"><span id="wzh_stat_total">0</span><small>词</small></div>
         </div>
         <div>
-          <div class="wzh_set_stat_name"><i style="color:#e8b03a">◔</i>今日时长</div>
+          <div class="wzh_set_stat_name"><i style="color:#e8b03a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6v4.6l3.2 1.9"/></svg></i>今日时长</div>
           <div class="wzh_set_stat_value"><span id="wzh_stat_today_min">0</span><small>分钟</small></div>
         </div>
         <div>
-          <div class="wzh_set_stat_name"><i style="color:#ef6b6b">◷</i>累计时长</div>
+          <div class="wzh_set_stat_name"><i style="color:#ef6b6b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6v4.6l3.2 1.9"/></svg></i>累计时长</div>
           <div class="wzh_set_stat_value"><span id="wzh_stat_total_min">0</span><small>分钟</small></div>
         </div>
       </div>
+    </div>
+
+    <!-- 签到日历：展示本周签到情况，点击进入打卡日历 -->
+    <div class="wzh_set_sign">
+      <div class="wzh_set_sign_head">
+        <span>签到日历</span>
+        <a href="calendar.html">连续签到 <b id="wzh_sign_streak">0</b> 天 ›</a>
+      </div>
+      <div class="wzh_set_sign_week">
+        <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+      </div>
+      <div class="wzh_set_sign_days" id="wzh_sign_days"></div>
     </div>
   </section>
 
@@ -204,8 +213,10 @@
   });
   if (location.hash === '#pref') wzh_switch_tab('pref');
 
-  document.getElementById('wzh_set_scan').addEventListener('click', function () {
-    window.wzh_wb_toast('扫一扫暂未开放', 'info');
+  // 右上角设置图标：切到「学习偏好」面板并回到顶部
+  document.getElementById('wzh_set_gear').addEventListener('click', function () {
+    wzh_switch_tab('pref');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   /* ---------- 我的学习 ---------- */
@@ -219,7 +230,10 @@
    * 功能简介：读取计划中的词书与单词，计算已学词数、进度条与剩余天数，
    *           同时更新统计概览。
    */
-  Promise.all([window.wzh_st_load_books(), window.wzh_st_load_words()]).then(function (wzh_res) {
+  function wzh_paint_plan(wzh_res) {
+    // 每次渲染都重新读取 MySQL 快照，避免用解析脚本那一刻的默认值
+    wzh_plan = window.wzh_st_plan_get();
+    wzh_settings = window.wzh_st_settings_get();
     var wzh_books = wzh_res[0] || [];
     var wzh_words = wzh_res[1] || [];
     var wzh_book = null;
@@ -259,9 +273,91 @@
     wzh_fill('wzh_stat_total', wzh_total_words);
     wzh_fill('wzh_stat_today_min', wzh_today_words ? Math.max(1, Math.round(wzh_today_words * 0.4)) : 0);
     wzh_fill('wzh_stat_total_min', Math.round(wzh_total_words * 3));
-  }).catch(function (wzh_err) {
-    console.error('[我的学习] 计划数据读取失败', wzh_err);
-  });
+  }
+
+  /**
+   * 功能名称：加载学习概览
+   * 功能简介：拉取词书与单词后渲染计划统计；MySQL 状态快照到达后再执行一次，
+   *           确保计划、记录与统计都来自数据库。
+   */
+  function wzh_load_plan() {
+    return Promise.all([window.wzh_st_load_books(), window.wzh_st_load_words()])
+      .then(wzh_paint_plan)
+      .catch(function (wzh_err) {
+        console.error('[我的学习] 计划数据读取失败', wzh_err);
+      });
+  }
+  wzh_load_plan();
+  if (window.wzh_state_ready && typeof window.wzh_state_ready.then === 'function') {
+    window.wzh_state_ready.then(wzh_load_plan);
+  }
+
+  /* ---------- 签到日历 ---------- */
+
+  /**
+   * 功能名称：签到日期键
+   * 功能简介：把 Date 转成本地 YYYY-MM-DD，用于和数据库打卡数组比较。
+   */
+  function wzh_sign_key(wzh_date) {
+    var wzh_m = wzh_date.getMonth() + 1;
+    var wzh_d = wzh_date.getDate();
+    return wzh_date.getFullYear() + '-' + (wzh_m < 10 ? '0' + wzh_m : wzh_m) + '-' + (wzh_d < 10 ? '0' + wzh_d : wzh_d);
+  }
+
+  /**
+   * 功能名称：连续签到天数
+   * 功能简介：从今天（今天未签到则从昨天）向前逐日检查打卡日期，
+   *           返回连续签到天数，最大统计 3660 天防止死循环。
+   */
+  function wzh_sign_streak(wzh_list) {
+    var wzh_cursor = new Date();
+    var wzh_count = 0;
+    if (wzh_list.indexOf(wzh_sign_key(wzh_cursor)) === -1) {
+      wzh_cursor.setDate(wzh_cursor.getDate() - 1);
+    }
+    while (wzh_list.indexOf(wzh_sign_key(wzh_cursor)) !== -1) {
+      wzh_count += 1;
+      wzh_cursor.setDate(wzh_cursor.getDate() - 1);
+      if (wzh_count > 3660) break;
+    }
+    return wzh_count;
+  }
+
+  /**
+   * 功能名称：渲染本周签到日历
+   * 功能简介：以周一为起点生成七天格子，已签到日期显示橙色圆底，
+   *           今天显示「今」，并刷新连续签到天数与日历入口。
+   */
+  function wzh_paint_sign(wzh_state) {
+    var wzh_box = document.getElementById('wzh_sign_days');
+    if (!wzh_box) return;
+
+    var wzh_list = (wzh_state && wzh_state.checkins) || [];
+    var wzh_now = new Date();
+    var wzh_today = wzh_sign_key(wzh_now);
+    var wzh_monday = new Date(wzh_now.getFullYear(), wzh_now.getMonth(), wzh_now.getDate() - ((wzh_now.getDay() + 6) % 7));
+    var wzh_html = '';
+
+    for (var wzh_i = 0; wzh_i < 7; wzh_i++) {
+      var wzh_day = new Date(wzh_monday.getFullYear(), wzh_monday.getMonth(), wzh_monday.getDate() + wzh_i);
+      var wzh_key = wzh_sign_key(wzh_day);
+      var wzh_is_today = wzh_key === wzh_today;
+      var wzh_cls = 'wzh_set_sign_cell' +
+        (wzh_list.indexOf(wzh_key) !== -1 ? ' wzh_set_sign_cell_on' : '') +
+        (wzh_is_today ? ' wzh_set_sign_cell_today' : '');
+      wzh_html += '<span class="' + wzh_cls + '"><i>' + (wzh_is_today ? '今' : wzh_day.getDate()) + '</i></span>';
+    }
+
+    wzh_box.innerHTML = wzh_html;
+    wzh_fill('wzh_sign_streak', wzh_sign_streak(wzh_list));
+  }
+
+  wzh_paint_sign(null);
+  if (window.wzh_state_ready && typeof window.wzh_state_ready.then === 'function') {
+    window.wzh_state_ready.then(wzh_paint_sign).catch(function (wzh_err) {
+      console.error('[我的学习] 签到数据读取失败', wzh_err);
+    });
+  }
 
   // 调整每日新词：10 → 20 → 30 循环，同时写回学习计划
   document.getElementById('wzh_plan_adjust').addEventListener('click', function () {
@@ -293,6 +389,15 @@
     document.getElementById('wzh_pref_confuse').classList.toggle('wzh_set_switch_on', wzh_prefs.confuse);
   }
   wzh_paint_prefs();
+
+  // MySQL 状态快照到达后重新读取设置与偏好，并刷新开关状态
+  if (window.wzh_state_ready && typeof window.wzh_state_ready.then === 'function') {
+    window.wzh_state_ready.then(function () {
+      wzh_settings = window.wzh_st_settings_get();
+      wzh_prefs = window.wzh_st_prefs_get();
+      wzh_paint_prefs();
+    });
+  }
 
   /**
    * 功能名称：保存设置与偏好

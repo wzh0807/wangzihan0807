@@ -313,3 +313,392 @@ SOURCE backend/wzh_vocab_schema.sql;
 升级脚本会先把 `meaning` 的空值补成空串、`difficulty` 规整到 1~5，再删除同词书重复词并建立唯一键。
 
 测试：在 `backend` 目录执行 `npm test`；MySQL 未启动或未执行升级脚本时，集成用例自动跳过，只运行校验与去重规划用例。
+
+## 2026-12-13 19:39 · 新增「学习进度与词汇记忆」14 张表
+
+说明：建表 SQL 全文见 `backend/wzh_study_schema.sql`（开头按依赖倒序 DROP，可反复执行）。
+重建顺序：`wzh_wb_schema.sql` → `wzh_wb_seed.sql` → `wzh_study_schema.sql`。
+14 张表统一 `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`；日期字段用 `DATE`，接口层统一输出 `YYYY-MM-DD`。
+
+### 表结构总览
+
+| 表名 | 用途 | 主键 | 唯一约束 | 普通索引 |
+| --- | --- | --- | --- | --- |
+| `wzh_wb_study_plan` | 学习计划（每用户一条） | `user_id` | 无 | `idx_plan_book (book_id)` |
+| `wzh_wb_study_record` | 单词记忆记录（每用户每词一条） | `id`（自增） | `uk_record_user_word (user_id, word_id)` | `idx_record_user_due (user_id, due_date)`、`idx_record_word (word_id)` |
+| `wzh_wb_study_day` | 每日学习统计 | `id`（自增） | `uk_day_user_day (user_id, day)` | `idx_day_user (user_id)` |
+| `wzh_wb_study_setting` | 学习设置（每用户一条） | `user_id` | 无 | 无 |
+| `wzh_wb_study_pref` | 学习偏好（每用户一条） | `user_id` | 无 | 无 |
+| `wzh_wb_checkin` | 打卡（每用户每天一条） | `id`（自增） | `uk_checkin_user_day (user_id, day)` | `idx_checkin_user (user_id, day)` |
+| `wzh_wb_wordbook` | 生词本 | `id`（自增） | `uk_wordbook_user_word (user_id, word_id)` | `idx_wordbook_user (user_id)` |
+| `wzh_wb_mastered` | 已掌握单词 | `id`（自增） | `uk_mastered_user_word (user_id, word_id)` | `idx_mastered_user (user_id)` |
+| `wzh_wb_note` | 单词笔记（每用户每词一条） | `id`（自增） | `uk_note_user_word (user_id, word_id)` | `idx_note_user (user_id)` |
+| `wzh_wb_custom_book` | 自定义词书 | `id`（自增） | 无 | `idx_book_user (user_id)` |
+| `wzh_wb_custom_book_word` | 自定义词书单词 | `id`（自增） | 无（允许重复加同一单词） | `idx_book_word_book (book_id)`；外键 `fk_book_word_book` 引用 `wzh_wb_custom_book(id) ON DELETE CASCADE` |
+| `wzh_wb_sentence` | 用户句库 | `id`（自增） | 无 | `idx_sentence_user (user_id, created_at)` |
+| `wzh_wb_search_history` | 搜索历史（每用户每关键词一条） | `id`（自增） | `uk_history_user_keyword (user_id, keyword)` | `idx_history_user_time (user_id, created_at)` |
+| `wzh_wb_game_best` | 单词游戏最高分（每用户一条） | `user_id` | 无 | 无 |
+
+### 各表字段
+
+#### 1. `wzh_wb_study_plan`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `user_id` | INT NOT NULL | 用户 id，主键，对应 `wzh_wb_user.id` |
+| `book_id` | VARCHAR(32) NOT NULL | 在学词书 id，对应 `wzh_wb_book.id` |
+| `new_per_day` | TINYINT UNSIGNED NOT NULL DEFAULT 20 | 每日新词上限 |
+| `review_limit` | SMALLINT UNSIGNED NOT NULL DEFAULT 60 | 每日复习上限 |
+| `updated_at` | DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | 更新时间 |
+
+#### 2. `wzh_wb_study_record`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | BIGINT UNSIGNED AUTO_INCREMENT | 主键 |
+| `user_id` | INT NOT NULL | 用户 id |
+| `word_id` | VARCHAR(32) NOT NULL | 单词 id |
+| `stage` | TINYINT UNSIGNED NOT NULL DEFAULT 0 | 记忆阶段 0~6（对应 0/1/2/4/7/15/30 天间隔） |
+| `due_date` | DATE NOT NULL | 下次复习日期 |
+| `first_date` | DATE NOT NULL | 首次学习日期 |
+| `last_date` | DATE NOT NULL | 最近学习日期 |
+| `reviews` | INT UNSIGNED NOT NULL DEFAULT 0 | 累计复习次数 |
+| `lapses` | INT UNSIGNED NOT NULL DEFAULT 0 | 累计遗忘次数 |
+| `created_at` / `updated_at` | DATETIME | 创建 / 更新时间 |
+
+#### 3. `wzh_wb_study_day`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | BIGINT UNSIGNED AUTO_INCREMENT | 主键 |
+| `user_id` | INT NOT NULL | 用户 id |
+| `day` | DATE NOT NULL | 统计日期 |
+| `new_count` | INT UNSIGNED NOT NULL DEFAULT 0 | 当日新学词数 |
+| `review_count` | INT UNSIGNED NOT NULL DEFAULT 0 | 当日复习词数 |
+| `known_count` | INT UNSIGNED NOT NULL DEFAULT 0 | 当日选择「认识」的次数 |
+| `quiz_total` | INT UNSIGNED NOT NULL DEFAULT 0 | 当日测验题数 |
+| `quiz_right` | INT UNSIGNED NOT NULL DEFAULT 0 | 当日测验答对数 |
+| `updated_at` | DATETIME | 更新时间 |
+
+#### 4. `wzh_wb_study_setting`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `user_id` | INT NOT NULL | 用户 id，主键 |
+| `accent` | ENUM('us','uk') DEFAULT 'us' | 发音口音 |
+| `rate` | DECIMAL(3,2) DEFAULT 0.90 | 朗读语速 |
+| `theme` | ENUM('paper','night') DEFAULT 'paper' | 界面主题 |
+| `remind` | TINYINT(1) DEFAULT 1 | 是否开启学习提醒 |
+| `remind_time` | CHAR(5) DEFAULT '20:00' | 提醒时间 HH:mm |
+| `new_per_day` | TINYINT UNSIGNED DEFAULT 20 | 每日新词数 |
+| `updated_at` | DATETIME | 更新时间 |
+
+#### 5. `wzh_wb_study_pref`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `user_id` | INT NOT NULL | 用户 id，主键 |
+| `auto_speak` | TINYINT(1) DEFAULT 1 | 自动发音 |
+| `spell_hint` | TINYINT(1) DEFAULT 1 | 拼写提示 |
+| `listen_type` | TINYINT(1) DEFAULT 0 | 听音选义题型 |
+| `split_mnemonic` | TINYINT(1) DEFAULT 1 | 拆分助记 |
+| `confuse` | TINYINT(1) DEFAULT 1 | 混淆项辨析 |
+| `review_limit` | SMALLINT UNSIGNED DEFAULT 20 | 每组复习词数 |
+| `updated_at` | DATETIME | 更新时间 |
+
+#### 6. `wzh_wb_checkin`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | BIGINT UNSIGNED AUTO_INCREMENT | 主键 |
+| `user_id` | INT NOT NULL | 用户 id |
+| `day` | DATE NOT NULL | 打卡日期 |
+| `created_at` | DATETIME DEFAULT CURRENT_TIMESTAMP | 打卡时间 |
+
+#### 7. `wzh_wb_wordbook`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | BIGINT UNSIGNED AUTO_INCREMENT | 主键 |
+| `user_id` | INT NOT NULL | 用户 id |
+| `word_id` | VARCHAR(32) NOT NULL | 单词 id |
+| `word` | VARCHAR(64) DEFAULT '' | 单词原文 |
+| `meaning` | VARCHAR(255) DEFAULT '' | 中文释义 |
+| `created_at` | DATETIME DEFAULT CURRENT_TIMESTAMP | 收藏时间 |
+
+#### 8. `wzh_wb_mastered`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | BIGINT UNSIGNED AUTO_INCREMENT | 主键 |
+| `user_id` | INT NOT NULL | 用户 id |
+| `word_id` | VARCHAR(32) NOT NULL | 单词 id |
+| `created_at` | DATETIME DEFAULT CURRENT_TIMESTAMP | 标记时间 |
+
+#### 9. `wzh_wb_note`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | BIGINT UNSIGNED AUTO_INCREMENT | 主键 |
+| `user_id` | INT NOT NULL | 用户 id |
+| `word_id` | VARCHAR(32) NOT NULL | 单词 id |
+| `word` | VARCHAR(64) DEFAULT '' | 单词原文 |
+| `content` | TEXT NOT NULL | 笔记正文 |
+| `created_at` / `updated_at` | DATETIME | 创建 / 更新时间 |
+
+#### 10. `wzh_wb_custom_book`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | INT UNSIGNED AUTO_INCREMENT | 主键，接口层输出为 `custom_<id>` |
+| `user_id` | INT NOT NULL | 用户 id |
+| `name` | VARCHAR(64) NOT NULL | 词书名称 |
+| `created_at` | DATETIME DEFAULT CURRENT_TIMESTAMP | 创建时间 |
+
+#### 11. `wzh_wb_custom_book_word`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | INT UNSIGNED AUTO_INCREMENT | 主键，接口层输出为 `cw_<id>` |
+| `book_id` | INT UNSIGNED NOT NULL | 自定义词书 id，外键 `fk_book_word_book` |
+| `word` | VARCHAR(64) NOT NULL | 单词 |
+| `meaning` | VARCHAR(255) DEFAULT '' | 中文释义 |
+| `created_at` | DATETIME DEFAULT CURRENT_TIMESTAMP | 创建时间 |
+
+#### 12. `wzh_wb_sentence`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | BIGINT UNSIGNED AUTO_INCREMENT | 主键 |
+| `user_id` | INT NOT NULL | 用户 id |
+| `word` | VARCHAR(64) DEFAULT '' | 所属单词 |
+| `en_sentence` | VARCHAR(255) NOT NULL | 英文例句 |
+| `cn_sentence` | VARCHAR(255) DEFAULT '' | 中文翻译 |
+| `created_at` | DATETIME DEFAULT CURRENT_TIMESTAMP | 保存时间 |
+
+#### 13. `wzh_wb_search_history`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | BIGINT UNSIGNED AUTO_INCREMENT | 主键 |
+| `user_id` | INT NOT NULL | 用户 id |
+| `keyword` | VARCHAR(64) NOT NULL | 搜索关键词 |
+| `created_at` | DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | 最近搜索时间 |
+
+#### 14. `wzh_wb_game_best`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `user_id` | INT NOT NULL | 用户 id，主键 |
+| `best_score` | INT UNSIGNED DEFAULT 0 | 历史最高分 |
+| `updated_at` | DATETIME | 更新时间 |
+
+### 测试数据 SQL（针对已有用户）
+
+说明：先把 `@uid` 指向一个真实存在的用户（下面取 id 最小的用户，也可直接写死自己的 id）。
+带唯一键的表使用 `ON DUPLICATE KEY UPDATE`，可在同一用户上重复执行；`wzh_wb_custom_book`、
+`wzh_wb_custom_book_word`、`wzh_wb_sentence` 没有唯一键，重复执行会追加演示数据。
+
+```sql
+SET NAMES utf8mb4;
+USE wzh_fullstack;
+
+-- 把 @uid 替换为真实用户 id
+SET @uid = (SELECT id FROM wzh_wb_user ORDER BY id LIMIT 1);
+
+-- 1. 学习计划
+INSERT INTO wzh_wb_study_plan (user_id, book_id, new_per_day, review_limit)
+VALUES (@uid, 'cet4', 20, 60)
+ON DUPLICATE KEY UPDATE book_id = VALUES(book_id), new_per_day = VALUES(new_per_day),
+  review_limit = VALUES(review_limit);
+
+-- 2. 记忆记录（两条：一条新学、一条已进入第 3 阶段）
+INSERT INTO wzh_wb_study_record (user_id, word_id, stage, due_date, first_date, last_date, reviews, lapses)
+VALUES
+(@uid, 'w2105', 0, '2026-12-13', '2026-12-13', '2026-12-13', 1, 0),
+(@uid, 'w2106', 2, '2026-12-16', '2026-12-10', '2026-12-13', 4, 1)
+ON DUPLICATE KEY UPDATE stage = VALUES(stage), due_date = VALUES(due_date),
+  first_date = VALUES(first_date), last_date = VALUES(last_date),
+  reviews = VALUES(reviews), lapses = VALUES(lapses);
+
+-- 3. 每日统计（两天）
+INSERT INTO wzh_wb_study_day (user_id, day, new_count, review_count, known_count, quiz_total, quiz_right)
+VALUES
+(@uid, '2026-12-12', 20, 40, 15, 10, 8),
+(@uid, '2026-12-13', 18, 35, 12, 12, 9)
+ON DUPLICATE KEY UPDATE new_count = VALUES(new_count), review_count = VALUES(review_count),
+  known_count = VALUES(known_count), quiz_total = VALUES(quiz_total), quiz_right = VALUES(quiz_right);
+
+-- 4. 学习设置
+INSERT INTO wzh_wb_study_setting (user_id, accent, rate, theme, remind, remind_time, new_per_day)
+VALUES (@uid, 'us', 0.90, 'paper', 1, '20:00', 20)
+ON DUPLICATE KEY UPDATE accent = VALUES(accent), rate = VALUES(rate), theme = VALUES(theme),
+  remind = VALUES(remind), remind_time = VALUES(remind_time), new_per_day = VALUES(new_per_day);
+
+-- 5. 学习偏好
+INSERT INTO wzh_wb_study_pref (user_id, auto_speak, spell_hint, listen_type, split_mnemonic, confuse, review_limit)
+VALUES (@uid, 1, 1, 0, 1, 1, 20)
+ON DUPLICATE KEY UPDATE auto_speak = VALUES(auto_speak), spell_hint = VALUES(spell_hint),
+  listen_type = VALUES(listen_type), split_mnemonic = VALUES(split_mnemonic),
+  confuse = VALUES(confuse), review_limit = VALUES(review_limit);
+
+-- 6. 打卡（两天）
+INSERT INTO wzh_wb_checkin (user_id, day) VALUES (@uid, '2026-12-12'), (@uid, '2026-12-13')
+ON DUPLICATE KEY UPDATE day = VALUES(day);
+
+-- 7. 生词本（两条）
+INSERT INTO wzh_wb_wordbook (user_id, word_id, word, meaning)
+VALUES
+(@uid, 'w2105', 'abandon', '放弃；抛弃'),
+(@uid, 'w2106', 'ability', '能力；才能')
+ON DUPLICATE KEY UPDATE word = VALUES(word), meaning = VALUES(meaning);
+
+-- 8. 已掌握（两条）
+INSERT INTO wzh_wb_mastered (user_id, word_id) VALUES (@uid, 'w2107'), (@uid, 'w2108')
+ON DUPLICATE KEY UPDATE word_id = VALUES(word_id);
+
+-- 9. 单词笔记
+INSERT INTO wzh_wb_note (user_id, word_id, word, content)
+VALUES (@uid, 'w2105', 'abandon', 'a-（去）+ band（束缚）→ 解除束缚 → 放弃')
+ON DUPLICATE KEY UPDATE word = VALUES(word), content = VALUES(content);
+
+-- 10. 自定义词书与其中的单词
+INSERT INTO wzh_wb_custom_book (user_id, name) VALUES (@uid, '我的易错词');
+SET @bid = LAST_INSERT_ID();
+INSERT INTO wzh_wb_custom_book_word (book_id, word, meaning) VALUES
+(@bid, 'abandon', '放弃'),
+(@bid, 'ability', '能力'),
+(@bid, 'persist', '坚持');
+
+-- 11. 句库
+INSERT INTO wzh_wb_sentence (user_id, word, en_sentence, cn_sentence) VALUES
+(@uid, 'abandon', 'He had to abandon the plan because of the storm.', '因为暴风雨，他不得不放弃这个计划。'),
+(@uid, 'persist', 'If you persist, you will succeed in the end.', '如果你坚持下去，最终会成功。');
+
+-- 12. 搜索历史（9 条，超过 8 条后由接口层自动清理最旧的一条）
+INSERT INTO wzh_wb_search_history (user_id, keyword, created_at) VALUES
+(@uid, 'abandon', DATE_SUB(NOW(), INTERVAL 8 DAY)),
+(@uid, 'ability', DATE_SUB(NOW(), INTERVAL 7 DAY)),
+(@uid, 'persist', DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(@uid, 'candidate', DATE_SUB(NOW(), INTERVAL 5 DAY)),
+(@uid, 'decline', DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(@uid, 'efficient', DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(@uid, 'fragile', DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(@uid, 'genuine', DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(@uid, 'hesitate', NOW())
+ON DUPLICATE KEY UPDATE created_at = VALUES(created_at);
+
+-- 13. 单词游戏最高分
+INSERT INTO wzh_wb_game_best (user_id, best_score) VALUES (@uid, 120)
+ON DUPLICATE KEY UPDATE best_score = GREATEST(best_score, VALUES(best_score));
+```
+
+验收查询：
+
+```sql
+SELECT 'plan' AS wzh_table, COUNT(*) AS wzh_count FROM wzh_wb_study_plan WHERE user_id = @uid
+UNION ALL SELECT 'record', COUNT(*) FROM wzh_wb_study_record WHERE user_id = @uid
+UNION ALL SELECT 'day', COUNT(*) FROM wzh_wb_study_day WHERE user_id = @uid
+UNION ALL SELECT 'setting', COUNT(*) FROM wzh_wb_study_setting WHERE user_id = @uid
+UNION ALL SELECT 'pref', COUNT(*) FROM wzh_wb_study_pref WHERE user_id = @uid
+UNION ALL SELECT 'checkin', COUNT(*) FROM wzh_wb_checkin WHERE user_id = @uid
+UNION ALL SELECT 'wordbook', COUNT(*) FROM wzh_wb_wordbook WHERE user_id = @uid
+UNION ALL SELECT 'mastered', COUNT(*) FROM wzh_wb_mastered WHERE user_id = @uid
+UNION ALL SELECT 'note', COUNT(*) FROM wzh_wb_note WHERE user_id = @uid
+UNION ALL SELECT 'custom_book', COUNT(*) FROM wzh_wb_custom_book WHERE user_id = @uid
+UNION ALL SELECT 'sentence', COUNT(*) FROM wzh_wb_sentence WHERE user_id = @uid
+UNION ALL SELECT 'history', COUNT(*) FROM wzh_wb_search_history WHERE user_id = @uid
+UNION ALL SELECT 'game_best', COUNT(*) FROM wzh_wb_game_best WHERE user_id = @uid;
+```
+
+## 2026-12-13 20:20 · LLM 知识库改为 MySQL 存储
+
+说明：原先 `/api/kb/upload` 把知识库写入 `backend/data/wzh_kb.json`，现改为两张 MySQL 表；
+建表 SQL 见 `backend/wzh_llm_schema.sql`，执行顺序放在 `wzh_wb_schema.sql` 之后即可。
+
+| 表名 | 用途 | 主键 | 唯一约束 | 普通索引 |
+| --- | --- | --- | --- | --- |
+| `wzh_llm_kb_file` | 知识库文件元信息 | `id`（VARCHAR(40)） | 无 | `idx_kb_file_created (created_at)` |
+| `wzh_llm_kb_chunk` | 知识库文本分块 | `id`（自增 BIGINT） | `uk_kb_chunk_file_index (file_id, chunk_index)` | `idx_kb_chunk_file (file_id)`；外键 `fk_kb_chunk_file` 引用 `wzh_llm_kb_file(id) ON DELETE CASCADE` |
+
+字段说明：
+
+- `wzh_llm_kb_file`：`id` 文件 id（形如 `kb_1734xxxx_ab12`）、`name` 文件名、`size` 字节数、
+  `char_count` 字符数、`chunk_count` 切块数、`created_at` 上传时间。
+- `wzh_llm_kb_chunk`：`file_id` 所属文件、`chunk_index` 块序号（从 0 开始）、`content` 分块正文。
+
+验证 SQL：
+
+```sql
+USE wzh_fullstack;
+
+SELECT id, name, size, char_count, chunk_count, created_at
+  FROM wzh_llm_kb_file ORDER BY created_at DESC;
+
+SELECT f.name, c.chunk_index, LEFT(c.content, 60) AS wzh_preview
+  FROM wzh_llm_kb_chunk c
+  JOIN wzh_llm_kb_file f ON f.id = c.file_id
+ ORDER BY f.created_at DESC, c.chunk_index ASC
+ LIMIT 10;
+```
+
+## 站内消息表（2026-12-13 追加）
+
+执行文件：`backend/wzh_message_schema.sql`（可反复执行，重建后自动为已有账号写入三条演示消息）。
+
+```sql
+USE wzh_fullstack;
+
+DROP TABLE IF EXISTS wzh_wb_message;
+
+CREATE TABLE wzh_wb_message (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id INT NOT NULL COMMENT '接收用户 id',
+  type ENUM('system','study','account') NOT NULL DEFAULT 'system' COMMENT '消息类型',
+  title VARCHAR(120) NOT NULL COMMENT '消息标题',
+  content VARCHAR(500) NOT NULL COMMENT '消息正文',
+  is_read TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否已读',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发送时间',
+  PRIMARY KEY (id),
+  KEY idx_message_user_time (user_id, created_at),
+  KEY idx_message_user_read (user_id, is_read)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='站内消息';
+
+-- 给已有账号各写三条消息：欢迎、学习提示、数据迁移说明（新注册用户由注册接口自动写入欢迎语）
+INSERT INTO wzh_wb_message (user_id, type, title, content, is_read, created_at)
+SELECT id, 'system', '欢迎使用词蓝单词',
+       '学习计划、学习记录、生词本与笔记都会自动保存到 MySQL，换设备登录也能同步。',
+       0, DATE_SUB(NOW(), INTERVAL 2 DAY)
+  FROM wzh_wb_user;
+
+INSERT INTO wzh_wb_message (user_id, type, title, content, is_read, created_at)
+SELECT id, 'study', '每日学习小贴士',
+       '先完成当日新词，再复习到期单词；连续打卡可以在日历里看到自己的学习轨迹。',
+       0, DATE_SUB(NOW(), INTERVAL 1 DAY)
+  FROM wzh_wb_user;
+
+INSERT INTO wzh_wb_message (user_id, type, title, content, is_read, created_at)
+SELECT id, 'account', '学习数据已迁移到 MySQL',
+       '本次更新后，学习计划、记忆记录、生词本、笔记、搜索历史与游戏最高分全部保存在数据库。',
+       1, DATE_SUB(NOW(), INTERVAL 3 HOUR)
+  FROM wzh_wb_user;
+```
+
+表结构说明：
+
+| 表名 | 用途 | 主键 | 索引 | 约束 |
+| --- | --- | --- | --- | --- |
+| `wzh_wb_message` | 站内消息 | `id`（自增 BIGINT） | `idx_message_user_time (user_id, created_at)`、`idx_message_user_read (user_id, is_read)` | `user_id` 非空，`type` 为 ENUM |
+
+验证 SQL：
+
+```sql
+SELECT user_id, type, title, is_read, created_at
+  FROM wzh_wb_message ORDER BY user_id, id;
+
+SELECT user_id, COUNT(*) AS unread
+  FROM wzh_wb_message WHERE is_read = 0 GROUP BY user_id;
+```
+
+
+

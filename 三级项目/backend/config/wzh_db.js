@@ -61,6 +61,15 @@ async function wzh_transaction(wzh_handler) {
 }
 
 /**
+ * 功能名称：wzh_closePool
+ * 功能简介：关闭连接池并释放其中所有空闲连接，供单元测试结束时调用，
+ *           避免残留的数据库连接让 Node 进程无法退出。
+ */
+function wzh_closePool() {
+  return wzh_pool.end();
+}
+
+/**
  * 功能名称：wzh_testConnection
  * 功能简介：用页面传入（或 .env 中）的账号密码临时建立一次连接，
  *           查询 MySQL 版本号后立即关闭连接；连接失败时把错误抛给上层。
@@ -88,6 +97,7 @@ async function wzh_testConnection(wzh_user, wzh_password) {
 module.exports = {
   wzh_query: wzh_query,
   wzh_transaction: wzh_transaction,
+  wzh_closePool: wzh_closePool,
   wzh_testConnection: wzh_testConnection,
   wzh_config: wzh_config
 };

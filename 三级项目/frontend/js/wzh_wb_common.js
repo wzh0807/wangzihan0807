@@ -12,7 +12,6 @@
   var wzh_API_BASE = '/api/wb';
   var wzh_KEY_TOKEN = 'wzh_wb_token';
   var wzh_KEY_USER = 'wzh_wb_user';
-  var wzh_KEY_HISTORY = 'wzh_wb_history';
 
   /* 底部导航配置：key 与页面脚本传入的高亮标识对应 */
   var wzh_NAV_ITEMS = [
@@ -143,16 +142,24 @@
 
   /**
    * 功能名称：清空登录状态
-   * 功能简介：同时移除 token 与 user，供退出登录使用。
+   * 功能简介：同时移除 token 与 user，并清理后台管理员登录态，
+   *           避免切换账号或退出后残留后台身份。
    */
   function wzh_wb_login_clear() {
     wzh_wb_token_clear();
     wzh_wb_user_clear();
+    try {
+      wzh_win.localStorage.removeItem('wzh_admin_token');
+      wzh_win.localStorage.removeItem('wzh_admin_user');
+    } catch (wzh_err) {
+      console.error('[wzh_wb] 清理后台登录态失败', wzh_err);
+    }
   }
 
   /* ---------- 静态托管演示模式 ---------- */
 
-  var wzh_wb_fav_demo_key = 'wzh_wb_fav_demo';
+  // 静态预览模式下的内存收藏，刷新即清空；真实环境全部走 MySQL 收藏表
+  var wzh_wb_demo_fav_ids = [];
   var wzh_wb_static_text = 'GitHub Pages 静态预览：数据为演示，完整功能请在本地运行 backend（localhost:8807）';
 
   /* 内置演示数据：4 个分类、11 本词书、168 个常用词（每本 15–18 个），字段与真实接口保持一致 */
@@ -3447,30 +3454,20 @@
   }
 
   /**
-   * 功能名称：读取收藏
-   * 功能简介：从 localStorage.wzh_wb_fav_demo 读取单词 id 数组；读取或解析失败返回空数组。
+   * 功能名称：读取演示收藏
+   * 功能简介：返回静态预览模式下的收藏 id 数组；只存在内存中，
+   *           刷新页面即清空，不写入 localStorage。
    */
   function wzh_wb_demo_fav_read() {
-    var wzh_raw = wzh_wb_storage_get(wzh_wb_fav_demo_key);
-    if (!wzh_raw) return [];
-    try {
-      var wzh_list = JSON.parse(wzh_raw);
-      if (!Array.isArray(wzh_list)) return [];
-      return wzh_list.filter(function (wzh_id) {
-        return typeof wzh_id === 'string' && wzh_id;
-      });
-    } catch (wzh_err) {
-      console.error('[wzh_wb] 演示收藏解析失败', wzh_err);
-      return [];
-    }
+    return wzh_wb_demo_fav_ids.slice();
   }
 
   /**
-   * 功能名称：写入收藏
-   * 功能简介：把单词 id 数组序列化写回 localStorage.wzh_wb_fav_demo。
+   * 功能名称：写入演示收藏
+   * 功能简介：把单词 id 数组保存到内存变量，供静态预览的收藏列表临时使用。
    */
   function wzh_wb_demo_fav_write(wzh_list) {
-    wzh_wb_storage_set(wzh_wb_fav_demo_key, JSON.stringify(wzh_list));
+    wzh_wb_demo_fav_ids = Array.isArray(wzh_list) ? wzh_list.slice() : [];
   }
 
   /**
@@ -3829,6 +3826,22 @@
     return wzh_wb_request('POST', wzh_path, wzh_body || {});
   }
 
+  /**
+   * 功能名称：PUT 请求封装
+   * 功能简介：wzh_wb_put(path, body) 返回 Promise，用于整行保存设置、计划与笔记。
+   */
+  function wzh_wb_put(wzh_path, wzh_body) {
+    return wzh_wb_request('PUT', wzh_path, wzh_body || {});
+  }
+
+  /**
+   * 功能名称：DELETE 请求封装
+   * 功能简介：wzh_wb_del(path) 返回 Promise，用于删除生词、笔记、词书与搜索历史。
+   */
+  function wzh_wb_del(wzh_path) {
+    return wzh_wb_request('DELETE', wzh_path, null);
+  }
+
   /* ---------- 登录跳转 ---------- */
 
   /**
@@ -4130,49 +4143,239 @@
     }
   }
 
-  /* ---------- 搜索历史 ---------- */
+  /* ---------- 搜索历史（MySQL 同步） ---------- */
 
   /**
    * 功能名称：读取搜索历史
-   * 功能简介：从 localStorage.wzh_wb_history 读取数组，过滤非字符串并截断到 8 条。
+   * 功能简介：从状态缓存读取当前用户的搜索关键词，最多返回 8 条；未登录时返回空数组。
    */
   function wzh_wb_history_get() {
-    var wzh_raw = wzh_wb_storage_get(wzh_KEY_HISTORY);
-    if (!wzh_raw) return [];
-    try {
-      var wzh_list = JSON.parse(wzh_raw);
-      if (!Array.isArray(wzh_list)) return [];
-      return wzh_list.filter(function (wzh_item) {
-        return typeof wzh_item === 'string' && wzh_item;
-      }).slice(0, 8);
-    } catch (wzh_err) {
-      console.error('[wzh_wb] 搜索历史解析失败', wzh_err);
-      return [];
-    }
+    var wzh_list = wzh_state_get().history;
+    return Array.isArray(wzh_list) ? wzh_list.slice(0, 8) : [];
   }
 
   /**
    * 功能名称：追加搜索历史
-   * 功能简介：去重后插入到最前面，最多保留 8 条并写回 wzh_wb_history，返回最新数组。
+   * 功能简介：去重后插入到最前面并同步写入状态缓存，同时异步保存到 MySQL
+   *           （POST /history，服务端只保留最近 8 条）；返回最新数组。
    */
   function wzh_wb_history_add(wzh_keyword) {
     var wzh_word = String(wzh_keyword || '').trim();
     if (!wzh_word) return wzh_wb_history_get();
+
     var wzh_list = wzh_wb_history_get().filter(function (wzh_item) {
       return wzh_item !== wzh_word;
     });
     wzh_list.unshift(wzh_word);
     wzh_list = wzh_list.slice(0, 8);
-    wzh_wb_storage_set(wzh_KEY_HISTORY, JSON.stringify(wzh_list));
+    wzh_state_get().history = wzh_list;
+
+    if (!wzh_wb_is_login()) return wzh_list;
+    wzh_wb_post('/history', { keyword: wzh_word }).then(function (wzh_data) {
+      if (wzh_data && Array.isArray(wzh_data.history)) wzh_state_get().history = wzh_data.history;
+    }).catch(function (wzh_err) {
+      console.error('[wzh_wb] 搜索历史写入 MySQL 失败', wzh_err);
+    });
     return wzh_list;
   }
 
   /**
    * 功能名称：清空搜索历史
-   * 功能简介：删除 localStorage 中的 wzh_wb_history。
+   * 功能简介：先清空状态缓存，再异步调用 DELETE /history 删除数据库记录。
    */
   function wzh_wb_history_clear() {
-    wzh_wb_storage_remove(wzh_KEY_HISTORY);
+    wzh_state_get().history = [];
+    if (!wzh_wb_is_login()) return;
+    wzh_wb_del('/history').catch(function (wzh_err) {
+      console.error('[wzh_wb] 搜索历史清空失败', wzh_err);
+    });
+  }
+
+  /* ---------- 学习数据状态缓存（MySQL 单一数据源） ---------- */
+
+  // 学习设置与偏好的默认值，与后端 wzh_progressModel 的默认值保持一致
+  var wzh_state_default_settings = {
+    accent: 'us', rate: 0.9, theme: 'paper', remind: true, remindTime: '20:00', newPerDay: 20
+  };
+  var wzh_state_default_prefs = {
+    autoSpeak: true, spellHint: true, listenType: false,
+    splitMnemonic: true, confuse: true, reviewLimit: 20
+  };
+
+  var wzh_state_data = null;      // 最近一次 GET /state 的快照
+  var wzh_state_loading = null;   // 加载中的 Promise，避免同一页面重复请求
+  var wzh_state_guest = false;    // 当前是否处于未登录状态
+  var wzh_state_error = '';       // 最近一次加载失败的原因
+
+  /**
+   * 功能名称：空状态
+   * 功能简介：返回一份结构与 GET /state 完全一致的空快照，
+   *           未登录、加载失败或首屏渲染前都用它兜底，避免各处判空。
+   */
+  function wzh_state_empty() {
+    return {
+      plan: null,
+      records: {},
+      days: {},
+      settings: {
+        accent: wzh_state_default_settings.accent,
+        rate: wzh_state_default_settings.rate,
+        theme: wzh_state_default_settings.theme,
+        remind: wzh_state_default_settings.remind,
+        remindTime: wzh_state_default_settings.remindTime,
+        newPerDay: wzh_state_default_settings.newPerDay
+      },
+      prefs: {
+        autoSpeak: wzh_state_default_prefs.autoSpeak,
+        spellHint: wzh_state_default_prefs.spellHint,
+        listenType: wzh_state_default_prefs.listenType,
+        splitMnemonic: wzh_state_default_prefs.splitMnemonic,
+        confuse: wzh_state_default_prefs.confuse,
+        reviewLimit: wzh_state_default_prefs.reviewLimit
+      },
+      checkins: [],
+      wordbook: {},
+      mastered: {},
+      notes: {},
+      books: [],
+      sentences: [],
+      history: [],
+      gameBest: 0
+    };
+  }
+
+  /**
+   * 功能名称：读取状态快照
+   * 功能简介：返回内存中的状态对象（首次调用时初始化为空快照）；
+   *           返回的是同一引用，调用方修改嵌套字段会直接更新缓存，
+   *           顶层集合可用 wzh_state_set 整体替换。
+   */
+  function wzh_state_get() {
+    if (!wzh_state_data) wzh_state_data = wzh_state_empty();
+    return wzh_state_data;
+  }
+
+  /**
+   * 功能名称：写入状态字段
+   * 功能简介：整体替换快照中的某个顶层字段（如 history、wordbook、gameBest）。
+   */
+  function wzh_state_set(wzh_key, wzh_value) {
+    wzh_state_get()[wzh_key] = wzh_value;
+  }
+
+  /**
+   * 功能名称：后端快照归一化
+   * 功能简介：把 GET /state 的返回与本地默认值合并，补齐缺失字段并做类型纠正，
+   *           保证页面拿到的结构与空快照一致。
+   */
+  function wzh_state_normalize(wzh_data) {
+    var wzh_base = wzh_state_empty();
+    var wzh_src = wzh_data || {};
+
+    if (wzh_src.plan && wzh_src.plan.bookId) {
+      wzh_base.plan = {
+        bookId: String(wzh_src.plan.bookId),
+        newPerDay: Number(wzh_src.plan.newPerDay) || 20,
+        reviewLimit: Number(wzh_src.plan.reviewLimit) || 60
+      };
+    }
+    if (wzh_src.records && typeof wzh_src.records === 'object') wzh_base.records = wzh_src.records;
+    if (wzh_src.days && typeof wzh_src.days === 'object') wzh_base.days = wzh_src.days;
+    if (wzh_src.checkins && Array.isArray(wzh_src.checkins)) wzh_base.checkins = wzh_src.checkins;
+    if (wzh_src.wordbook && typeof wzh_src.wordbook === 'object') wzh_base.wordbook = wzh_src.wordbook;
+    if (wzh_src.mastered && typeof wzh_src.mastered === 'object') wzh_base.mastered = wzh_src.mastered;
+    if (wzh_src.notes && typeof wzh_src.notes === 'object') wzh_base.notes = wzh_src.notes;
+    if (Array.isArray(wzh_src.books)) wzh_base.books = wzh_src.books;
+    if (Array.isArray(wzh_src.sentences)) wzh_base.sentences = wzh_src.sentences;
+    if (Array.isArray(wzh_src.history)) wzh_base.history = wzh_src.history.slice(0, 8);
+    if (wzh_src.gameBest !== undefined) wzh_base.gameBest = Number(wzh_src.gameBest) || 0;
+
+    var wzh_set = wzh_src.settings || {};
+    wzh_base.settings = {
+      accent: wzh_set.accent === 'uk' ? 'uk' : 'us',
+      rate: Number(wzh_set.rate) || wzh_state_default_settings.rate,
+      theme: wzh_set.theme === 'night' ? 'night' : 'paper',
+      remind: wzh_set.remind !== false,
+      remindTime: /^\d{2}:\d{2}$/.test(wzh_set.remindTime || '') ? wzh_set.remindTime : '20:00',
+      newPerDay: Number(wzh_set.newPerDay) || 20
+    };
+
+    var wzh_pref = wzh_src.prefs || {};
+    wzh_base.prefs = {
+      autoSpeak: wzh_pref.autoSpeak !== false,
+      spellHint: wzh_pref.spellHint !== false,
+      listenType: wzh_pref.listenType === true,
+      splitMnemonic: wzh_pref.splitMnemonic !== false,
+      confuse: wzh_pref.confuse !== false,
+      reviewLimit: Number(wzh_pref.reviewLimit) || 20
+    };
+
+    return wzh_base;
+  }
+
+  /**
+   * 功能名称：加载用户状态
+   * 功能简介：已登录时请求 GET /api/wb/state 拉取 MySQL 中的学习计划、记忆记录、
+   *           统计、设置、生词本、笔记、自定义词书等全部数据并写入内存缓存；
+   *           未登录时直接使用空快照。返回的 Promise 永不 reject，页面初始化可直接 then。
+   *           force 为 true 时强制重新请求。
+   */
+  function wzh_state_load(wzh_force) {
+    if (wzh_state_loading && !wzh_force) return wzh_state_loading;
+
+    if (!wzh_wb_is_login()) {
+      wzh_state_data = wzh_state_empty();
+      wzh_state_guest = true;
+      wzh_state_error = '';
+      wzh_state_loading = Promise.resolve(wzh_state_data);
+      return wzh_state_loading;
+    }
+
+    wzh_state_guest = false;
+    wzh_state_loading = wzh_wb_get('/state').then(function (wzh_data) {
+      wzh_state_data = wzh_state_normalize(wzh_data);
+      wzh_state_error = '';
+      // 拿到设置后立即应用主题，避免夜间模式页面闪白
+      wzh_wb_apply_theme();
+      return wzh_state_data;
+    }, function (wzh_err) {
+      wzh_state_error = (wzh_err && wzh_err.message) || '学习数据加载失败';
+      console.error('[wzh_wb] 学习数据加载失败', wzh_err);
+      // 只有鉴权失败才清理登录态；网络异常保留 token，刷新后可重试
+      if (wzh_err && wzh_err.wzh_code === 401) {
+        wzh_wb_login_clear();
+        wzh_state_guest = true;
+      }
+      wzh_state_data = wzh_state_empty();
+      wzh_wb_apply_theme();
+      return wzh_state_data;
+    });
+    return wzh_state_loading;
+  }
+
+  /**
+   * 功能名称：刷新用户状态
+   * 功能简介：强制重新拉取一次 GET /state，用于登录后或数据变更后的整体校准。
+   */
+  function wzh_state_refresh() {
+    return wzh_state_load(true);
+  }
+
+  /**
+   * 功能名称：是否未登录
+   * 功能简介：返回加载状态时是否识别为未登录（含 token 失效），
+   *           学习页据此展示登录引导而不是空白数据。
+   */
+  function wzh_state_is_guest() {
+    return wzh_state_guest;
+  }
+
+  /**
+   * 功能名称：读取最近一次加载错误
+   * 功能简介：返回错误文案，成功或未登录时为空字符串。
+   */
+  function wzh_state_last_error() {
+    return wzh_state_error;
   }
 
   /* ---------- 滚动监听与初始化 ---------- */
@@ -4201,27 +4404,25 @@
 
   /**
    * 功能名称：公共初始化
-   * 功能简介：DOM 就绪后启动页头滚动监听；页面脚本自行调用导航与数据渲染。
+   * 功能简介：DOM 就绪后启动页头滚动监听，并拉取当前用户的学习数据快照；
+   *           数据到达后重新应用主题，让夜间模式在所有页面生效。
    */
   function wzh_wb_init() {
     wzh_wb_show_static_banner();
     wzh_wb_init_scroll();
     wzh_wb_apply_theme();
+    wzh_state_load().then(wzh_wb_apply_theme);
   }
 
   /**
-   * 功能名称：应用本地主题
-   * 功能简介：读取 wzh_study_settings 的 theme 字段，为 body 切换夜间主题类，
+   * 功能名称：应用主题
+   * 功能简介：读取 MySQL 同步来的学习设置里的 theme 字段，为 body 切换夜间主题类，
    *           让未加载学习引擎的页面（词书、详情、搜索、我的等）也保持主题一致。
    */
   function wzh_wb_apply_theme() {
-    try {
-      var wzh_raw = wzh_win.localStorage.getItem('wzh_study_settings');
-      var wzh_settings = wzh_raw ? JSON.parse(wzh_raw) : null;
-      var wzh_night = !!(wzh_settings && wzh_settings.theme === 'night');
-      if (wzh_doc.body) wzh_doc.body.classList.toggle('wzh_theme_night', wzh_night);
-    } catch (wzh_err) {
-      console.error('[wzh_wb] 主题读取失败', wzh_err);
+    var wzh_settings = wzh_state_get().settings || {};
+    if (wzh_doc.body) {
+      wzh_doc.body.classList.toggle('wzh_theme_night', wzh_settings.theme === 'night');
     }
   }
 
@@ -4234,6 +4435,8 @@
   /* 暴露全局：函数保持 wzh_ 前缀，同时挂在 WZH_WB 命名空间下便于查阅 */
   wzh_win.wzh_wb_get = wzh_wb_get;
   wzh_win.wzh_wb_post = wzh_wb_post;
+  wzh_win.wzh_wb_put = wzh_wb_put;
+  wzh_win.wzh_wb_del = wzh_wb_del;
   wzh_win.wzh_wb_token_get = wzh_wb_token_get;
   wzh_win.wzh_wb_token_set = wzh_wb_token_set;
   wzh_win.wzh_wb_token_clear = wzh_wb_token_clear;
@@ -4267,9 +4470,20 @@
   wzh_win.wzh_wb_isStaticHost = wzh_wb_isStaticHost;
   wzh_win.wzh_wb_show_static_banner = wzh_wb_show_static_banner;
 
+  // 学习数据状态缓存：页面初始化与学习引擎共用同一份 MySQL 快照
+  wzh_win.wzh_state_get = wzh_state_get;
+  wzh_win.wzh_state_set = wzh_state_set;
+  wzh_win.wzh_state_load = wzh_state_load;
+  wzh_win.wzh_state_refresh = wzh_state_refresh;
+  wzh_win.wzh_state_is_guest = wzh_state_is_guest;
+  wzh_win.wzh_state_last_error = wzh_state_last_error;
+  wzh_win.wzh_state_ready = wzh_state_load();
+
   wzh_win.WZH_WB = {
     wzh_get: wzh_wb_get,
     wzh_post: wzh_wb_post,
+    wzh_put: wzh_wb_put,
+    wzh_del: wzh_wb_del,
     wzh_token_get: wzh_wb_token_get,
     wzh_token_set: wzh_wb_token_set,
     wzh_token_clear: wzh_wb_token_clear,

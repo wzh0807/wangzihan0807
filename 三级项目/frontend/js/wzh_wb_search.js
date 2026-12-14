@@ -2,8 +2,9 @@
  * 姓名：王子涵 | 学号：0807 | 时间：2026-12-02 | 大模型：DeepSeek-V4.1-Flash
  *
  * 功能名称：搜索页脚本
- * 功能简介：调用 /api/wb/words/search 分页搜索单词，保存 localStorage.wzh_wb_history，
- *           支持历史回填、难度过滤、关键词高亮、加载/空/错误三态与分页。
+ * 功能简介：调用 /api/wb/words/search 分页搜索单词，搜索历史通过
+ *           /api/wb/history 读写 MySQL，支持历史回填、难度过滤、关键词高亮、
+ *           加载/空/错误三态与分页。
  */
 (function (wzh_doc, wzh_win) {
   'use strict';
@@ -29,7 +30,7 @@
 
   /**
    * 功能名称：渲染搜索历史
-   * 功能简介：读取 localStorage.wzh_wb_history 生成可点击标签；无记录时显示提示文案。
+   * 功能简介：读取 MySQL 状态快照中的搜索历史生成可点击标签；无记录时显示提示文案。
    */
   function wzh_render_history() {
     var wzh_chips = wzh_by_id('wzh_search_history_chips');
@@ -326,6 +327,11 @@
     wzh_wb_render_nav('search');
     wzh_render_history();
     wzh_bind_events();
+
+    // MySQL 状态快照到达后重新渲染搜索历史
+    if (wzh_win.wzh_state_ready && typeof wzh_win.wzh_state_ready.then === 'function') {
+      wzh_win.wzh_state_ready.then(wzh_render_history);
+    }
 
     var wzh_kw = wzh_wb_query('kw');
     if (wzh_kw) wzh_do_search(wzh_kw);

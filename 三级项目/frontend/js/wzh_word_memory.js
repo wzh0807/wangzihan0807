@@ -1,79 +1,114 @@
 /**
- * 姓名：王子涵 | 学号：24001010807 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+ * 姓名：王子涵 | 学号：24001010807 | 时间：2026-12-13 | 大模型：DeepSeek-V4.1-Flash
  *
- * 功能名称：本地单词记忆数据
- * 功能简介：管理生词本、已掌握标记、自定义笔记与自定义词书四类本地数据，
- *           全部保存在 localStorage，供单词详情、生词本页与学习引擎共用。
+ * 功能名称：单词记忆数据（MySQL）
+ * 功能简介：管理生词本、已掌握标记、自定义笔记、句库与自定义词书五类数据。
+ *           读取统一来自 wzh_wb_common.js 维护的 /api/wb/state 内存快照，
+ *           写入先更新快照再异步提交到 MySQL，页面渲染保持同步、无需等待网络。
+ *           未登录时只展示空数据，写操作会引导去登录页。
  */
 (function (wzh_win) {
   'use strict';
 
-  var wzh_mem_K_WORDBOOK = 'wzh_study_wordbook';
-  var wzh_mem_K_MASTERED = 'wzh_study_mastered';
-  var wzh_mem_K_NOTES = 'wzh_study_notes';
-  var wzh_mem_K_BOOKS = 'wzh_study_custom_books';
-  var wzh_mem_K_SENTENCES = 'wzh_study_sentences';
-  var wzh_mem_K_SEED = 'wzh_study_demo_seed';
-
   /**
-   * 功能名称：读取本地 JSON
-   * 功能简介：解析指定键的 JSON，失败或为空时返回 fallback。
+   * 功能名称：读取状态快照
+   * 功能简介：返回公共脚本维护的 MySQL 状态缓存；公共脚本缺失时返回空对象兜底。
    */
-  function wzh_mem_read(wzh_key, wzh_fallback) {
-    try {
-      var wzh_raw = wzh_win.localStorage.getItem(wzh_key);
-      return wzh_raw ? (JSON.parse(wzh_raw) || wzh_fallback) : wzh_fallback;
-    } catch (wzh_err) {
-      console.error('[wzh_mem] 读取失败 ' + wzh_key, wzh_err);
-      return wzh_fallback;
-    }
+  function wzh_mem_state() {
+    return typeof wzh_win.wzh_state_get === 'function' ? wzh_win.wzh_state_get() : {};
   }
 
   /**
-   * 功能名称：写入本地 JSON
-   * 功能简介：序列化对象写入 localStorage，异常只记录日志不中断页面。
+   * 功能名称：是否已登录
+   * 功能简介：以本地 token 为准；未登录时写操作提示并跳转登录页，返回 false。
    */
-  function wzh_mem_write(wzh_key, wzh_value) {
-    try {
-      wzh_win.localStorage.setItem(wzh_key, JSON.stringify(wzh_value));
-    } catch (wzh_err) {
-      console.error('[wzh_mem] 写入失败 ' + wzh_key, wzh_err);
+  function wzh_mem_needLogin() {
+    if (typeof wzh_win.wzh_wb_is_login === 'function' && wzh_win.wzh_wb_is_login()) return true;
+    if (typeof wzh_win.wzh_wb_toast === 'function') wzh_win.wzh_wb_toast('请先登录后再保存学习数据', 'info');
+    if (typeof wzh_win.wzh_wb_go_login === 'function') wzh_win.wzh_wb_go_login();
+    return false;
+  }
+
+  /**
+   * 功能名称：提交写请求
+   * 功能简介：调用公共脚本的 PUT/POST/DELETE 封装把变更写入 MySQL；
+   *           失败时打印错误并提示用户，不抛出异常影响页面渲染。
+   */
+  function wzh_mem_send(wzh_method, wzh_path, wzh_body) {
+    var wzh_request = null;
+    if (wzh_method === 'PUT' && typeof wzh_win.wzh_wb_put === 'function') {
+      wzh_request = wzh_win.wzh_wb_put(wzh_path, wzh_body || {});
+    } else if (wzh_method === 'DELETE' && typeof wzh_win.wzh_wb_del === 'function') {
+      wzh_request = wzh_win.wzh_wb_del(wzh_path);
+    } else if (typeof wzh_win.wzh_wb_post === 'function') {
+      wzh_request = wzh_win.wzh_wb_post(wzh_path, wzh_body || {});
     }
+    if (!wzh_request) return Promise.resolve(null);
+    return wzh_request.catch(function (wzh_err) {
+      console.error('[wzh_mem] 写入 MySQL 失败：' + wzh_path, wzh_err);
+      if (typeof wzh_win.wzh_wb_toast === 'function') {
+        wzh_win.wzh_wb_toast('保存失败：' + (wzh_err.message || '请稍后重试'), 'error');
+      }
+      return null;
+    });
+  }
+
+  /**
+   * 功能名称：今天的日期键
+   * 功能简介：返回本地时区的 YYYY-MM-DD，用于乐观更新时补时间字段。
+   */
+  function wzh_mem_today() {
+    var wzh_now = new Date();
+    return wzh_now.getFullYear() + '-' +
+      (wzh_now.getMonth() + 1 < 10 ? '0' : '') + (wzh_now.getMonth() + 1) + '-' +
+      (wzh_now.getDate() < 10 ? '0' : '') + wzh_now.getDate();
   }
 
   /* ---------- 生词本 ---------- */
 
   /**
    * 功能名称：读取生词本
-   * 功能简介：返回 { 单词id: { word, meaning, at } }。
+   * 功能简介：返回 { 单词id: { word, meaning, at } }，数据来自 MySQL 快照。
    */
   function wzh_mem_wordbook_get() {
-    return wzh_mem_read(wzh_mem_K_WORDBOOK, {});
+    return wzh_mem_state().wordbook || {};
   }
 
   /**
    * 功能名称：加入生词本
-   * 功能简介：按单词 id 记录单词、释义与加入时间；已存在时不重复写入。
+   * 功能简介：先写入内存快照让界面立即刷新，再 POST /wordbook 持久化到 MySQL；
+   *           已存在的单词只更新单词原文与释义。
    */
   function wzh_mem_wordbook_add(wzh_word) {
     if (!wzh_word || !wzh_word.id) return;
+    if (!wzh_mem_needLogin()) return;
+
     var wzh_map = wzh_mem_wordbook_get();
     wzh_map[String(wzh_word.id)] = {
       word: wzh_word.word || '',
       meaning: wzh_word.meaning_short || wzh_word.meaning || '',
-      at: new Date().toISOString().slice(0, 10)
+      at: wzh_mem_today()
     };
-    wzh_mem_write(wzh_mem_K_WORDBOOK, wzh_map);
+    wzh_mem_send('POST', '/wordbook', {
+      wordId: String(wzh_word.id),
+      word: wzh_word.word || '',
+      meaning: wzh_word.meaning_short || wzh_word.meaning || ''
+    }).then(function (wzh_data) {
+      if (wzh_data && wzh_data.wordbook) wzh_win.wzh_state_set('wordbook', wzh_data.wordbook);
+    });
   }
 
   /**
    * 功能名称：移出生词本
-   * 功能简介：按单词 id 删除记录。
+   * 功能简介：先从内存快照删除，再 DELETE /wordbook/:wordId 同步到 MySQL。
    */
   function wzh_mem_wordbook_remove(wzh_id) {
+    if (!wzh_mem_needLogin()) return;
     var wzh_map = wzh_mem_wordbook_get();
     delete wzh_map[String(wzh_id)];
-    wzh_mem_write(wzh_mem_K_WORDBOOK, wzh_map);
+    wzh_mem_send('DELETE', '/wordbook/' + encodeURIComponent(String(wzh_id))).then(function (wzh_data) {
+      if (wzh_data && wzh_data.wordbook) wzh_win.wzh_state_set('wordbook', wzh_data.wordbook);
+    });
   }
 
   /**
@@ -88,28 +123,30 @@
 
   /**
    * 功能名称：读取已掌握单词
-   * 功能简介：返回 { 单词id: 时间戳 }。
+   * 功能简介：返回 { 单词id: 日期字符串 }，数据来自 MySQL 快照。
    */
   function wzh_mem_mastered_get() {
-    return wzh_mem_read(wzh_mem_K_MASTERED, {});
+    return wzh_mem_state().mastered || {};
   }
 
   /**
    * 功能名称：切换已掌握标记
-   * 功能简介：已掌握则取消，未掌握则标记；返回切换后是否为已掌握。
-   *           标记后学习与复习队列会跳过该单词。
+   * 功能简介：已掌握则取消，未掌握则标记；先改内存快照并返回切换结果，
+   *           再 POST /mastered/toggle 写入 MySQL。标记后学习与复习队列会跳过该单词。
    */
   function wzh_mem_mastered_toggle(wzh_id) {
-    var wzh_map = wzh_mem_mastered_get();
     var wzh_key = String(wzh_id);
-    if (wzh_map[wzh_key]) {
-      delete wzh_map[wzh_key];
-      wzh_mem_write(wzh_mem_K_MASTERED, wzh_map);
-      return false;
-    }
-    wzh_map[wzh_key] = Date.now();
-    wzh_mem_write(wzh_mem_K_MASTERED, wzh_map);
-    return true;
+    var wzh_map = wzh_mem_mastered_get();
+    var wzh_on = !wzh_map[wzh_key];
+
+    if (!wzh_mem_needLogin()) return !wzh_on;
+    if (wzh_on) wzh_map[wzh_key] = wzh_mem_today();
+    else delete wzh_map[wzh_key];
+
+    wzh_mem_send('POST', '/mastered/toggle', { wordId: wzh_key, on: wzh_on }).then(function (wzh_data) {
+      if (wzh_data && wzh_data.mastered) wzh_win.wzh_state_set('mastered', wzh_data.mastered);
+    });
+    return wzh_on;
   }
 
   /**
@@ -124,30 +161,36 @@
 
   /**
    * 功能名称：读取全部笔记
-   * 功能简介：返回 { 单词id: { word, text, at } }。
+   * 功能简介：返回 { 单词id: { word, text, at } }，数据来自 MySQL 快照。
    */
   function wzh_mem_notes_get() {
-    return wzh_mem_read(wzh_mem_K_NOTES, {});
+    return wzh_mem_state().notes || {};
   }
 
   /**
    * 功能名称：保存单词笔记
-   * 功能简介：文本为空时删除该条笔记，否则保存单词、内容与日期。
+   * 功能简介：先更新内存快照（文本为空时删除该条），再 PUT /notes 写入 MySQL；
+   *           服务端同样把空文本视为删除。
    */
   function wzh_mem_notes_save(wzh_id, wzh_word, wzh_text) {
+    if (!wzh_mem_needLogin()) return;
     var wzh_map = wzh_mem_notes_get();
     var wzh_key = String(wzh_id);
     var wzh_clean = String(wzh_text || '').trim();
+
     if (!wzh_clean) {
       delete wzh_map[wzh_key];
     } else {
-      wzh_map[wzh_key] = {
-        word: wzh_word || '',
-        text: wzh_clean,
-        at: new Date().toISOString().slice(0, 10)
-      };
+      wzh_map[wzh_key] = { word: wzh_word || '', text: wzh_clean, at: wzh_mem_today() };
     }
-    wzh_mem_write(wzh_mem_K_NOTES, wzh_map);
+
+    wzh_mem_send('PUT', '/notes', {
+      wordId: wzh_key,
+      word: wzh_word || '',
+      text: wzh_clean
+    }).then(function (wzh_data) {
+      if (wzh_data && wzh_data.notes) wzh_win.wzh_state_set('notes', wzh_data.notes);
+    });
   }
 
   /**
@@ -163,10 +206,10 @@
 
   /**
    * 功能名称：读取句库
-   * 功能简介：返回 [{ word, en, cn, at }]，没有数据时返回空数组。
+   * 功能简介：返回 [{ word, en, cn, at }]，数据来自 MySQL 快照，没有数据时返回空数组。
    */
   function wzh_mem_sentences_get() {
-    var wzh_list = wzh_mem_read(wzh_mem_K_SENTENCES, []);
+    var wzh_list = wzh_mem_state().sentences;
     return Array.isArray(wzh_list) ? wzh_list : [];
   }
 
@@ -174,82 +217,114 @@
 
   /**
    * 功能名称：读取自定义词书
-   * 功能简介：返回 [{ id, name, createdAt, words: [{ id, word, meaning }] }]。
+   * 功能简介：返回 [{ id, name, createdAt, words: [{ id, word, meaning }] }]，
+   *           id 由后端输出为 custom_<自增id> 与 cw_<自增id>。
    */
   function wzh_mem_books_get() {
-    var wzh_list = wzh_mem_read(wzh_mem_K_BOOKS, []);
+    var wzh_list = wzh_mem_state().books;
     return Array.isArray(wzh_list) ? wzh_list : [];
   }
 
   /**
    * 功能名称：创建自定义词书
-   * 功能简介：用时间戳生成 id，名称去空格；创建成功后返回新词书对象。
+   * 功能简介：名称去空格后先乐观插入一条临时词书让界面立即显示，
+   *           再 POST /custom-books 写入 MySQL；成功后用服务端词书替换临时项，
+   *           失败则移除临时项。返回请求 Promise，便于调用方刷新。
    */
   function wzh_mem_book_create(wzh_name) {
-    var wzh_list = wzh_mem_books_get();
-    var wzh_book = {
-      id: 'custom_' + Date.now(),
-      name: String(wzh_name || '').trim() || '我的词书',
-      createdAt: new Date().toISOString().slice(0, 10),
-      words: []
-    };
-    wzh_list.push(wzh_book);
-    wzh_mem_write(wzh_mem_K_BOOKS, wzh_list);
-    return wzh_book;
+    var wzh_nameText = String(wzh_name || '').trim();
+    if (!wzh_nameText) return Promise.resolve(null);
+    if (!wzh_mem_needLogin()) return Promise.resolve(null);
+
+    var wzh_tempId = 'custom_pending_' + Date.now();
+    var wzh_books = wzh_mem_books_get();
+    wzh_books.push({ id: wzh_tempId, name: wzh_nameText, createdAt: wzh_mem_today(), words: [] });
+
+    return wzh_mem_send('POST', '/custom-books', { name: wzh_nameText }).then(function (wzh_data) {
+      var wzh_list = wzh_mem_books_get().filter(function (wzh_book) {
+        return String(wzh_book.id) !== wzh_tempId;
+      });
+      if (wzh_data && wzh_data.book) wzh_list.push(wzh_data.book);
+      wzh_win.wzh_state_set('books', wzh_list);
+      return wzh_data && wzh_data.book ? wzh_data.book : null;
+    });
   }
 
   /**
    * 功能名称：删除自定义词书
-   * 功能简介：按词书 id 删除整本词书。
+   * 功能简介：先从快照移除，再 DELETE /custom-books/:id；词书内单词由数据库外键级联删除。
    */
   function wzh_mem_book_remove(wzh_id) {
-    var wzh_list = wzh_mem_books_get().filter(function (wzh_book) {
+    if (!wzh_mem_needLogin()) return;
+    var wzh_books = wzh_mem_books_get().filter(function (wzh_book) {
       return String(wzh_book.id) !== String(wzh_id);
     });
-    wzh_mem_write(wzh_mem_K_BOOKS, wzh_list);
+    wzh_win.wzh_state_set('books', wzh_books);
+
+    wzh_mem_send('DELETE', '/custom-books/' + encodeURIComponent(String(wzh_id))).then(function (wzh_data) {
+      if (wzh_data && Array.isArray(wzh_data.books)) wzh_win.wzh_state_set('books', wzh_data.books);
+    });
   }
 
   /**
    * 功能名称：向自定义词书添加单词
-   * 功能简介：按词书 id 追加 { id, word, meaning }，单词与释义都为空时忽略。
+   * 功能简介：单词为空时返回 false；否则先乐观追加一条临时记录，再 POST
+   *           /custom-books/:id/words，成功后用服务端返回的词书覆盖快照。
    */
   function wzh_mem_book_add_word(wzh_book_id, wzh_word, wzh_meaning) {
-    var wzh_list = wzh_mem_books_get();
     var wzh_word_text = String(wzh_word || '').trim();
     var wzh_meaning_text = String(wzh_meaning || '').trim();
     if (!wzh_word_text) return false;
-    var wzh_ok = false;
-    wzh_list.forEach(function (wzh_book) {
+    if (!wzh_mem_needLogin()) return false;
+
+    var wzh_books = wzh_mem_books_get();
+    wzh_books.forEach(function (wzh_book) {
       if (String(wzh_book.id) !== String(wzh_book_id)) return;
-      wzh_book.words.push({
-        id: 'cw_' + Date.now() + '_' + wzh_book.words.length,
-        word: wzh_word_text,
-        meaning: wzh_meaning_text
-      });
-      wzh_ok = true;
+      wzh_book.words = wzh_book.words || [];
+      wzh_book.words.push({ id: 'pending_' + Date.now(), word: wzh_word_text, meaning: wzh_meaning_text });
     });
-    if (wzh_ok) wzh_mem_write(wzh_mem_K_BOOKS, wzh_list);
-    return wzh_ok;
+
+    wzh_mem_send('POST', '/custom-books/' + encodeURIComponent(String(wzh_book_id)) + '/words', {
+      word: wzh_word_text,
+      meaning: wzh_meaning_text
+    }).then(function (wzh_data) {
+      if (!wzh_data || !wzh_data.book) return;
+      var wzh_list = wzh_mem_books_get().map(function (wzh_book) {
+        return String(wzh_book.id) === String(wzh_data.book.id) ? wzh_data.book : wzh_book;
+      });
+      wzh_win.wzh_state_set('books', wzh_list);
+    });
+    return true;
   }
 
   /**
    * 功能名称：从自定义词书移除单词
-   * 功能简介：按词书 id 与单词 id 删除该词。
+   * 功能简介：先按词书 id 与单词 id 更新内存快照，再
+   *           DELETE /custom-books/:id/words/:wordId 同步到 MySQL。
    */
   function wzh_mem_book_remove_word(wzh_book_id, wzh_word_id) {
-    var wzh_list = wzh_mem_books_get();
-    wzh_list.forEach(function (wzh_book) {
+    if (!wzh_mem_needLogin()) return;
+    var wzh_books = wzh_mem_books_get();
+    wzh_books.forEach(function (wzh_book) {
       if (String(wzh_book.id) !== String(wzh_book_id)) return;
-      wzh_book.words = wzh_book.words.filter(function (wzh_item) {
+      wzh_book.words = (wzh_book.words || []).filter(function (wzh_item) {
         return String(wzh_item.id) !== String(wzh_word_id);
       });
     });
-    wzh_mem_write(wzh_mem_K_BOOKS, wzh_list);
+
+    wzh_mem_send('DELETE', '/custom-books/' + encodeURIComponent(String(wzh_book_id)) +
+      '/words/' + encodeURIComponent(String(wzh_word_id))).then(function (wzh_data) {
+      if (!wzh_data || !wzh_data.book) return;
+      var wzh_list = wzh_mem_books_get().map(function (wzh_book) {
+        return String(wzh_book.id) === String(wzh_data.book.id) ? wzh_data.book : wzh_book;
+      });
+      wzh_win.wzh_state_set('books', wzh_list);
+    });
   }
 
   /**
    * 功能名称：把自定义词书转换为学习引擎的单词结构
-   * 功能简介：补齐 book_id、meaning_short 等字段，让自定义词书也能进入学习卡片。
+   * 功能简介：补齐 book_id、meaning_short 等字段，让 MySQL 中的自定义词书也能进入学习卡片。
    */
   function wzh_mem_custom_words() {
     var wzh_result = [];
@@ -274,94 +349,6 @@
     });
     return wzh_result;
   }
-
-  /**
-   * 功能名称：写入演示记忆数据
-   * 功能简介：首次打开且生词本、单词本、笔记、句库均为空时写入一组演示数据，
-   *           避免「我的内容」出现 0；只执行一次，之后增删不受影响。
-   */
-  function wzh_mem_seed_demo() {
-    if (wzh_mem_read(wzh_mem_K_SEED, false)) return;
-
-    /**
-     * 功能名称：偏移日期
-     * 功能简介：返回今天往前 n 天的 YYYY-MM-DD，用于演示笔记与句子的分组。
-     */
-    function wzh_mem_day(wzh_offset) {
-      var wzh_date = new Date();
-      wzh_date.setDate(wzh_date.getDate() - wzh_offset);
-      return wzh_date.getFullYear() + '-' +
-        (wzh_date.getMonth() + 1 < 10 ? '0' : '') + (wzh_date.getMonth() + 1) + '-' +
-        (wzh_date.getDate() < 10 ? '0' : '') + wzh_date.getDate();
-    }
-
-    var wzh_today = wzh_mem_day(0);
-
-    // 生词本：6 个演示单词
-    if (!Object.keys(wzh_mem_wordbook_get()).length) {
-      wzh_mem_write(wzh_mem_K_WORDBOOK, {
-        'backup-1': { word: 'unify', meaning: '统一', at: wzh_today },
-        'backup-2': { word: 'bargain', meaning: '便宜货', at: wzh_today },
-        'backup-3': { word: 'universal', meaning: '普遍的', at: wzh_today },
-        'backup-5': { word: 'barrier', meaning: '障碍', at: wzh_mem_day(1) },
-        'backup-12': { word: 'abandon', meaning: '放弃', at: wzh_mem_day(2) },
-        'backup-19': { word: 'adapt', meaning: '适应', at: wzh_mem_day(2) }
-      });
-    }
-
-    // 自建单词本：1 本，内置 8 个单词
-    if (!wzh_mem_books_get().length) {
-      wzh_mem_write(wzh_mem_K_BOOKS, [{
-        id: 'custom_demo_1',
-        name: '四级高频词',
-        createdAt: wzh_today,
-        words: [
-          { id: 'backup-1', word: 'unify', meaning: '统一' },
-          { id: 'backup-2', word: 'bargain', meaning: '便宜货' },
-          { id: 'backup-3', word: 'universal', meaning: '普遍的' },
-          { id: 'backup-4', word: 'universe', meaning: '宇宙' },
-          { id: 'backup-5', word: 'barrier', meaning: '障碍' },
-          { id: 'backup-6', word: 'domestic', meaning: '国内的' },
-          { id: 'backup-7', word: 'event', meaning: '事件' },
-          { id: 'backup-8', word: 'margin', meaning: '边缘' }
-        ]
-      }]);
-    }
-
-    // 笔记：3 条，分三天展示
-    if (!Object.keys(wzh_mem_notes_get()).length) {
-      wzh_mem_write(wzh_mem_K_NOTES, {
-        'backup-2': {
-          word: 'bargain',
-          text: 'n. 便宜货；协议；讨价还价\n例：This coat is a real bargain. 这件外套真是便宜货。',
-          at: wzh_today
-        },
-        'backup-1': {
-          word: 'unify',
-          text: 'v. 统一；使成一体\n词根：uni（一）+ -fy（使…）→ 使成为一体',
-          at: wzh_mem_day(1)
-        },
-        'backup-5': {
-          word: 'barrier',
-          text: 'n. 障碍；屏障\n搭配：language barrier 语言障碍',
-          at: wzh_mem_day(2)
-        }
-      });
-    }
-
-    // 句库：3 条例句
-    if (!wzh_mem_sentences_get().length) {
-      wzh_mem_write(wzh_mem_K_SENTENCES, [
-        { word: 'bargain', en: 'This coat is a real bargain.', cn: '这件外套真是便宜货。', at: wzh_today },
-        { word: 'unify', en: 'The new leader promised to unify the party.', cn: '新领袖承诺统一全党。', at: wzh_mem_day(1) },
-        { word: 'barrier', en: 'Language can be a barrier to communication.', cn: '语言可能成为沟通障碍。', at: wzh_mem_day(2) }
-      ]);
-    }
-
-    wzh_mem_write(wzh_mem_K_SEED, true);
-  }
-
-  wzh_mem_seed_demo();
 
   wzh_win.wzh_mem_wordbook_get = wzh_mem_wordbook_get;
   wzh_win.wzh_mem_wordbook_add = wzh_mem_wordbook_add;

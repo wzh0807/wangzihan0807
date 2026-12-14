@@ -3,15 +3,15 @@
  *
  * 功能名称：单词闪电战游戏逻辑
  * 功能简介：读取单词接口数据，在 60 秒内随机出题（中文释义四选一），
- *           统计得分、连击与正确率，最高分写入 localStorage，支持键盘作答。
+ *           统计得分、连击与正确率，最高分通过 /api/wb/game/best 写入 MySQL，
+ *           支持键盘作答。
  */
 (function (wzh_win, wzh_doc) {
   'use strict';
 
-  // 单局时长（毫秒）、答错扣时（毫秒）与最高分存储键
+  // 单局时长（毫秒）与答错扣时（毫秒）
   var wzh_GAME_MS = 60000;
   var wzh_PENALTY_MS = 3000;
-  var wzh_BEST_KEY = 'wzh_wb_blitz_best';
 
   // 游戏运行状态
   var wzh_state = {
@@ -54,28 +54,30 @@
 
   /**
    * 功能名称：wzh_best_get
-   * 功能简介：从 localStorage 读取历史最高分；隐私模式等异常时返回 0。
+   * 功能简介：从 MySQL 状态快照读取历史最高分；未登录或未加载时返回 0。
    */
   function wzh_best_get() {
-    try {
-      return Number(wzh_win.localStorage.getItem(wzh_BEST_KEY)) || 0;
-    } catch (wzh_err) {
-      return 0;
-    }
+    return Number(wzh_win.wzh_state_get().gameBest) || 0;
   }
 
   /**
    * 功能名称：wzh_best_save
-   * 功能简介：分数超过历史最高时写入 localStorage，并返回当前最高分。
+   * 功能简介：分数超过历史最高时更新内存快照，并 POST /game/best 写入 MySQL
+   *           （服务端只增不减），返回当前最高分。
    */
   function wzh_best_save(wzh_score) {
     var wzh_best = wzh_best_get();
     if (wzh_score > wzh_best) {
       wzh_best = wzh_score;
-      try {
-        wzh_win.localStorage.setItem(wzh_BEST_KEY, String(wzh_best));
-      } catch (wzh_err) {
-        console.warn('[wzh_wb_game] 最高分保存失败', wzh_err);
+      wzh_win.wzh_state_set('gameBest', wzh_best);
+      if (typeof wzh_win.wzh_wb_is_login === 'function' && wzh_win.wzh_wb_is_login()) {
+        wzh_win.wzh_wb_post('/game/best', { score: wzh_best }).then(function (wzh_data) {
+          if (wzh_data && typeof wzh_data.best !== 'undefined') {
+            wzh_win.wzh_state_set('gameBest', Number(wzh_data.best) || 0);
+          }
+        }).catch(function (wzh_err) {
+          console.error('[wzh_wb_game] 最高分写入 MySQL 失败', wzh_err);
+        });
       }
     }
     return wzh_best;
@@ -331,6 +333,12 @@
     wzh_load_words().then(function (wzh_words) {
       wzh_state.wzh_words = wzh_words;
     });
+    // MySQL 状态快照到达后刷新一次最高分，避免首屏显示 0
+    if (wzh_win.wzh_state_ready && typeof wzh_win.wzh_state_ready.then === 'function') {
+      wzh_win.wzh_state_ready.then(function () {
+        wzh_by_id('wzh_game_best_intro').textContent = String(wzh_best_get());
+      });
+    }
   }
 
   if (wzh_doc.readyState === 'loading') {

@@ -465,12 +465,29 @@ function wzh_updateUser(wzh_id, wzh_data) {
 
 /**
  * 功能名称：wzh_deleteUser
- * 功能简介：删除用户，并级联清理其 token 与收藏记录。
+ * 功能简介：删除用户，并级联清理其 token、收藏，以及学习进度与词汇记忆相关的全部数据
+ *           （计划/记录/每日统计/设置/偏好/打卡/生词本/已掌握/笔记/自定义词书/
+ *           搜索历史/游戏最高分/句库）；自定义词书的单词由外键级联删除。
  */
 async function wzh_deleteUser(wzh_id) {
   var wzh_uid = Number(wzh_id);
   await wzh_query('DELETE FROM wzh_wb_token WHERE user_id = ?', [wzh_uid]);
   await wzh_query('DELETE FROM wzh_wb_favorite WHERE user_id = ?', [wzh_uid]);
+  await wzh_query('DELETE FROM wzh_wb_study_plan WHERE user_id = ?', [wzh_uid]);
+  await wzh_query('DELETE FROM wzh_wb_study_record WHERE user_id = ?', [wzh_uid]);
+  await wzh_query('DELETE FROM wzh_wb_study_day WHERE user_id = ?', [wzh_uid]);
+  await wzh_query('DELETE FROM wzh_wb_study_setting WHERE user_id = ?', [wzh_uid]);
+  await wzh_query('DELETE FROM wzh_wb_study_pref WHERE user_id = ?', [wzh_uid]);
+  await wzh_query('DELETE FROM wzh_wb_checkin WHERE user_id = ?', [wzh_uid]);
+  await wzh_query('DELETE FROM wzh_wb_wordbook WHERE user_id = ?', [wzh_uid]);
+  await wzh_query('DELETE FROM wzh_wb_mastered WHERE user_id = ?', [wzh_uid]);
+  await wzh_query('DELETE FROM wzh_wb_note WHERE user_id = ?', [wzh_uid]);
+  // 自定义词书删除后，其单词行由外键 fk_book_word_book 的 ON DELETE CASCADE 自动清理
+  await wzh_query('DELETE FROM wzh_wb_custom_book WHERE user_id = ?', [wzh_uid]);
+  await wzh_query('DELETE FROM wzh_wb_search_history WHERE user_id = ?', [wzh_uid]);
+  await wzh_query('DELETE FROM wzh_wb_game_best WHERE user_id = ?', [wzh_uid]);
+  await wzh_query('DELETE FROM wzh_wb_sentence WHERE user_id = ?', [wzh_uid]);
+  await wzh_query('DELETE FROM wzh_wb_message WHERE user_id = ?', [wzh_uid]);
   return wzh_query('DELETE FROM wzh_wb_user WHERE id = ?', [wzh_uid]);
 }
 
@@ -611,6 +628,90 @@ function wzh_favoriteLast7Days() {
   return wzh_query(wzh_sql);
 }
 
+/* ------------------------------ 站内消息 ------------------------------ */
+
+/**
+ * 功能名称：wzh_listMessages
+ * 功能简介：查询某用户最近的消息，按时间倒序返回数组，最多 limit 条（默认 50）；
+ *           同时把 is_read 转成布尔值并把时间格式化为 YYYY-MM-DD HH:mm。
+ */
+async function wzh_listMessages(wzh_userId, wzh_limit) {
+  var wzh_rows = await wzh_query([
+    'SELECT id, type, title, content, is_read,',
+    "       DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') AS time",
+    '  FROM wzh_wb_message',
+    ' WHERE user_id = ?',
+    ' ORDER BY created_at DESC, id DESC',
+    ' LIMIT ?'
+  ].join(' '), [Number(wzh_userId), Number(wzh_limit) || 50]);
+
+  return wzh_rows.map(function (wzh_row) {
+    return {
+      id: Number(wzh_row.id),
+      type: wzh_row.type,
+      title: wzh_row.title,
+      content: wzh_row.content,
+      isRead: !!Number(wzh_row.is_read),
+      time: wzh_row.time
+    };
+  });
+}
+
+/**
+ * 功能名称：wzh_countUnread
+ * 功能简介：统计某用户的未读消息数量，供个人中心角标显示。
+ */
+async function wzh_countUnread(wzh_userId) {
+  var wzh_rows = await wzh_query(
+    'SELECT COUNT(*) AS total FROM wzh_wb_message WHERE user_id = ? AND is_read = 0',
+    [Number(wzh_userId)]
+  );
+  return Number(wzh_rows[0].total) || 0;
+}
+
+/**
+ * 功能名称：wzh_markMessageRead
+ * 功能简介：把某用户的一条消息标记为已读，返回受影响行数；
+ *           只允许操作自己的消息，避免越权改他人消息。
+ */
+async function wzh_markMessageRead(wzh_userId, wzh_id) {
+  var wzh_result = await wzh_query(
+    'UPDATE wzh_wb_message SET is_read = 1 WHERE id = ? AND user_id = ?',
+    [Number(wzh_id), Number(wzh_userId)]
+  );
+  return wzh_result.affectedRows || 0;
+}
+
+/**
+ * 功能名称：wzh_markAllMessagesRead
+ * 功能简介：把某用户的全部未读消息标记为已读，返回受影响行数。
+ */
+async function wzh_markAllMessagesRead(wzh_userId) {
+  var wzh_result = await wzh_query(
+    'UPDATE wzh_wb_message SET is_read = 1 WHERE user_id = ? AND is_read = 0',
+    [Number(wzh_userId)]
+  );
+  return wzh_result.affectedRows || 0;
+}
+
+/**
+ * 功能名称：wzh_addMessage
+ * 功能简介：为指定用户插入一条消息，返回新消息 id；注册欢迎语等系统消息使用。
+ */
+async function wzh_addMessage(wzh_userId, wzh_data) {
+  var wzh_body = wzh_data || {};
+  var wzh_result = await wzh_query(
+    'INSERT INTO wzh_wb_message (user_id, type, title, content) VALUES (?, ?, ?, ?)',
+    [
+      Number(wzh_userId),
+      ['system', 'study', 'account'].indexOf(wzh_body.type) !== -1 ? wzh_body.type : 'system',
+      String(wzh_body.title || '系统消息').slice(0, 120),
+      String(wzh_body.content || '').slice(0, 500)
+    ]
+  );
+  return wzh_result.insertId;
+}
+
 module.exports = {
   // 分类
   wzh_listCategories: wzh_listCategories,
@@ -647,6 +748,12 @@ module.exports = {
   wzh_addFavorite: wzh_addFavorite,
   wzh_removeFavorite: wzh_removeFavorite,
   wzh_listFavorites: wzh_listFavorites,
+  // 站内消息
+  wzh_listMessages: wzh_listMessages,
+  wzh_countUnread: wzh_countUnread,
+  wzh_markMessageRead: wzh_markMessageRead,
+  wzh_markAllMessagesRead: wzh_markAllMessagesRead,
+  wzh_addMessage: wzh_addMessage,
   // 统计
   wzh_statsTotals: wzh_statsTotals,
   wzh_favoriteLast7Days: wzh_favoriteLast7Days

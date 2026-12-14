@@ -6,12 +6,9 @@
  *           图像识别、语音识别；Key 一律从 backend/.env 读取，绝不返回给前端。
  */
 
-const wzh_fs = require('fs');
-const wzh_path = require('path');
+const { wzh_query, wzh_transaction } = require('../config/wzh_db');
 
-// 知识库持久化文件：后端重启后已上传的文件仍然存在
-const wzh_KB_DIR = wzh_path.join(__dirname, '..', 'data');
-const wzh_KB_FILE = wzh_path.join(wzh_KB_DIR, 'wzh_kb.json');
+// 知识库参数：单文件上限、切块字数
 const wzh_KB_MAX_CONTENT = 200 * 1024; // 单个文本文件最大 200KB
 const wzh_KB_CHUNK = 400;              // 每个知识块大约 400 字
 
@@ -167,31 +164,17 @@ async function wzh_chat(wzh_req, wzh_res) {
 }
 
 /**
- * 功能名称：wzh_loadKb
- * 功能简介：读取 data/wzh_kb.json 里的知识库数据；文件不存在或格式损坏时返回空结构。
+ * 功能名称：wzh_kb_file_list
+ * 功能简介：从 MySQL 查询知识库文件元信息（文件名、大小、字符数、块数与上传时间），
+ *           按上传时间倒序返回，供列表接口与上传回执复用。
  */
-function wzh_loadKb() {
-  try {
-    var wzh_raw = wzh_fs.readFileSync(wzh_KB_FILE, 'utf8');
-    var wzh_json = JSON.parse(wzh_raw);
-    if (wzh_json && Array.isArray(wzh_json.files)) {
-      return wzh_json;
-    }
-  } catch (wzh_err) {
-    // 首次运行没有文件，属于正常情况
-  }
-  return { files: [] };
-}
-
-/**
- * 功能名称：wzh_saveKb
- * 功能简介：把知识库数据写回 data/wzh_kb.json，目录不存在时自动创建。副作用：写磁盘。
- */
-function wzh_saveKb(wzh_data) {
-  if (!wzh_fs.existsSync(wzh_KB_DIR)) {
-    wzh_fs.mkdirSync(wzh_KB_DIR, { recursive: true });
-  }
-  wzh_fs.writeFileSync(wzh_KB_FILE, JSON.stringify(wzh_data, null, 2), 'utf8');
+async function wzh_kb_file_list() {
+  return wzh_query([
+    'SELECT id, name, size, char_count AS chars, chunk_count AS chunkCount,',
+    "       DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS time",
+    '  FROM wzh_llm_kb_file',
+    ' ORDER BY created_at DESC, id DESC'
+  ].join(' '));
 }
 
 /**
@@ -236,10 +219,10 @@ function wzh_splitChunks(wzh_text) {
 
 /**
  * 功能名称：wzh_kbUpload
- * 功能简介：接收前端读出的文本 { name, content }，切块后追加到知识库并落盘；
- *           返回文件名、块数与总字数，前端据此提示上传成功。
+ * 功能简介：接收前端读出的文本 { name, content }，切块后在同一个事务里写入
+ *           MySQL 的文件表与分块表；返回文件名、块数、总字数与上传时间。
  */
-function wzh_kbUpload(wzh_req, wzh_res) {
+async function wzh_kbUpload(wzh_req, wzh_res) {
   var wzh_body = wzh_req.body || {};
   var wzh_name = String(wzh_body.name || '').trim().slice(0, 120);
   var wzh_content = typeof wzh_body.content === 'string' ? wzh_body.content : '';
@@ -259,30 +242,34 @@ function wzh_kbUpload(wzh_req, wzh_res) {
     return wzh_res.json({ code: -1, msg: '没有解析出可用内容', data: null });
   }
 
-  var wzh_data = wzh_loadKb();
-  var wzh_item = {
-    id: 'kb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    name: wzh_name,
-    size: Buffer.byteLength(wzh_content, 'utf8'),
-    chars: wzh_content.length,
-    chunkCount: wzh_chunks.length,
-    chunks: wzh_chunks,
-    time: new Date().toLocaleString('zh-CN')
-  };
-  wzh_data.files.push(wzh_item);
-  wzh_saveKb(wzh_data);
+  var wzh_id = 'kb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  try {
+    // 文件与全部切块放在同一事务里，任何一块失败都整体回滚，避免半本书入库
+    await wzh_transaction(async function (wzh_conn) {
+      await wzh_conn.query(
+        'INSERT INTO wzh_llm_kb_file (id, name, size, char_count, chunk_count) VALUES (?, ?, ?, ?, ?)',
+        [wzh_id, wzh_name, Buffer.byteLength(wzh_content, 'utf8'), wzh_content.length, wzh_chunks.length]
+      );
+      for (var wzh_i = 0; wzh_i < wzh_chunks.length; wzh_i += 1) {
+        await wzh_conn.query(
+          'INSERT INTO wzh_llm_kb_chunk (file_id, chunk_index, content) VALUES (?, ?, ?)',
+          [wzh_id, wzh_i, wzh_chunks[wzh_i]]
+        );
+      }
+    });
+  } catch (wzh_err) {
+    return wzh_res.json({ code: -1, msg: '知识库保存失败：' + wzh_err.message, data: null });
+  }
+
+  var wzh_rows = await wzh_query(
+    "SELECT id, name, size, char_count AS chars, chunk_count AS chunkCount, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS time FROM wzh_llm_kb_file WHERE id = ?",
+    [wzh_id]
+  );
 
   wzh_res.json({
     code: 0,
     msg: '知识库上传成功：' + wzh_name + '，切分为 ' + wzh_chunks.length + ' 块',
-    data: {
-      id: wzh_item.id,
-      name: wzh_item.name,
-      size: wzh_item.size,
-      chars: wzh_item.chars,
-      chunkCount: wzh_item.chunkCount,
-      time: wzh_item.time
-    }
+    data: wzh_rows[0] || null
   });
 }
 
@@ -290,19 +277,13 @@ function wzh_kbUpload(wzh_req, wzh_res) {
  * 功能名称：wzh_kbList
  * 功能简介：返回知识库里全部文件的元信息（不含正文与分块），供前端列表展示。
  */
-function wzh_kbList(wzh_req, wzh_res) {
-  var wzh_data = wzh_loadKb();
-  var wzh_list = wzh_data.files.map(function (wzh_f) {
-    return {
-      id: wzh_f.id,
-      name: wzh_f.name,
-      size: wzh_f.size,
-      chars: wzh_f.chars,
-      chunkCount: wzh_f.chunkCount,
-      time: wzh_f.time
-    };
-  });
-  wzh_res.json({ code: 0, msg: '知识库共 ' + wzh_list.length + ' 个文件', data: wzh_list });
+async function wzh_kbList(wzh_req, wzh_res) {
+  try {
+    var wzh_list = await wzh_kb_file_list();
+    wzh_res.json({ code: 0, msg: '知识库共 ' + wzh_list.length + ' 个文件', data: wzh_list });
+  } catch (wzh_err) {
+    wzh_res.json({ code: -1, msg: '知识库读取失败：' + wzh_err.message, data: null });
+  }
 }
 
 /**
@@ -339,29 +320,32 @@ function wzh_extractTerms(wzh_question) {
 
 /**
  * 功能名称：wzh_retrieve
- * 功能简介：对全部知识块做关键词打分（命中次数 × 词长），取分数最高的前 3 块；
- *           全部为 0 分时退回前 3 块，保证模型至少拿到一些资料。返回 { chunks, matched }。
+ * 功能简介：从 MySQL 读取全部知识块，对每块做关键词打分（命中次数 × 词长），
+ *           取分数最高的前 3 块；全部为 0 分时退回前 3 块。
+ *           返回 Promise<{ chunks, matched }>。
  */
-function wzh_retrieve(wzh_question) {
-  var wzh_data = wzh_loadKb();
+async function wzh_retrieve(wzh_question) {
+  var wzh_rows = await wzh_query([
+    'SELECT f.name AS file, c.content AS text',
+    '  FROM wzh_llm_kb_chunk c',
+    '  JOIN wzh_llm_kb_file f ON f.id = c.file_id',
+    ' ORDER BY f.created_at ASC, f.id ASC, c.chunk_index ASC'
+  ].join(' '));
   var wzh_terms = wzh_extractTerms(wzh_question);
   var wzh_scored = [];
-  var wzh_index = 0;
 
-  wzh_data.files.forEach(function (wzh_f) {
-    wzh_f.chunks.forEach(function (wzh_c) {
-      var wzh_low = wzh_c.toLowerCase();
-      var wzh_score = 0;
-      for (var t = 0; t < wzh_terms.length; t++) {
-        var wzh_term = wzh_terms[t];
-        var wzh_pos = wzh_low.indexOf(wzh_term);
-        while (wzh_pos !== -1) {
-          wzh_score += wzh_term.length;
-          wzh_pos = wzh_low.indexOf(wzh_term, wzh_pos + wzh_term.length);
-        }
+  wzh_rows.forEach(function (wzh_row, wzh_index) {
+    var wzh_low = String(wzh_row.text || '').toLowerCase();
+    var wzh_score = 0;
+    for (var t = 0; t < wzh_terms.length; t++) {
+      var wzh_term = wzh_terms[t];
+      var wzh_pos = wzh_low.indexOf(wzh_term);
+      while (wzh_pos !== -1) {
+        wzh_score += wzh_term.length;
+        wzh_pos = wzh_low.indexOf(wzh_term, wzh_pos + wzh_term.length);
       }
-      wzh_scored.push({ score: wzh_score, file: wzh_f.name, text: wzh_c, order: wzh_index++ });
-    });
+    }
+    wzh_scored.push({ score: wzh_score, file: wzh_row.file, text: wzh_row.text, order: wzh_index });
   });
 
   wzh_scored.sort(function (a, b) { return b.score - a.score || a.order - b.order; });
@@ -395,7 +379,12 @@ async function wzh_kbChat(wzh_req, wzh_res) {
     return wzh_res.json({ code: -1, msg: '请先输入问题', data: null });
   }
 
-  var wzh_kb = wzh_retrieve(wzh_question);
+  var wzh_kb = null;
+  try {
+    wzh_kb = await wzh_retrieve(wzh_question);
+  } catch (wzh_err) {
+    return wzh_res.json({ code: -1, msg: '知识库检索失败：' + wzh_err.message, data: null });
+  }
   if (!wzh_kb.matched.length) {
     return wzh_res.json({ code: -1, msg: '知识库还是空的，请先上传 txt / md 文件', data: null });
   }

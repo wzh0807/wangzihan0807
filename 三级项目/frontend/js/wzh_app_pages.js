@@ -3,7 +3,8 @@
  *
  * 功能名称：词书与记忆页面脚本
  * 功能简介：为词书详情、单词本、今天、全部已学四个页面提供渲染与交互，
- *           并驱动「我的内容」里的笔记滑层；数据取自接口与 localStorage。
+ *           并驱动「我的内容」里的笔记滑层；用户数据来自 MySQL 状态快照
+ *           （wzh_state_get），单词内容来自 /api/wb 接口。
  */
 (function (wzh_win, wzh_doc) {
   'use strict';
@@ -306,16 +307,23 @@
       }).join('');
     }
 
+    // 先渲染一次，等 MySQL 状态快照到达后再渲染一次，避免首屏显示 0
     wzh_paint();
+    if (wzh_win.wzh_state_ready && typeof wzh_win.wzh_state_ready.then === 'function') {
+      wzh_win.wzh_state_ready.then(wzh_paint);
+    }
 
     var wzh_create = wzh_doc.getElementById('wzh_wb_create');
     if (wzh_create) {
       wzh_create.addEventListener('click', function () {
         var wzh_name = wzh_win.prompt('给新单词本起个名字', '我的单词本');
         if (wzh_name === null) return;
-        wzh_win.wzh_mem_book_create(wzh_name);
+        var wzh_request = wzh_win.wzh_mem_book_create(wzh_name);
         wzh_paint();
-        wzh_win.wzh_wb_toast('单词本已创建', 'success');
+        if (wzh_request && typeof wzh_request.then === 'function') wzh_request.then(wzh_paint);
+        if (typeof wzh_win.wzh_wb_is_login === 'function' && wzh_win.wzh_wb_is_login()) {
+          wzh_win.wzh_wb_toast('单词本已创建', 'success');
+        }
       });
     }
   }

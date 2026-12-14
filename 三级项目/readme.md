@@ -31,7 +31,7 @@
 │   ├── calendar.html         打卡日历（按月查看学习记录）
 │   ├── settings.html         设置（发音口音/语速、夜间主题、提醒、清除记录）
 │   ├── wordbook.html         生词本与笔记（自建词书、已掌握、单词笔记）
-│   ├── admin-login.html      后台登录
+│   ├── admin-login.html      后台登录旧地址（自动跳转统一登录页）
 │   ├── admin.html            后台仪表盘 + 三实体管理
 │   ├── fullstack.html        前期全栈演示首页（保留）
 │   ├── css/wangzihan.css     前台基础样式
@@ -41,17 +41,19 @@
 │   ├── js/wzh_wb_*.js        前台脚本
 │   ├── js/wzh_study.js       学习引擎（计划、记录、复习调度、测验、报告）
 │   ├── js/wzh_calendar.js    打卡日历渲染
-│   ├── js/wzh_word_memory.js 本地生词本 / 已掌握 / 笔记 / 自定义词书
-│   ├── js/wzh_wordbook_page.js 生词本页渲染与交互
+│   ├── js/wzh_word_memory.js 生词本 / 已掌握 / 笔记 / 自定义词书（读写 MySQL）
 │   ├── js/wzh_admin.js       后台脚本
 │   └── images/               本地图片与 SVG 图标
 └── backend/                  Express + MySQL
     ├── app.js                入口（8807）
     ├── config/               数据库连接、鉴权
-    ├── models/               SQL 访问
+    ├── models/               SQL 访问（wzh_progressModel 覆盖学习进度与词汇记忆）
     ├── controllers/          接口逻辑
     ├── routes/               路由
-    ├── wzh_wb_schema.sql     建表脚本
+    ├── wzh_wb_schema.sql     基础建表脚本
+    ├── wzh_vocab_schema.sql  词汇字段升级脚本
+    ├── wzh_study_schema.sql  学习进度与词汇记忆 14 张表
+    ├── wzh_llm_schema.sql    LLM 知识库文件与分块表
     ├── wzh_wb_seed.sql       种子数据
     ├── wzh_wb_seed_extra.sql 第一次扩充（104 词）
     └── wzh_wb_seed_more.sql  第二次扩充（272 词，每本 40 词）
@@ -61,12 +63,13 @@
 
 1. 启动 MySQL（phpstudy 面板启动 MySQL 5.7，端口 3306，账号 root/root）。
 2. 导入数据库（三选一）：
-   - 命令行：`mysql -uroot -proot < backend/wzh_wb_schema.sql`，再依次执行 `mysql -uroot -proot < backend/wzh_wb_seed.sql`、`mysql -uroot -proot < backend/wzh_wb_seed_extra.sql`、`mysql -uroot -proot < backend/wzh_wb_seed_more.sql`
-   - 或 phpMyAdmin / Navicat 依次运行四个 sql 文件（目标库 `wzh_fullstack`）：`wzh_wb_schema.sql` → `wzh_wb_seed.sql` → `wzh_wb_seed_extra.sql` → `wzh_wb_seed_more.sql`
+   - 命令行：`mysql -uroot -proot < backend/wzh_wb_schema.sql`，再依次执行 `backend/wzh_vocab_schema.sql`、`backend/wzh_study_schema.sql`、`backend/wzh_llm_schema.sql`、`backend/wzh_wb_seed.sql`、`backend/wzh_wb_seed_extra.sql`、`backend/wzh_wb_seed_more.sql`
+   - 或 phpMyAdmin / Navicat 依次运行这些 sql 文件（目标库 `wzh_fullstack`），顺序同上：建表 → 词汇升级 → 学习数据表 → 知识库表 → 种子数据
    - 还可在 `backend` 目录执行 `node tools/wzh_gen_more_words.js`，重新调用大模型生成扩充词库（会同步覆盖 `wzh_wb_seed_extra.sql`）
 3. 安装依赖（首次）：`cd backend` 后 `npm install`（已装可跳过）。
 4. 启动后端：`cd backend` → `node app.js`，或双击项目根目录 `start.bat`。
-5. 打开 http://localhost:8807 访问前台；http://localhost:8807/admin-login.html 进入后台。
+5. 打开 http://localhost:8807 访问前台；统一登录页 http://localhost:8807/login.html
+   （管理员账号登录后自动进入后台管理界面，旧地址 /admin-login.html 会自动跳转到这里）。
 
 演示账号：
 

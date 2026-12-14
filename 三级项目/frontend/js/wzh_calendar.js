@@ -112,11 +112,18 @@
 
   /**
    * 功能名称：日历页初始化
-   * 功能简介：重置到当前月并渲染日历。
+   * 功能简介：重置到当前月并渲染日历；MySQL 状态快照到达后再渲染一次，
+   *           保证打卡日期与累计学词来自数据库。
    */
   function wzh_cal_init() {
     wzh_cal_offset = 0;
     wzh_cal_render();
+    if (wzh_win.wzh_state_ready && typeof wzh_win.wzh_state_ready.then === 'function') {
+      wzh_win.wzh_state_ready.then(function () {
+        wzh_cal_offset = 0;
+        wzh_cal_render();
+      });
+    }
   }
 
   wzh_win.wzh_st_init_calendar = wzh_cal_init;

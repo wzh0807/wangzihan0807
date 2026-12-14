@@ -225,6 +225,37 @@ body.wzh_home_screen {
 }
 .wzh_home_nav img { width: 25px; height: 25px; opacity: .82; }
 
+/* 首页签到入口：毛玻璃卡片，位置避开左上头像与中间大单词 */
+.wzh_home_checkin {
+  position: absolute;
+  left: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + 70px);
+  z-index: 4;
+  transform: translateX(-50%);
+  width: 118px;
+  padding: 14px 12px 12px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, .55);
+  background: rgba(255, 255, 255, .40);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 22px rgba(90, 70, 90, .10);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #2a2428;
+  transition: transform .18s var(--wzh_ease);
+}
+.wzh_home_checkin:active { transform: translateX(-50%) scale(.97); }
+.wzh_home_checkin svg { width: 24px; height: 24px; }
+.wzh_home_checkin b { font-size: 16px; font-weight: 600; letter-spacing: .5px; }
+.wzh_home_checkin span { font-size: 11px; color: #6d6670; letter-spacing: .3px; }
+.wzh_home_checkin_done b { color: #e2702a; }
+@media (max-height: 700px) {
+  .wzh_home_checkin { top: calc(env(safe-area-inset-top, 0px) + 58px); width: 108px; padding: 11px 10px 10px; }
+}
+
 /* ---------- 2. 我的内容 ---------- */
 body.wzh_content_screen { background: #f4f3f6; }
 .wzh_content {
@@ -406,6 +437,21 @@ body.wzh_me_screen {
   color: #2a2428;
   letter-spacing: .4px;
 }
+.wzh_me_role {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin: 8px auto 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #fdf0e4;
+  color: #e2702a;
+  font-size: 12px;
+  text-decoration: none;
+}
+.wzh_me_role[hidden],
+.wzh_me_menu_row[hidden] { display: none; }
 .wzh_me_member {
   display: flex;
   align-items: center;
@@ -782,34 +828,6 @@ body.wzh_settings_screen { background: #f4f3f6; }
   font-size: 11.5px;
 }
 
-/* 我的学习：设备 */
-.wzh_set_device {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 14px;
-  padding: 14px;
-  background: #fff;
-  border-radius: 14px;
-}
-.wzh_set_device_pic {
-  width: 76px;
-  height: 56px;
-  border-radius: 8px;
-  background: linear-gradient(160deg, #f4f2f0, #e6e2de);
-  border: 1px solid #efece9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  color: #b3aca6;
-  flex: 0 0 76px;
-}
-.wzh_set_device_text { flex: 1; }
-.wzh_set_device_text b { font-size: 14.5px; font-weight: 500; color: #2a2428; display: block; }
-.wzh_set_device_text span { font-size: 11.5px; color: #a8a29c; letter-spacing: .3px; }
-.wzh_set_device em { font-style: normal; color: #c9c3bd; font-size: 17px; }
-
 /* 我的学习：计划 */
 .wzh_set_plan {
   margin: 0 14px;
@@ -953,7 +971,8 @@ body.wzh_settings_screen { background: #f4f3f6; }
   font-size: 11.5px;
   color: #a8a29c;
 }
-.wzh_set_stat_name i { font-style: normal; font-size: 12px; }
+.wzh_set_stat_name i { font-style: normal; font-size: 12px; display: inline-flex; }
+.wzh_set_stat_name i svg { width: 13px; height: 13px; }
 .wzh_set_stat_value {
   margin-top: 6px;
   font-size: 22px;
@@ -969,6 +988,57 @@ body.wzh_settings_screen { background: #f4f3f6; }
 
 .wzh_set_tab_panel { display: none; }
 .wzh_set_tab_panel.wzh_set_tab_show { display: block; }
+
+/* 我的学习：签到日历 */
+.wzh_set_sign {
+  margin: 12px 14px 0;
+  background: #fff;
+  border-radius: 16px;
+  padding: 15px 16px 14px;
+}
+.wzh_set_sign_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: #2a2428;
+}
+.wzh_set_sign_head a {
+  font-size: 11.5px;
+  color: #a8a29c;
+  text-decoration: none;
+}
+.wzh_set_sign_head a b { font-weight: 500; color: #6f6963; }
+.wzh_set_sign_week,
+.wzh_set_sign_days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+.wzh_set_sign_week {
+  margin-top: 16px;
+  font-size: 10px;
+  color: #b3aca6;
+  letter-spacing: .4px;
+}
+.wzh_set_sign_week span:last-child { color: #e2702a; }
+.wzh_set_sign_days {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #3a3430;
+}
+.wzh_set_sign_cell i {
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+.wzh_set_sign_cell_on i { background: #ef7a3c; color: #fff; }
+.wzh_set_sign_cell_today i { color: #e2702a; }
+.wzh_set_sign_cell_on.wzh_set_sign_cell_today i { color: #fff; }
 
 /* ---------- 6. 学习卡片页 ---------- */
 body.wzh_study_screen {

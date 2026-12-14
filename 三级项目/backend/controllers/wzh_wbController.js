@@ -347,6 +347,17 @@ async function wzh_register(wzh_req, wzh_res) {
     var wzh_token = wzh_generateToken();
     await wzh_model.wzh_insertToken(wzh_userId, wzh_token, wzh_tokenExpiry());
 
+    // 新用户自动收到一条欢迎消息；消息写入失败不影响注册结果
+    try {
+      await wzh_model.wzh_addMessage(wzh_userId, {
+        type: 'system',
+        title: '欢迎使用词蓝单词',
+        content: '学习计划、学习记录、生词本与笔记都会自动保存到 MySQL，换设备登录也能同步。'
+      });
+    } catch (wzh_msgErr) {
+      console.error('[wzh_wb] 欢迎消息写入失败', wzh_msgErr);
+    }
+
     wzh_res.json({
       code: 0,
       msg: '注册成功',
@@ -460,6 +471,58 @@ async function wzh_favorites(wzh_req, wzh_res) {
   }
 }
 
+/**
+ * 功能名称：wzh_messages
+ * 功能简介：GET /api/wb/messages，返回当前用户最近 50 条站内消息与未读数量，
+ *           供个人中心角标和消息列表页使用。
+ */
+async function wzh_messages(wzh_req, wzh_res) {
+  try {
+    var wzh_uid = wzh_req.wzh_user.id;
+    var wzh_list = await wzh_model.wzh_listMessages(wzh_uid, 50);
+    var wzh_unread = await wzh_model.wzh_countUnread(wzh_uid);
+    wzh_res.json({ code: 0, msg: 'ok', data: { list: wzh_list, unread: wzh_unread } });
+  } catch (wzh_err) {
+    wzh_res.json({ code: -1, msg: '消息获取失败：' + wzh_err.message, data: null });
+  }
+}
+
+/**
+ * 功能名称：wzh_readMessage
+ * 功能简介：POST /api/wb/messages/:id/read，把当前用户的一条消息标记为已读，
+ *           返回最新未读数量。
+ */
+async function wzh_readMessage(wzh_req, wzh_res) {
+  var wzh_id = Number(wzh_req.params.id);
+  if (!wzh_id || wzh_id < 1) {
+    return wzh_res.json({ code: -1, msg: '消息 id 不合法', data: null });
+  }
+
+  try {
+    var wzh_uid = wzh_req.wzh_user.id;
+    await wzh_model.wzh_markMessageRead(wzh_uid, wzh_id);
+    var wzh_unread = await wzh_model.wzh_countUnread(wzh_uid);
+    wzh_res.json({ code: 0, msg: '已标记为已读', data: { unread: wzh_unread } });
+  } catch (wzh_err) {
+    wzh_res.json({ code: -1, msg: '标记已读失败：' + wzh_err.message, data: null });
+  }
+}
+
+/**
+ * 功能名称：wzh_readAllMessages
+ * 功能简介：POST /api/wb/messages/read-all，把当前用户全部未读消息标记为已读，
+ *           返回本次更新的条数与最新未读数（固定为 0）。
+ */
+async function wzh_readAllMessages(wzh_req, wzh_res) {
+  try {
+    var wzh_uid = wzh_req.wzh_user.id;
+    var wzh_updated = await wzh_model.wzh_markAllMessagesRead(wzh_uid);
+    wzh_res.json({ code: 0, msg: '全部消息已读', data: { updated: wzh_updated, unread: 0 } });
+  } catch (wzh_err) {
+    wzh_res.json({ code: -1, msg: '全部已读失败：' + wzh_err.message, data: null });
+  }
+}
+
 module.exports = {
   wzh_categories: wzh_categories,
   wzh_books: wzh_books,
@@ -474,5 +537,8 @@ module.exports = {
   wzh_me: wzh_me,
   wzh_logout: wzh_logout,
   wzh_favoriteToggle: wzh_favoriteToggle,
-  wzh_favorites: wzh_favorites
+  wzh_favorites: wzh_favorites,
+  wzh_messages: wzh_messages,
+  wzh_readMessage: wzh_readMessage,
+  wzh_readAllMessages: wzh_readAllMessages
 };

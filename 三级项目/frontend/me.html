@@ -13,7 +13,7 @@
 <title>个人中心 · 词蓝单词</title>
 <link rel="icon" href="images/icons/wb-user.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/wangzihan.css">
-<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261210o">
+<link rel="stylesheet" href="css/wzh_app_ui.css?v=20261213d">
 </head>
 <body class="wzh_body wzh_me_screen">
 
@@ -24,7 +24,7 @@
     </a>
     <button class="wzh_me_mail" id="wzh_me_mail" type="button" aria-label="消息">
       <img src="images/icons/wzh-mail.svg" alt="">
-      <b class="wzh_me_mail_badge">9</b>
+      <b class="wzh_me_mail_badge" id="wzh_me_mail_badge" hidden>0</b>
     </button>
   </header>
 
@@ -32,6 +32,7 @@
     <img src="images/icons/wzh-avatar-cat.svg" alt="头像">
   </div>
   <div class="wzh_me_name" id="wzh_me_name">…</div>
+  <a class="wzh_me_role" id="wzh_me_role" href="admin.html" hidden>管理员 · 进入后台管理 ›</a>
   <button class="wzh_me_member" id="wzh_me_member" type="button">
     <svg viewBox="0 0 24 24" fill="none" stroke="#8b8489" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 19 6v5.6c0 4-3 7.1-7 8.9-4-1.8-7-4.9-7-8.9V6l7-2.5Z"/></svg>
     未开通大会员 ›
@@ -55,6 +56,13 @@
   </div>
 
   <div class="wzh_me_menu">
+    <a class="wzh_me_menu_row" id="wzh_me_admin_entry" href="admin.html" hidden>
+      <span class="wzh_me_menu_icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e2702a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4 19 6v5.5c0 4-3 7.2-7 9-4-1.8-7-5-7-9V6l7-2.6Z"/><path d="m9 12 2.1 2.1L15.2 10"/></svg>
+      </span>
+      <span>后台管理</span>
+      <em>›</em>
+    </a>
     <a class="wzh_me_menu_row" href="index.html">
       <span class="wzh_me_menu_icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="#4fbfa8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.8 3.4-3.5 3.4h-1.7a2 2 0 0 0-1.4 3.4c.6.6.3 2.2-2.4 2.2Z"/><circle cx="7.6" cy="12" r="1.1"/><circle cx="10.4" cy="8.2" r="1.1"/><circle cx="15" cy="8.6" r="1.1"/></svg>
@@ -96,6 +104,14 @@
     wzh_name_el.textContent = wzh_show || '349995019';
   }
 
+  // 管理员显示专属标识与后台入口，普通账号保持默认界面
+  if (wzh_user && wzh_user.role === 'admin') {
+    var wzh_role_el = document.getElementById('wzh_me_role');
+    var wzh_admin_entry = document.getElementById('wzh_me_admin_entry');
+    if (wzh_role_el) wzh_role_el.hidden = false;
+    if (wzh_admin_entry) wzh_admin_entry.hidden = false;
+  }
+
   /**
    * 功能名称：绑定示意入口提示
    * 功能简介：为指定 id 的按钮绑定点击 toast，提示该功能尚未开放数据。
@@ -107,10 +123,47 @@
       window.wzh_wb_toast(wzh_tip, 'info');
     });
   }
-  wzh_bind_tip('wzh_me_mail', '暂无新消息');
   wzh_bind_tip('wzh_me_member', '尚未开通大会员');
   wzh_bind_tip('wzh_me_coin', '酷币可在签到与测验中积累');
   wzh_bind_tip('wzh_me_equip', '完成学习任务可解锁装备');
+
+  /**
+   * 功能名称：消息入口与未读角标
+   * 功能简介：登录后请求 GET /api/wb/messages 用真实未读数刷新右上角角标
+   *           （超过 99 显示 99+，为 0 时隐藏）；点击进入消息页，未登录先提示登录。
+   */
+  (function () {
+    var wzh_mail = document.getElementById('wzh_me_mail');
+    var wzh_badge = document.getElementById('wzh_me_mail_badge');
+
+    /** 功能名称：绘制角标；功能简介：按未读数更新文本与显隐。 */
+    function wzh_paint_badge(wzh_count) {
+      if (!wzh_badge) return;
+      var wzh_num = Number(wzh_count) || 0;
+      wzh_badge.textContent = wzh_num > 99 ? '99+' : String(wzh_num);
+      wzh_badge.hidden = wzh_num === 0;
+    }
+
+    if (!wzh_mail) return;
+    wzh_mail.addEventListener('click', function () {
+      if (typeof window.wzh_wb_is_login === 'function' && window.wzh_wb_is_login()) {
+        window.location.href = 'messages.html';
+      } else {
+        window.wzh_wb_toast('请先登录后查看消息', 'info');
+      }
+    });
+
+    if (typeof window.wzh_wb_is_login !== 'function' || !window.wzh_wb_is_login()) {
+      wzh_paint_badge(0);
+      return;
+    }
+    window.wzh_wb_get('/messages').then(function (wzh_data) {
+      wzh_paint_badge(wzh_data && wzh_data.unread);
+    }).catch(function (wzh_err) {
+      console.error('[消息] 未读数读取失败', wzh_err);
+      wzh_paint_badge(0);
+    });
+  })();
 })();
 </script>
 <script src="js/wzh_nav_back.js?v=20261210a"></script>

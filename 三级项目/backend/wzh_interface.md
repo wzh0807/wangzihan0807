@@ -232,7 +232,7 @@
 { "name": "readme.md", "content": "文件全文……" }
 ```
 
-- 限制：单文件 ≤ 200KB；按空行与 400 字切块；数据落盘到 `backend/data/wzh_kb.json`
+- 限制：单文件 ≤ 200KB；按空行与 400 字切块；文件与分块在同一事务写入 MySQL 的 `wzh_llm_kb_file` 与 `wzh_llm_kb_chunk` 表（建表脚本 `backend/wzh_llm_schema.sql`）
 
 响应示例：
 
@@ -696,3 +696,270 @@
 ```
 
 导入到已有词书后，新词会直接出现在 `/api/wb/words/study`、`/api/wb/words/list` 等学习与练习接口中，无需额外同步。
+
+# 学习进度与词汇记忆接口（2026-12-13）
+
+- 修改时间：2026-12-13 19:39
+- 代码位置：路由 `backend/routes/wzh_progress.js`、控制器 `backend/controllers/wzh_progressController.js`、
+  模型 `backend/models/wzh_progressModel.js`，全部挂在 `/api/wb` 下
+- 鉴权：**全部需要登录**。请求头携带 `Authorization: Bearer <token>`（兼容 `X-Token`），
+  未登录或 token 失效返回 `{ "code": 401, "msg": "请先登录", "data": null }`
+- 错误码：参数缺失或非法返回 `code = 400`（`data` 为 `null`），数据库异常返回 `code = 500`，成功 `code = 0`
+- 日期约定：所有日期字段在请求体与响应中都是 `YYYY-MM-DD` 字符串；`plan` 未设置时为 `null`，
+  `settings` / `prefs` 未设置时返回默认值，其余集合为空对象或空数组
+- 幂等性：除自定义词书加词、句库外，所有写入均为「整行覆盖」或「唯一键去重」，
+  前端重复提交同一份数据不会产生多余记录
+
+## GET /api/wb/state
+
+- 修改时间：2026-12-13 19:39
+- 请求参数：无（用户身份取自 token）
+- 说明：一次返回该用户学习进度与词汇记忆的完整快照，前端用它整体覆盖本地缓存
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "plan": { "bookId": "cet4", "newPerDay": 20, "reviewLimit": 60 },
+    "records": {
+      "w2105": { "stage": 0, "due": "2026-12-13", "firstAt": "2026-12-13", "lastAt": "2026-12-13", "reviews": 1, "lapses": 0 }
+    },
+    "days": {
+      "2026-12-13": { "new": 20, "review": 5, "known": 12, "quizTotal": 10, "quizRight": 8 }
+    },
+    "settings": { "accent": "us", "rate": 0.9, "theme": "paper", "remind": true, "remindTime": "20:00", "newPerDay": 20 },
+    "prefs": { "autoSpeak": true, "spellHint": true, "listenType": false, "splitMnemonic": true, "confuse": true, "reviewLimit": 20 },
+    "checkins": ["2026-12-13"],
+    "wordbook": { "w2105": { "word": "abandon", "meaning": "放弃", "at": "2026-12-13" } },
+    "mastered": { "w2107": "2026-12-13" },
+    "notes": { "w2105": { "word": "abandon", "text": "词根 a + band", "at": "2026-12-13" } },
+    "books": [
+      { "id": "custom_1", "name": "我的词书", "createdAt": "2026-12-13", "words": [{ "id": "cw_1", "word": "x", "meaning": "y" }] }
+    ],
+    "sentences": [{ "word": "x", "en": "He had to abandon the plan.", "cn": "他不得不放弃这个计划。", "at": "2026-12-13" }],
+    "history": ["abandon"],
+    "gameBest": 0
+  }
+}
+```
+
+## PUT /api/wb/study/plan
+
+- 修改时间：2026-12-13 19:39
+- 请求参数（JSON）：`{ "bookId": "cet4", "newPerDay": 20, "reviewLimit": 60 }`
+  - `bookId` 必填，1~32 字符；`newPerDay` 必填，1~255 整数；`reviewLimit` 必填，0~2000 整数
+- 响应示例：`{ "code": 0, "msg": "学习计划已保存", "data": { "plan": { "bookId": "cet4", "newPerDay": 20, "reviewLimit": 60 } } }`
+
+## POST /api/wb/study/record
+
+- 修改时间：2026-12-13 19:39
+- 请求参数（JSON）：
+
+```json
+{
+  "wordId": "w2105",
+  "record": { "stage": 0, "due": "2026-12-13", "firstAt": "2026-12-13", "lastAt": "2026-12-13", "reviews": 1, "lapses": 0 }
+}
+```
+
+- 校验：`wordId` 必填；`stage` 为 0~255 整数；`due` / `firstAt` / `lastAt` 必须是 `YYYY-MM-DD`
+- 说明：按 `(user_id, word_id)` 整行覆盖写入，不做增量合并，重复提交幂等
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "记忆记录已保存", "data": { "record": { "stage": 0, "due": "2026-12-13", "firstAt": "2026-12-13", "lastAt": "2026-12-13", "reviews": 1, "lapses": 0 } } }
+```
+
+## DELETE /api/wb/study/record/:wordId
+
+- 修改时间：2026-12-13 20:10
+- 鉴权：需要登录
+- 说明：删除当前用户某条单词记忆记录，用于学习页「撤销上一次反馈」时把首次记录的单词彻底回滚
+- 响应示例：`{ "code": 0, "msg": "记忆记录已撤销", "data": { "removed": 1 } }`
+
+## POST /api/wb/study/day
+
+- 修改时间：2026-12-13 19:39
+- 请求参数（JSON）：
+
+```json
+{ "day": { "date": "2026-12-13", "new": 20, "review": 5, "known": 12, "quizTotal": 10, "quizRight": 8 } }
+```
+
+- 校验：`day.date` 必填 `YYYY-MM-DD`，其余五个字段为非负整数
+- 说明：按 `(user_id, day)` 整行覆盖写入，绝对写入不累加
+- 响应示例：`{ "code": 0, "msg": "每日统计已保存", "data": { "day": { "date": "2026-12-13", "new": 20, "review": 5, "known": 12, "quizTotal": 10, "quizRight": 8 } } }`
+
+## PUT /api/wb/study/settings
+
+- 修改时间：2026-12-13 19:39
+- 请求参数（JSON）：
+
+```json
+{ "accent": "us", "rate": 0.9, "theme": "paper", "remind": true, "remindTime": "20:00", "newPerDay": 20 }
+```
+
+- 校验：`accent` 为 `us`/`uk`；`rate` 为 0.5~2 的数字；`theme` 为 `paper`/`night`；
+  `remind` 为布尔值；`remindTime` 为 `HH:mm`；`newPerDay` 为 1~255 整数
+- 响应示例：`{ "code": 0, "msg": "学习设置已保存", "data": { "settings": { "accent": "us", "rate": 0.9, "theme": "paper", "remind": true, "remindTime": "20:00", "newPerDay": 20 } } }`
+
+## PUT /api/wb/study/prefs
+
+- 修改时间：2026-12-13 19:39
+- 请求参数（JSON）：
+
+```json
+{ "autoSpeak": true, "spellHint": true, "listenType": false, "splitMnemonic": true, "confuse": true, "reviewLimit": 20 }
+```
+
+- 校验：五个开关必须是布尔值（`autoSpeak` / `spellHint` / `listenType` / `splitMnemonic` / `confuse`），
+  `reviewLimit` 为 1~500 整数
+- 响应示例：`{ "code": 0, "msg": "学习偏好已保存", "data": { "prefs": { "autoSpeak": true, "spellHint": true, "listenType": false, "splitMnemonic": true, "confuse": true, "reviewLimit": 20 } } }`
+
+## POST /api/wb/checkin
+
+- 修改时间：2026-12-13 19:39
+- 请求参数（JSON）：`{ "day": "2026-12-13" }`（`day` 必须是 `YYYY-MM-DD`）
+- 说明：同一天重复打卡也返回成功（唯一键 `uk_checkin_user_day` 去重）
+- 响应示例：`{ "code": 0, "msg": "打卡成功", "data": { "checkins": ["2026-12-12", "2026-12-13"] } }`
+
+## POST /api/wb/wordbook
+
+- 修改时间：2026-12-13 19:39
+- 请求参数（JSON）：`{ "wordId": "w2105", "word": "abandon", "meaning": "放弃" }`
+  （`wordId`、`word` 必填，`meaning` 可省略）
+- 说明：同一单词重复加入只保留一条，并刷新单词原文与释义
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "已加入生词本", "data": { "wordbook": { "w2105": { "word": "abandon", "meaning": "放弃", "at": "2026-12-13" } } } }
+```
+
+## DELETE /api/wb/wordbook/:wordId
+
+- 修改时间：2026-12-13 19:39
+- 请求参数：路径参数 `wordId`，如 `/api/wb/wordbook/w2105`
+- 响应示例：`{ "code": 0, "msg": "已移出生词本", "data": { "wordbook": {} } }`
+
+## POST /api/wb/mastered/toggle
+
+- 修改时间：2026-12-13 19:39
+- 请求参数（JSON）：`{ "wordId": "w2105", "on": true }`（`on` 必须是布尔值，`false` 表示取消掌握）
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "已标记掌握", "data": { "mastered": { "w2105": "2026-12-13" } } }
+```
+
+## PUT /api/wb/notes
+
+- 修改时间：2026-12-13 19:39
+- 请求参数（JSON）：`{ "wordId": "w2105", "word": "abandon", "text": "词根 a + band" }`
+- 说明：`text` 去掉首尾空白后为空等价于删除该笔记；`text` 最长 5000 字
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "笔记已保存", "data": { "notes": { "w2105": { "word": "abandon", "text": "词根 a + band", "at": "2026-12-13" } } } }
+```
+
+## DELETE /api/wb/notes/:wordId
+
+- 修改时间：2026-12-13 19:39
+- 请求参数：路径参数 `wordId`
+- 响应示例：`{ "code": 0, "msg": "笔记已删除", "data": { "notes": {} } }`
+
+## POST /api/wb/custom-books
+
+- 修改时间：2026-12-13 19:39
+- 请求参数（JSON）：`{ "name": "我的词书" }`（必填，最长 64 字）
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "自定义词书已创建", "data": { "book": { "id": "custom_1", "name": "我的词书", "createdAt": "2026-12-13", "words": [] } } }
+```
+
+## DELETE /api/wb/custom-books/:id
+
+- 修改时间：2026-12-13 19:39
+- 请求参数：路径参数 `id`，`custom_1` 与 `1` 都兼容
+- 说明：词书内单词由外键 `fk_book_word_book` 级联删除
+- 响应示例：`{ "code": 0, "msg": "自定义词书已删除", "data": { "books": [] } }`（`books` 为剩余词书的完整数组）
+
+## POST /api/wb/custom-books/:id/words
+
+- 修改时间：2026-12-13 19:39
+- 请求参数：路径参数 `id`；JSON `{ "word": "abandon", "meaning": "放弃" }`（`word` 必填）
+- 说明：词书不存在或不属于当前用户时返回 `code = 400`
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "单词已加入自定义词书", "data": { "book": { "id": "custom_1", "name": "我的词书", "createdAt": "2026-12-13", "words": [{ "id": "cw_1", "word": "abandon", "meaning": "放弃" }] } } }
+```
+
+## DELETE /api/wb/custom-books/:id/words/:wordId
+
+- 修改时间：2026-12-13 19:39
+- 请求参数：路径参数 `id`（兼容 `custom_1` / `1`）与 `wordId`（兼容 `cw_1` / `1`）
+- 响应示例：`{ "code": 0, "msg": "单词已从自定义词书移除", "data": { "book": { "id": "custom_1", "name": "我的词书", "createdAt": "2026-12-13", "words": [] } } }`
+
+## POST /api/wb/history
+
+- 修改时间：2026-12-13 19:39
+- 请求参数（JSON）：`{ "keyword": "abandon" }`（必填，最长 64 字）
+- 说明：同一关键词重复搜索只刷新时间；接口始终只保留最近 8 条，返回按时间倒序的数组
+- 响应示例：`{ "code": 0, "msg": "搜索历史已记录", "data": { "history": ["abandon", "ability"] } }`
+
+## DELETE /api/wb/history
+
+- 修改时间：2026-12-13 19:39
+- 请求参数：无
+- 响应示例：`{ "code": 0, "msg": "搜索历史已清空", "data": { "history": [] } }`
+
+## POST /api/wb/game/best
+
+- 修改时间：2026-12-13 19:39
+- 请求参数（JSON）：`{ "score": 120 }`（0~1000000 的整数）
+- 说明：只增不减，返回历史最高分，低于最高分的提交不会降低记录
+- 响应示例：`{ "code": 0, "msg": "最高分已更新", "data": { "best": 120 } }`
+
+## GET /api/wb/messages
+
+- 修改时间：2026-12-13 20:10
+- 请求参数：无（需登录，`Authorization: Bearer <token>`）
+- 说明：返回当前用户最近 50 条站内消息（按时间倒序）与未读数量，供个人中心角标和消息页使用
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "unread": 2,
+    "list": [
+      { "id": 6, "type": "study", "title": "每日学习小贴士", "content": "先完成当日新词……", "isRead": false, "time": "2026-12-12 20:08" },
+      { "id": 3, "type": "system", "title": "欢迎使用词蓝单词", "content": "学习计划、学习记录……", "isRead": false, "time": "2026-12-11 20:08" }
+    ]
+  }
+}
+```
+
+## POST /api/wb/messages/:id/read
+
+- 修改时间：2026-12-13 20:10
+- 请求参数：路径参数 `id` 为消息 id（正整数），请求体传 `{}`
+- 说明：只能标记自己的消息，返回最新未读数量
+- 响应示例：`{ "code": 0, "msg": "已标记为已读", "data": { "unread": 1 } }`
+
+## POST /api/wb/messages/read-all
+
+- 修改时间：2026-12-13 20:10
+- 请求参数：请求体传 `{}`
+- 说明：把当前用户全部未读消息置为已读，返回本次更新条数
+- 响应示例：`{ "code": 0, "msg": "全部消息已读", "data": { "updated": 2, "unread": 0 } }`
+
+## 测试数据准备
+
+接口联调前可先按 `backend/wzh_database.md` 中「学习进度与词汇记忆 14 张表」一节的测试数据 SQL，
+把 `@uid` 指向自己的账号后执行一遍，即可让 `/api/wb/state` 返回非空数据用于验证。

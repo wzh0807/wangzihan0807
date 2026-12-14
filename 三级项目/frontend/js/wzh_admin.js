@@ -299,7 +299,7 @@
   function wzh_redirectLogin() {
     if (wzh_redirecting) return;
     wzh_redirecting = true;
-    location.href = 'admin-login.html?expired=1';
+    location.href = 'login.html?expired=1';
   }
 
   /**
@@ -507,7 +507,7 @@
       console.warn('[admin] 退出接口调用失败，仍清理本地登录态：', wzh_err);
     }
     wzh_clearAuth();
-    location.href = 'admin-login.html';
+    location.href = 'login.html';
   }
 
   /**

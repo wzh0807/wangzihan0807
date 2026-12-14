@@ -566,6 +566,10 @@
     }
 
     wzh_load_detail();
+    // MySQL 状态快照到达后刷新生词本/已掌握/笔记按钮状态
+    if (wzh_win.wzh_state_ready && typeof wzh_win.wzh_state_ready.then === 'function') {
+      wzh_win.wzh_state_ready.then(wzh_paint_memory);
+    }
   }
 
   if (wzh_doc.readyState === 'loading') {
