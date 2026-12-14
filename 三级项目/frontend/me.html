@@ -56,6 +56,13 @@
   </div>
 
   <div class="wzh_me_menu">
+    <a class="wzh_me_menu_row" id="wzh_me_login_entry" href="login.html?redirect=me.html">
+      <span class="wzh_me_menu_icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e2702a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c0-3.4 3.2-5.6 7.2-5.6s7.2 2.2 7.2 5.6"/></svg>
+      </span>
+      <span>登录 / 注册</span>
+      <em>›</em>
+    </a>
     <a class="wzh_me_menu_row" id="wzh_me_admin_entry" href="admin.html" hidden>
       <span class="wzh_me_menu_icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="#e2702a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4 19 6v5.5c0 4-3 7.2-7 9-4-1.8-7-5-7-9V6l7-2.6Z"/><path d="m9 12 2.1 2.1L15.2 10"/></svg>
@@ -98,11 +105,16 @@
   'use strict';
 
   var wzh_user = window.wzh_wb_user_get();
+  var wzh_login = typeof window.wzh_wb_is_login === 'function' && window.wzh_wb_is_login();
   var wzh_name_el = document.getElementById('wzh_me_name');
   if (wzh_name_el) {
-    var wzh_show = wzh_user && (wzh_user.nickname || wzh_user.username);
-    wzh_name_el.textContent = wzh_show || '349995019';
+    var wzh_show = wzh_login && wzh_user && (wzh_user.nickname || wzh_user.username);
+    wzh_name_el.textContent = wzh_show || '未登录';
   }
+
+  // 未登录时显示「登录 / 注册」入口，登录后隐藏（退出登录在个人中心里）
+  var wzh_login_entry = document.getElementById('wzh_me_login_entry');
+  if (wzh_login_entry) wzh_login_entry.hidden = wzh_login;
 
   // 管理员显示专属标识与后台入口，普通账号保持默认界面
   if (wzh_user && wzh_user.role === 'admin') {
