@@ -63,6 +63,8 @@
         .brief h2 { margin-bottom: 8px; }
         .prompt { padding: 24px; background: #203d43; color: #eef4f3; border-left: 5px solid var(--accent); white-space: pre-wrap; font-family: Consolas, monospace; font-size: .9rem; }
         footer { display: flex; justify-content: space-between; gap: 20px; padding: 22px 0 34px; color: var(--muted); border-top: 1px solid var(--line); font-size: .85rem; }
+        .wzh_promptbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-top: 8px; padding: 20px 0; border-top: 2px solid var(--ink); color: var(--muted); font-size: .92rem; }
+        .wzh_promptbar a { color: var(--ink); border-bottom: 1px solid var(--accent); }
         @media (max-width: 720px) {
             .page { width: min(100% - 28px, 540px); }
             .topbar { padding: 18px 0; }
@@ -71,7 +73,7 @@
             .hero-stamp { justify-self: start; width: 150px; height: 150px; }
             .hero-stamp strong { font-size: 2.5rem; }
             .modules, .brief { grid-template-columns: 1fr; padding-bottom: 64px; }
-            .section-head, footer { align-items: start; flex-direction: column; }
+            .section-head, footer, .wzh_promptbar { align-items: start; flex-direction: column; }
         }
     </style>
 </head>
@@ -187,7 +189,7 @@
                         <a class="module-link" href="./bubei-app/frontend/index.html">查看项目</a>
                     </article>
                     <article class="module">
-                        <div><span class="module-no">23 / 留痕</span><h3>提示词留痕日志（答辩版）</h3><p>按时间升序整理我发给 AI 的 113 条原始提示词，每条含时间、使用模型与提示词原文；AI 回答、代码与代码片段不收录，方便老师核对每一步需求是怎么提的。</p></div>
+                        <div><span class="module-no">23 / 留痕</span><h3>提示词留痕日志（答辩版）</h3><p>按时间升序整理我发给 AI 的 114 条原始提示词，每条含时间、使用模型与提示词原文；AI 回答、代码与代码片段不收录，方便老师核对每一步需求是怎么提的。</p></div>
                         <a class="module-link" href="./wzh_prompt_log.html">查看日志</a>
                     </article>
                 </div>
@@ -198,6 +200,11 @@
                 <div class="prompt">本提示词：创建一个新页面，包括本目录下的所有网页的超链接，使用原生代码，不使用cdn，新页面名称为index.html，主题为王子涵的《高级网页设计》课堂实践，美化页面，课堂目录中包含HTML基础、自我介绍网页、基础表格、层叠与继承＋盒模型、上图下文等其余模块后续在增加。页面中包括本提示词。</div>
             </section>
         </main>
+
+        <section class="wzh_promptbar" aria-label="提示词记录入口">
+            <a href="./wzh_prompt_log.html">提示词记录</a>
+            <span>原生 HTML / CSS / JavaScript · 无外部 CDN</span>
+        </section>
 
         <footer><span>王子涵 · 高级网页设计</span><span>© 2026 / Learning in public</span></footer>
     </div>
